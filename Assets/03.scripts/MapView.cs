@@ -34,6 +34,14 @@ public class MapView : MonoBehaviour
     private static List<MapRoom> runRooms;
     private static MapRoom currentRoom;
     private static MapRoom pendingRoom;
+    // 전투 씬에서 마지막으로 선택한 노드가 보스 방인지 확인한다.
+    public static bool IsBossBattle
+    {
+        get
+        {
+            return pendingRoom != null && pendingRoom.Type == MapRoomType.Boss;
+        }
+    }
 
     // 현재 지도 화면에 생성된 버튼을 각 방과 연결한다.
     private readonly Dictionary<MapRoom, Button> roomButtons =

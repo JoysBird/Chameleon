@@ -1,36 +1,72 @@
 using UnityEngine;
 
-// 적 프리팹 정보를 저장하기 위한 클래스
-// 적 하나의 프리팹 정보를 Inspector의 enemyList 배열 항목으로 편집할 수 있게 한다.
+// Inspector의 일반 적 목록에 등록할 프리팹 한 개를 저장한다.
 [System.Serializable]
 public class EnemySpawnData
 {
-    public GameObject enemyPrefab;// 생성할 적 프리팹
+    public GameObject enemyPrefab;
 }
 
 public class SpawnPoint : MonoBehaviour
 {
-    public EnemySpawnData[] enemyList;// 생성할 적 프리팹 목록
+    // 일반 전투 노드에서 무작위로 등장할 적들을 등록한다.
+    [Header("일반 전투")]
+    public EnemySpawnData[] enemyList;
 
-    void Start()  // 전투 씬에서 스폰 지점이 처음 동작할 때 적을 한 번 생성한다.
+    // 마지막 보스 노드에서 등장할 전용 적을 등록한다.
+    [Header("보스 전투")]
+    [SerializeField] private GameObject bossPrefab;
+
+    // 전투 씬이 열리면 선택한 노드에 맞는 적 한 마리를 생성한다.
+    private void Start()
     {
-        SpawnRandomEnemy();// 게임 시작 시 랜덤 적 생성 함수
+        GameObject prefabToSpawn;
+
+        if (MapView.IsBossBattle)
+        {
+            // 보스 방에서는 Inspector에 지정한 보스를 사용한다.
+            prefabToSpawn = bossPrefab;
+
+            if (prefabToSpawn == null)
+            {
+                Debug.LogWarning("SpawnPoint의 Boss Prefab에 보스를 연결해줘.", this);
+                return;
+            }
+        }
+        else
+        {
+            // 일반 방에서는 기존 적 목록에서 한 마리를 뽑는다.
+            prefabToSpawn = ChooseNormalEnemy();
+
+            if (prefabToSpawn == null)
+            {
+                Debug.LogWarning("SpawnPoint의 Enemy List에 일반 적을 연결해줘.", this);
+                return;
+            }
+        }
+
+        // 선택한 적을 SpawnPoint의 위치와 회전으로 생성한다.
+        Instantiate(prefabToSpawn, transform.position, transform.rotation);
     }
 
-    void SpawnRandomEnemy()  // Inspector 목록에서 적 프리팹 하나를 무작위로 골라 현재 위치에 생성한다.
+    // 빈 칸은 건너뛰고 등록된 일반 적 중에서 같은 확률로 한 마리를 뽑는다.
+    private GameObject ChooseNormalEnemy()
     {
-        if (enemyList.Length == 0)
-            return; // 적 목록에 등록된 프리팹이 없다면 함수 종료
+        if (enemyList == null)
+            return null;
 
-        int randomIndex = Random.Range(0, enemyList.Length);// 적 목록 중 랜덤한 인덱스 선택
+        var candidates = new System.Collections.Generic.List<GameObject>();
 
-        EnemySpawnData selectedEnemy = enemyList[randomIndex];// 랜덤으로 선택된 적 정보 가져오기
+        foreach (EnemySpawnData enemy in enemyList)
+        {
+            if (enemy != null && enemy.enemyPrefab != null)
+                candidates.Add(enemy.enemyPrefab);
+        }
 
-        GameObject enemy = Instantiate( // 선택한 적 프리팹 생성
-            selectedEnemy.enemyPrefab, // 생성할 적 프리팹 지정
-            transform.position, // 현재 SpawnPoint의 위치에 생성
-            transform.rotation // 현재 SpawnPoint의 회전값 적용
-        );
+        if (candidates.Count == 0)
+            return null;
+
+        return candidates[Random.Range(0, candidates.Count)];
     }
 }
 
