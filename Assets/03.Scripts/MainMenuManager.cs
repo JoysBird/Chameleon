@@ -25,6 +25,7 @@ public class MainMenuManager : MonoBehaviour
     // Start 버튼을 누르면 노드 맵으로 이동한다.
     public void StartGame()
     {
+        MapView.ResetMap();
         SceneManager.LoadScene(mapSceneName);
     }
 
@@ -48,4 +49,5 @@ public class MainMenuManager : MonoBehaviour
         Application.Quit();
 #endif
     }
+
 }

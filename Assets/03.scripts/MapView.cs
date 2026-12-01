@@ -1,10 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class MapView : MonoBehaviour
 {
-    // Project 창에 있는 노드 버튼 프리팹 5개를 연결한다.
+    // 지도에 표시할 다섯 종류의 버튼 프리팹을 연결한다.
     [Header("노드 버튼 프리팹")]
     [SerializeField] private Button startPrefab;
     [SerializeField] private Button battlePrefab;
@@ -12,31 +13,132 @@ public class MapView : MonoBehaviour
     [SerializeField] private Button hpPrefab;
     [SerializeField] private Button bossPrefab;
 
-    // 지도에서 방과 방을 잇는 선의 모양을 설정한다.
+    // Map Width를 키우면 가로로 스크롤할 수 있는 지도 영역이 넓어진다.
+    [Header("지도 크기")]
+    [SerializeField, Min(1f)] private float mapWidth = 3200f;
+    [SerializeField, Min(1f)] private float nodeSize = 150f;
+
+    // 방과 방 사이에 표시할 연결선의 색상과 두께를 설정한다.
     [Header("연결선")]
     [SerializeField] private Color lineColor = Color.white;
     [SerializeField, Min(1f)] private float lineWidth = 3f;
 
-    // MapRoot가 사용할 수 있는 화면 영역을 가져온다.
-    private RectTransform mapRoot;
+    // 각 노드에서 열 씬과 HP 방의 회복량을 설정한다.
+    [Header("노드 동작")]
+    [SerializeField] private string battleSceneName = "04BattleScene";
+    [SerializeField] private string eventSceneName = "06EventScene";
+    [SerializeField] private string bossSceneName = "04BattleScene";
+    [SerializeField, Min(1)] private int healAmount = 5;
 
-    // 지도 씬이 열리면 방을 생성하고, 선을 먼저 그린 뒤 버튼을 올린다.
+    // 씬이 바뀌어도 이번 플레이의 지도와 현재 위치를 유지한다.
+    private static List<MapRoom> runRooms;
+    private static MapRoom currentRoom;
+    private static MapRoom pendingRoom;
+
+    // 현재 지도 화면에 생성된 버튼을 각 방과 연결한다.
+    private readonly Dictionary<MapRoom, Button> roomButtons =
+        new Dictionary<MapRoom, Button>();
+
+    private RectTransform mapRoot;
+    private ScrollRect mapScroll;
+    private bool loadingRoom;
+
+    // 에디터에서 Play를 다시 시작하거나 메인 메뉴에서 새 게임을 누르면 지도를 초기화한다.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    public static void ResetMap()
+    {
+        runRooms = null;
+        currentRoom = null;
+        pendingRoom = null;
+    }
+
+    // 지도 씬이 열리면 연결을 확인하고 이번 플레이의 지도를 그린다.
     private void Start()
     {
         mapRoot = GetComponent<RectTransform>();
+        mapScroll = GetComponentInParent<ScrollRect>();
 
-        if (mapRoot == null || startPrefab == null || battlePrefab == null ||
-            eventPrefab == null || hpPrefab == null || bossPrefab == null)
-        {
-            Debug.LogWarning("MapRoot의 RectTransform과 노드 프리팹 5개를 확인해줘.", this);
+        if (!CheckSetup())
             return;
+
+        // 새 게임이거나 지도 씬에서 바로 Play한 경우에만 지도를 생성한다.
+        if (runRooms == null)
+        {
+            runRooms = MapGenerator.Generate();
+            currentRoom = runRooms.Find(room => room.Type == MapRoomType.Start);
         }
 
-        Canvas.ForceUpdateCanvases();
-        List<MapRoom> rooms = MapGenerator.Generate();
+        // 전투 보상이나 이벤트를 마치고 돌아오면 해당 방에서 진행을 이어간다.
+        if (pendingRoom != null)
+        {
+            currentRoom = pendingRoom;
+            pendingRoom = null;
+        }
 
-        // 선을 먼저 생성하면 버튼 뒤에 표시된다.
-        foreach (MapRoom room in rooms)
+        SetMapSize();
+        DrawMap();
+        RefreshMap();
+    }
+
+    // 설정이 빠진 경우 Console에 확인할 위치를 표시한다.
+    private bool CheckSetup()
+    {
+        if (mapRoot == null)
+        {
+            Debug.LogWarning("MapView를 RectTransform이 있는 MapRoot에 붙여줘.", this);
+            return false;
+        }
+
+        if (mapScroll == null)
+        {
+            Debug.LogWarning("MapRoot를 Scroll View의 Viewport 아래에 넣어줘.", this);
+            return false;
+        }
+
+        if (mapScroll.viewport == null || mapScroll.content != mapRoot)
+        {
+            Debug.LogWarning(
+                "Scroll View의 Scroll Rect에서 Viewport에는 Viewport를, Content에는 MapRoot를 연결해줘.",
+                this
+            );
+            return false;
+        }
+
+        if (startPrefab == null || battlePrefab == null || eventPrefab == null ||
+            hpPrefab == null || bossPrefab == null)
+        {
+            Debug.LogWarning("MapView의 노드 버튼 프리팹 5칸을 모두 연결해줘.", this);
+            return false;
+        }
+
+        return true;
+    }
+
+    // 지도는 Viewport 높이에 맞추고, 가로로는 지정한 너비만큼 펼친다.
+    private void SetMapSize()
+    {
+        mapScroll.horizontal = true;
+        mapScroll.vertical = false;
+        mapScroll.movementType = ScrollRect.MovementType.Clamped;
+
+        Canvas.ForceUpdateCanvases();
+
+        float width = Mathf.Max(mapWidth, mapScroll.viewport.rect.width);
+
+        mapRoot.anchorMin = new Vector2(0f, 0f);
+        mapRoot.anchorMax = new Vector2(0f, 1f);
+        mapRoot.pivot = new Vector2(0.5f, 0.5f);
+        mapRoot.localScale = Vector3.one;
+        mapRoot.sizeDelta = new Vector2(width, 0f);
+        mapRoot.anchoredPosition = new Vector2(width * 0.5f, 0f);
+
+        mapRoot.ForceUpdateRectTransforms();
+    }
+
+    // 연결선을 먼저 만든 뒤 그 위에 버튼을 올린다.
+    private void DrawMap()
+    {
+        foreach (MapRoom room in runRooms)
         {
             foreach (MapRoom nextRoom in room.NextRooms)
             {
@@ -44,21 +146,9 @@ public class MapView : MonoBehaviour
             }
         }
 
-        // 생성된 방 종류에 맞는 프리팹을 해당 칸에 배치한다.
-        foreach (MapRoom room in rooms)
+        foreach (MapRoom room in runRooms)
         {
-            Button button = Instantiate(GetPrefab(room.Type), mapRoot, false);
-            RectTransform rect = (RectTransform)button.transform;
-
-            rect.anchorMin = new Vector2(0.5f, 0.5f);
-            rect.anchorMax = rect.anchorMin;
-            rect.pivot = rect.anchorMin;
-            rect.anchoredPosition = GetRoomPosition(room);
-
-            button.name = $"{room.Type}_열{room.Column}_행{room.Row}";
-
-            // 이번 단계는 배치 확인용이므로 기존 씬 이동 버튼의 입력을 잠근다.
-            button.interactable = false;
+            CreateRoomButton(room);
         }
     }
 
@@ -66,45 +156,163 @@ public class MapView : MonoBehaviour
     private Vector2 GetRoomPosition(MapRoom room)
     {
         int totalColumns = MapGenerator.MiddleColumnCount + 2;
+
         float cellWidth = mapRoot.rect.width / totalColumns;
         float cellHeight = mapRoot.rect.height / MapGenerator.RowCount;
 
-        float x = -mapRoot.rect.width * 0.5f + cellWidth * (room.Column + 0.5f);
-        float y = mapRoot.rect.height * 0.5f - cellHeight * (room.Row + 0.5f);
+        float x = mapRoot.rect.xMin + cellWidth * (room.Column + 0.5f);
+        float y = mapRoot.rect.yMax - cellHeight * (room.Row + 0.5f);
 
         return new Vector2(x, y);
     }
 
-    // 두 방의 중심 사이에 얇은 UI Image를 배치해 통로를 그린다.
+    // 두 방의 중간에 가느다란 Image를 놓고 통로 방향으로 회전시킨다.
     private void DrawLine(Vector2 from, Vector2 to)
     {
-        GameObject line = new GameObject("Line", typeof(RectTransform), typeof(Image));
-        RectTransform rect = (RectTransform)line.transform;
+        GameObject lineObject = new GameObject(
+            "Line",
+            typeof(RectTransform),
+            typeof(Image)
+        );
+
+        RectTransform rect = lineObject.GetComponent<RectTransform>();
         rect.SetParent(mapRoot, false);
 
+        Vector2 center = new Vector2(0.5f, 0.5f);
         Vector2 direction = to - from;
+
+        rect.anchorMin = center;
+        rect.anchorMax = center;
+        rect.pivot = center;
         rect.anchoredPosition = (from + to) * 0.5f;
         rect.sizeDelta = new Vector2(direction.magnitude, lineWidth);
 
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
         rect.localRotation = Quaternion.Euler(0f, 0f, angle);
 
-        Image image = line.GetComponent<Image>();
-        image.color = lineColor;
-        image.raycastTarget = false;
+        // 연결선이 마우스 클릭이나 드래그를 가로채지 않도록 한다.
+        Image lineImage = lineObject.GetComponent<Image>();
+        lineImage.color = lineColor;
+        lineImage.raycastTarget = false;
     }
 
-    // 방 종류에 해당하는 버튼 프리팹을 반환한다.
+    // 해당 방의 프리팹을 생성하고 클릭하면 그 방을 선택하도록 연결한다.
+    private void CreateRoomButton(MapRoom room)
+    {
+        Button button = Instantiate(GetPrefab(room.Type), mapRoot, false);
+        RectTransform rect = (RectTransform)button.transform;
+        Vector2 center = new Vector2(0.5f, 0.5f);
+
+        rect.anchorMin = center;
+        rect.anchorMax = center;
+        rect.pivot = center;
+        rect.localScale = Vector3.one;
+        rect.sizeDelta = new Vector2(nodeSize, nodeSize);
+        rect.anchoredPosition = GetRoomPosition(room);
+
+        button.name = $"{room.Type}_열{room.Column}_행{room.Row}";
+
+        // 복제된 버튼의 클릭을 여기서 연결해 기존 씬 이동 함수의 중복 호출을 막는다.
+        button.onClick = new Button.ButtonClickedEvent();
+        button.onClick.AddListener(() => SelectRoom(room));
+        button.gameObject.SetActive(true);
+
+        roomButtons.Add(room, button);
+    }
+
+    // 방 종류에 맞는 버튼 프리팹을 반환한다.
     private Button GetPrefab(MapRoomType type)
     {
         switch (type)
         {
-            case MapRoomType.Start: return startPrefab;
-            case MapRoomType.Battle: return battlePrefab;
-            case MapRoomType.Event: return eventPrefab;
-            case MapRoomType.HP: return hpPrefab;
-            case MapRoomType.Boss: return bossPrefab;
-            default: throw new System.ArgumentOutOfRangeException(nameof(type));
+            case MapRoomType.Start:
+                return startPrefab;
+            case MapRoomType.Battle:
+                return battlePrefab;
+            case MapRoomType.Event:
+                return eventPrefab;
+            case MapRoomType.HP:
+                return hpPrefab;
+            case MapRoomType.Boss:
+                return bossPrefab;
+            default:
+                throw new System.ArgumentOutOfRangeException(nameof(type));
         }
+    }
+
+    // 현재 방에서 선으로 연결된 다음 방만 누를 수 있도록 갱신한다.
+    private void RefreshMap()
+    {
+        foreach (KeyValuePair<MapRoom, Button> entry in roomButtons)
+        {
+            entry.Value.interactable = currentRoom.NextRooms.Contains(entry.Key);
+        }
+
+        // 지도에 복귀하면 현재 방이 보이도록 가로 스크롤을 맞춘다.
+        Canvas.ForceUpdateCanvases();
+        mapScroll.StopMovement();
+
+        float viewWidth = mapScroll.viewport.rect.width;
+        float scrollRange = mapRoot.rect.width - viewWidth;
+
+        if (scrollRange <= 0f)
+            return;
+
+        float roomX = GetRoomPosition(currentRoom).x - mapRoot.rect.xMin;
+        float scrollPosition = (roomX - viewWidth * 0.5f) / scrollRange;
+
+        mapScroll.horizontalNormalizedPosition = Mathf.Clamp01(scrollPosition);
+    }
+
+    // 선택한 방의 종류에 따라 지도에서 회복하거나 해당 씬으로 이동한다.
+    private void SelectRoom(MapRoom room)
+    {
+        if (loadingRoom || !currentRoom.NextRooms.Contains(room))
+            return;
+
+        // HP 방은 씬 이동 없이 한 번 회복하고 다음 길을 연다.
+        if (room.Type == MapRoomType.HP)
+        {
+            PlayerDataManager player = PlayerDataManager.GetOrCreate();
+            player.Heal(healAmount);
+
+            currentRoom = room;
+            RefreshMap();
+
+            Debug.Log($"HP 방 도착. 현재 HP: {player.CurrentHP}/{player.MaxHP}");
+            return;
+        }
+
+        // 클릭한 노드에 연결된 씬 이름을 가져온다.
+        string sceneName;
+
+        switch (room.Type)
+        {
+            case MapRoomType.Battle:
+                sceneName = battleSceneName;
+                break;
+            case MapRoomType.Event:
+                sceneName = eventSceneName;
+                break;
+            case MapRoomType.Boss:
+                sceneName = bossSceneName;
+                break;
+            default:
+                return;
+        }
+
+        // 씬 등록을 확인한 뒤, 복귀할 방을 기억하고 한 번만 이동한다.
+        if (!Application.CanStreamedLevelBeLoaded(sceneName))
+        {
+            Debug.LogWarning(
+                $"{sceneName}을 File → Build Profiles의 Scene List에 등록해줘.",
+                this
+            );
+            return;
+        }
+
+        loadingRoom = true;
+        pendingRoom = room;
+        SceneManager.LoadScene(sceneName);
     }
 }
