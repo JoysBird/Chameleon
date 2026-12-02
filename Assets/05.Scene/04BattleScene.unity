@@ -659,6 +659,7 @@ MonoBehaviour:
   enemyList:
   - enemyPrefab: {fileID: 4638604341221367016, guid: dbdacc31c324d414c9b5d8c06586aac2, type: 3}
   - enemyPrefab: {fileID: 5682131900534975027, guid: 8fe08c4e219134a46ae6f728a0d95324, type: 3}
+  bossPrefab: {fileID: 8001672184828860368, guid: 09590f795baa1784b90c83c948acaba3, type: 3}
 --- !u!1001 &311662520
 PrefabInstance:
   m_ObjectHideFlags: 0
