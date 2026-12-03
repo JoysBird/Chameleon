@@ -23,9 +23,11 @@ public class MainMenuManager : MonoBehaviour
     }
 
     // Start 버튼을 누르면 노드 맵으로 이동한다.
+    // 새 게임에서는 지도 진행도와 이전 플레이의 전투 기록을 함께 초기화한다.
     public void StartGame()
     {
         MapView.ResetMap();
+        RunStats.Reset();
         SceneManager.LoadScene(mapSceneName);
     }
 

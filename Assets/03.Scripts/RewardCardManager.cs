@@ -154,16 +154,19 @@ public class RewardCardManager : MonoBehaviour
         return null;
     }
 
+    // 플레이어가 클릭한 손패 한 칸을 보상 카드로 교체한다.
     public void SelectReplacement(CardUI selectedCard)
     {
         if (!IsSelecting)
             return;
 
+        // 클릭한 카드가 실제 손패 네 칸 중 어디에 있는지 확인한다.
         int index = System.Array.IndexOf(handCards, selectedCard);
 
         if (index < 0)
             return;
 
+        // 중복 클릭을 막고 해당 칸의 카드와 저장 데이터를 갱신한다.
         IsSelecting = false;
 
         ReplaceCard(index, rewardPrefab, rewardCard);
@@ -171,6 +174,8 @@ public class RewardCardManager : MonoBehaviour
         savedCards[index] = rewardCard;
         savedPrefabs[index] = rewardPrefab;
 
+        // 교체가 확정된 뒤 한 번만 기록하고 지도로 돌아간다.
+        RunStats.RecordCardSwap();
         SceneManager.LoadScene("03MapScene");
     }
 

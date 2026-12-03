@@ -16,15 +16,14 @@ public class BattleTurnManager : MonoBehaviour
     {
         Instance = this;  // this는 지금 실행 중인 컴포넌트 자신이다. 다른 스크립트가 Instance로 이 관리자에 접근할 수 있게 한다.
     }
-
-    public bool TryUsePlayerCard(CardData card)  // 카드 사용 조건을 검사하고 공격이 시작되면 true를 돌려준다.
+    // 카드 사용 조건을 검사하고 공격이 시작되면 true를 돌려준다.
+    // 플레이어 카드의 사용 조건을 검사하고 실제 피해량을 기록한다.
+    public bool TryUsePlayerCard(CardData card)
     {
-        if (!CanPlayCard || card == null || player == null)
+        if (!CanPlayCard || card == null || player == null || player.IsDead)
             return false;
 
-        if (player.IsDead)
-            return false;
-
+        // 현재 전투에서 공격할 적과 해당 적의 기술을 찾는다.
         EnemyHealth enemy = FindFirstObjectByType<EnemyHealth>();
 
         if (enemy == null || enemy.CurrentHP <= 0)
@@ -38,13 +37,16 @@ public class BattleTurnManager : MonoBehaviour
             return false;
         }
 
-        // 즉시 잠가서 연속 클릭으로 중복 사용하지 못하게 한다.
-        CanPlayCard = false;  // 적 행동이 끝날 때까지 추가 카드 입력을 잠가 중복 공격을 막는다.
+        // 카드를 연속으로 눌러도 같은 공격이 중복 처리되지 않게 한다.
+        CanPlayCard = false;
 
-        enemy.TakeDamage(card.damage);  // 선택한 카드 데이터의 피해량만큼 현재 적의 HP를 줄인다.
+        // 공격 전후의 HP 차이를 계산해 마지막 일격의 초과 피해를 제외한다.
+        int hpBefore = enemy.CurrentHP;
+        enemy.TakeDamage(card.damage);
+        RunStats.RecordDamage(hpBefore - enemy.CurrentHP);
 
-        StartCoroutine(EnemyTurn(enemy, skills));  // 방금 공격한 적과 그 적의 기술 목록을 넘겨 반격 순서를 시작한다.
-
+        // 기존 턴 흐름에 따라 적의 생존 여부를 확인하고 반격을 처리한다.
+        StartCoroutine(EnemyTurn(enemy, skills));
         return true;
     }
 

@@ -65,14 +65,23 @@ public class BattleResultManager : MonoBehaviour
         panel.transform.SetAsLastSibling();  // 부모 아래의 마지막 순서로 옮겨 같은 Canvas에서 나중에 그려지게 한다.
     }
 
-    private IEnumerator OpenRewardPanel()  // 승리 화면을 보상 선택 화면으로 바꾸는 코루틴이다.
+    // 승리 패널을 잠시 보여준 후 전투 종류에 따라 다음 화면을 연다.
+    private IEnumerator OpenRewardPanel()
     {
-        yield return new WaitForSecondsRealtime(transitionDelay);  // 게임 속도와 관계없이 지정한 실제 시간만큼 이 코루틴만 기다린다.
+        yield return new WaitForSecondsRealtime(transitionDelay);
 
-        if (victoryPanel != null)  // Inspector에 승리 패널이 연결되어 있을 때만 바로 아래 줄을 실행한다.
-            victoryPanel.SetActive(false);  // 승리 패널을 비활성화해 화면에서 숨긴다.
+        // 마지막 보스전에서 승리하면 원정 결과 화면으로 이동한다.
+        if (MapView.IsBossBattle)
+        {
+            SceneManager.LoadScene("07VictoryScene");
+            yield break;
+        }
 
-        ShowPanel(rewardPanel);  // 대기가 끝나면 플레이어가 보상을 고를 수 있도록 패널을 연다.
+        // 일반 전투에서 승리하면 기존 카드·아이템 보상 패널을 연다.
+        if (victoryPanel != null)
+            victoryPanel.SetActive(false);
+
+        ShowPanel(rewardPanel);
     }
 
     private IEnumerator MoveToDefeatScene()  // 패배 화면을 잠시 유지한 뒤 씬을 전환하는 코루틴이다.
