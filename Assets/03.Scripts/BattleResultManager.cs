@@ -4,96 +4,105 @@ using UnityEngine.SceneManagement;
 
 public class BattleResultManager : MonoBehaviour
 {
-    // ´Ù¸¥ ½ºÅ©¸³Æ®´Â BattleResultManager.Instance·Î ÇöÀç ÀüÅõÀÇ °á°ú °ü¸®ÀÚ¿¡ Á¢±ÙÇÑ´Ù. private setÀÌ¹Ç·Î ÂüÁ¶´Â ÀÌ Å¬·¡½º ¾È¿¡¼­¸¸ ¹Ù²Û´Ù.
+    // ë‹¤ë¥¸ ìŠ¤í¬ë¦½íŠ¸ëŠ” BattleResultManager.Instanceë¡œ í˜„ì¬ ì „íˆ¬ì˜ ê²°ê³¼ ê´€ë¦¬ìì— ì ‘ê·¼í•œë‹¤. private setì´ë¯€ë¡œ ì°¸ì¡°ëŠ” ì´ í´ë˜ìŠ¤ ì•ˆì—ì„œë§Œ ë°”ê¾¼ë‹¤.
     public static BattleResultManager Instance { get; private set; }
 
-    // Header´Â Inspector¿¡ Á¦¸ñÀ» Ç¥½ÃÇÑ´Ù. ¾Æ·¡ ¼¼ ÆĞ³ÎÀº SerializeField ´öºĞ¿¡ privateÀÌ¾îµµ Inspector¿¡¼­ ¿¬°áÇÒ ¼ö ÀÖ´Ù.
-    [Header("°á°ú È­¸é")]
+    // HeaderëŠ” Inspectorì— ì œëª©ì„ í‘œì‹œí•œë‹¤. ì•„ë˜ ì„¸ íŒ¨ë„ì€ SerializeField ë•ë¶„ì— privateì´ì–´ë„ Inspectorì—ì„œ ì—°ê²°í•  ìˆ˜ ìˆë‹¤.
+    [Header("ê²°ê³¼ í™”ë©´")]
     [SerializeField] private GameObject victoryPanel;
     [SerializeField] private GameObject defeatPanel;
     [SerializeField] private GameObject rewardPanel;
 
-    // ½Â¸®¡¤ÆĞ¹è ÆĞ³ÎÀ» ¶ç¿î µÚ ´ÙÀ½ È­¸éÀ¸·Î ³Ñ¾î°¡±â±îÁö ±â´Ù¸± ½Ã°£(ÃÊ)ÀÌ´Ù.
-    [Header("´ë±â ½Ã°£")]
+    // ìŠ¹ë¦¬Â·íŒ¨ë°° íŒ¨ë„ì„ ë„ìš´ ë’¤ ë‹¤ìŒ í™”ë©´ìœ¼ë¡œ ë„˜ì–´ê°€ê¸°ê¹Œì§€ ê¸°ë‹¤ë¦´ ì‹œê°„(ì´ˆ)ì´ë‹¤.
+    [Header("ëŒ€ê¸° ì‹œê°„")]
     [SerializeField] private float transitionDelay = 1.5f;
 
-    // ´Ù¸¥ ½ºÅ©¸³Æ®´Â ÀüÅõ Á¾·á ¿©ºÎ¸¦ ÀĞ°í, ½ÂÆĞ È®Á¤Àº ÀÌ °ü¸®ÀÚ¿¡¼­ Ã³¸®ÇÑ´Ù.
+    // ë‹¤ë¥¸ ìŠ¤í¬ë¦½íŠ¸ëŠ” ì „íˆ¬ ì¢…ë£Œ ì—¬ë¶€ë¥¼ ì½ê³ , ìŠ¹íŒ¨ í™•ì •ì€ ì´ ê´€ë¦¬ìì—ì„œ ì²˜ë¦¬í•œë‹¤.
     public bool IsBattleEnded { get; private set; }
 
-    private void Awake()  // ÀÌ ÄÄÆ÷³ÍÆ®°¡ Ã³À½ È°¼ºÈ­µÉ ¶§ Unity°¡ È£ÃâÇÑ´Ù. °á°ú °ü¸®ÀÚ¸¦ µî·ÏÇÏ°í ÀüÅõ ½ÃÀÛ È­¸éÀ» ÁØºñÇÑ´Ù.
+    // ì´ë²¤íŠ¸ì—ì„œ ì˜ˆì•½í•œ ë³´ë„ˆìŠ¤ë¥¼ ì´ ì „íˆ¬ì—ì„œë§Œ ë³´ê´€í•œë‹¤.
+    private int eventVictoryBonus;
+
+    private void Awake()  // ì´ ì»´í¬ë„ŒíŠ¸ê°€ ì²˜ìŒ í™œì„±í™”ë  ë•Œ Unityê°€ í˜¸ì¶œí•œë‹¤. ê²°ê³¼ ê´€ë¦¬ìë¥¼ ë“±ë¡í•˜ê³  ì „íˆ¬ ì‹œì‘ í™”ë©´ì„ ì¤€ë¹„í•œë‹¤.
     {
-        Instance = this;  // this´Â Áö±İ ½ÇÇà ÁßÀÎ ÄÄÆ÷³ÍÆ® ÀÚ½ÅÀÌ´Ù. ´Ù¸¥ ½ºÅ©¸³Æ®°¡ Instance·Î ÀÌ °ü¸®ÀÚ¿¡ Á¢±ÙÇÒ ¼ö ÀÖ°Ô ÇÑ´Ù.
+        Instance = this;  // thisëŠ” ì§€ê¸ˆ ì‹¤í–‰ ì¤‘ì¸ ì»´í¬ë„ŒíŠ¸ ìì‹ ì´ë‹¤. ë‹¤ë¥¸ ìŠ¤í¬ë¦½íŠ¸ê°€ Instanceë¡œ ì´ ê´€ë¦¬ìì— ì ‘ê·¼í•  ìˆ˜ ìˆê²Œ í•œë‹¤.
 
-        if (victoryPanel != null)  // Inspector¿¡ ½Â¸® ÆĞ³ÎÀÌ ¿¬°áµÇ¾î ÀÖÀ» ¶§¸¸ ¹Ù·Î ¾Æ·¡ ÁÙÀ» ½ÇÇàÇÑ´Ù.
-            victoryPanel.SetActive(false);  // ½Â¸® ÆĞ³ÎÀ» ºñÈ°¼ºÈ­ÇØ È­¸é¿¡¼­ ¼û±ä´Ù.
+        eventVictoryBonus = PlayerDataManager.Instance != null
+            ? PlayerDataManager.Instance.TakeEncounterBonus() : 0;
 
-        if (defeatPanel != null)  // ÆĞ¹è ÆĞ³ÎÀÌ ¿¬°áµÇ¾î ÀÖ´ÂÁö È®ÀÎÇØ ºó ÂüÁ¶¿¡¼­ ÇÔ¼ö¸¦ È£ÃâÇÏ´Â ¿À·ù¸¦ ¸·´Â´Ù.
-            defeatPanel.SetActive(false);  // ÀüÅõ°¡ ½ÃÀÛµÉ ¶§ ÆĞ¹è È­¸éÀÌ º¸ÀÌÁö ¾Ê°Ô ÇÑ´Ù.
+        if (victoryPanel != null)  // Inspectorì— ìŠ¹ë¦¬ íŒ¨ë„ì´ ì—°ê²°ë˜ì–´ ìˆì„ ë•Œë§Œ ë°”ë¡œ ì•„ë˜ ì¤„ì„ ì‹¤í–‰í•œë‹¤.
+            victoryPanel.SetActive(false);  // ìŠ¹ë¦¬ íŒ¨ë„ì„ ë¹„í™œì„±í™”í•´ í™”ë©´ì—ì„œ ìˆ¨ê¸´ë‹¤.
 
-        if (rewardPanel != null)  // º¸»ó ÆĞ³ÎÀÌ ¿¬°áµÇ¾î ÀÖÀ» ¶§¸¸ ÃÊ±â »óÅÂ¸¦ ¼³Á¤ÇÑ´Ù.
-            rewardPanel.SetActive(false);  // ÀüÅõ°¡ ½ÃÀÛµÇ¸é º¸»ó ¼±ÅÃ ¹öÆ°µµ ÆĞ³Î°ú ÇÔ²² ¼û±ä´Ù.
+        if (defeatPanel != null)  // íŒ¨ë°° íŒ¨ë„ì´ ì—°ê²°ë˜ì–´ ìˆëŠ”ì§€ í™•ì¸í•´ ë¹ˆ ì°¸ì¡°ì—ì„œ í•¨ìˆ˜ë¥¼ í˜¸ì¶œí•˜ëŠ” ì˜¤ë¥˜ë¥¼ ë§‰ëŠ”ë‹¤.
+            defeatPanel.SetActive(false);  // ì „íˆ¬ê°€ ì‹œì‘ë  ë•Œ íŒ¨ë°° í™”ë©´ì´ ë³´ì´ì§€ ì•Šê²Œ í•œë‹¤.
+
+        if (rewardPanel != null)  // ë³´ìƒ íŒ¨ë„ì´ ì—°ê²°ë˜ì–´ ìˆì„ ë•Œë§Œ ì´ˆê¸° ìƒíƒœë¥¼ ì„¤ì •í•œë‹¤.
+            rewardPanel.SetActive(false);  // ì „íˆ¬ê°€ ì‹œì‘ë˜ë©´ ë³´ìƒ ì„ íƒ ë²„íŠ¼ë„ íŒ¨ë„ê³¼ í•¨ê»˜ ìˆ¨ê¸´ë‹¤.
     }
 
-    public void ShowVictory()  // Àû HP°¡ 0ÀÌ µÇ¾úÀ» ¶§ EnemyHealth°¡ È£ÃâÇÏ´Â ½Â¸® Ã³¸® ÇÔ¼ö´Ù.
+    public void ShowVictory()  // ì  HPê°€ 0ì´ ë˜ì—ˆì„ ë•Œ EnemyHealthê°€ í˜¸ì¶œí•˜ëŠ” ìŠ¹ë¦¬ ì²˜ë¦¬ í•¨ìˆ˜ë‹¤.
     {
-        if (IsBattleEnded)  // ÀÌ¹Ì ½ÂÆĞ°¡ Á¤ÇØÁ³´Ù¸é ¾Æ·¡ÀÇ returnÀ¸·Î µÎ ¹øÂ° °á°ú Ã³¸®¸¦ ¸·´Â´Ù.
+        if (IsBattleEnded)  // ì´ë¯¸ ìŠ¹íŒ¨ê°€ ì •í•´ì¡Œë‹¤ë©´ ì•„ë˜ì˜ returnìœ¼ë¡œ ë‘ ë²ˆì§¸ ê²°ê³¼ ì²˜ë¦¬ë¥¼ ë§‰ëŠ”ë‹¤.
             return;
 
-        IsBattleEnded = true;  // ÀÌ¹ø ÀüÅõ°¡ ³¡³µ´Ù°í ±â·ÏÇØ ÀÌÈÄÀÇ ½ÂÆĞ ¿äÃ»À» ¸·´Â´Ù.
+        IsBattleEnded = true;  // ì´ë²ˆ ì „íˆ¬ê°€ ëë‚¬ë‹¤ê³  ê¸°ë¡í•´ ì´í›„ì˜ ìŠ¹íŒ¨ ìš”ì²­ì„ ë§‰ëŠ”ë‹¤.
 
-        ShowPanel(victoryPanel);  // ÀûÀÌ ¾²·¯Á³À» ¶§ ½Â¸® ÆĞ³ÎÀ» È­¸é ¸Ç ¾ÕÀ¸·Î °¡Á®¿Â´Ù.
-        StartCoroutine(OpenRewardPanel());  // ½Â¸® È­¸éÀ» Àá½Ã º¸¿©ÁØ µÚ º¸»ó ÆĞ³ÎÀ» ¿©´Â ÀÛ¾÷À» ½ÃÀÛÇÑ´Ù.
+        if (eventVictoryBonus > 0)
+            PlayerDataManager.GetOrCreate().GrantVictoryHealth(eventVictoryBonus);
+
+        ShowPanel(victoryPanel);  // ì ì´ ì“°ëŸ¬ì¡Œì„ ë•Œ ìŠ¹ë¦¬ íŒ¨ë„ì„ í™”ë©´ ë§¨ ì•ìœ¼ë¡œ ê°€ì ¸ì˜¨ë‹¤.
+        StartCoroutine(OpenRewardPanel());  // ìŠ¹ë¦¬ í™”ë©´ì„ ì ì‹œ ë³´ì—¬ì¤€ ë’¤ ë³´ìƒ íŒ¨ë„ì„ ì—¬ëŠ” ì‘ì—…ì„ ì‹œì‘í•œë‹¤.
     }
 
-    public void ShowDefeat()  // ÇÃ·¹ÀÌ¾î HP°¡ 0ÀÌ µÇ¾úÀ» ¶§ PlayerHP°¡ È£ÃâÇÏ´Â ÆĞ¹è Ã³¸® ÇÔ¼ö´Ù.
+    public void ShowDefeat()  // í”Œë ˆì´ì–´ HPê°€ 0ì´ ë˜ì—ˆì„ ë•Œ PlayerHPê°€ í˜¸ì¶œí•˜ëŠ” íŒ¨ë°° ì²˜ë¦¬ í•¨ìˆ˜ë‹¤.
     {
-        if (IsBattleEnded)  // ÀÌ¹Ì ½ÂÆĞ°¡ Á¤ÇØÁ³´Ù¸é ¾Æ·¡ÀÇ returnÀ¸·Î µÎ ¹øÂ° °á°ú Ã³¸®¸¦ ¸·´Â´Ù.
+        if (IsBattleEnded)  // ì´ë¯¸ ìŠ¹íŒ¨ê°€ ì •í•´ì¡Œë‹¤ë©´ ì•„ë˜ì˜ returnìœ¼ë¡œ ë‘ ë²ˆì§¸ ê²°ê³¼ ì²˜ë¦¬ë¥¼ ë§‰ëŠ”ë‹¤.
             return;
 
-        IsBattleEnded = true;  // ÀÌ¹ø ÀüÅõ°¡ ³¡³µ´Ù°í ±â·ÏÇØ ÀÌÈÄÀÇ ½ÂÆĞ ¿äÃ»À» ¸·´Â´Ù.
+        IsBattleEnded = true;  // ì´ë²ˆ ì „íˆ¬ê°€ ëë‚¬ë‹¤ê³  ê¸°ë¡í•´ ì´í›„ì˜ ìŠ¹íŒ¨ ìš”ì²­ì„ ë§‰ëŠ”ë‹¤.
 
-        ShowPanel(defeatPanel);  // ÇÃ·¹ÀÌ¾î°¡ ¾²·¯Áö¸é ÆĞ¹è ÆĞ³ÎÀ» Ç¥½ÃÇÑ´Ù.
-        StartCoroutine(MoveToDefeatScene());  // ÆĞ¹è ÆĞ³ÎÀ» º¸¿©ÁØ µÚ ÆĞ¹è ¾ÀÀ¸·Î ÀÌµ¿ÇÏ´Â ÀÛ¾÷À» ½ÃÀÛÇÑ´Ù.
+        ShowPanel(defeatPanel);  // í”Œë ˆì´ì–´ê°€ ì“°ëŸ¬ì§€ë©´ íŒ¨ë°° íŒ¨ë„ì„ í‘œì‹œí•œë‹¤.
+        StartCoroutine(MoveToDefeatScene());  // íŒ¨ë°° íŒ¨ë„ì„ ë³´ì—¬ì¤€ ë’¤ íŒ¨ë°° ì”¬ìœ¼ë¡œ ì´ë™í•˜ëŠ” ì‘ì—…ì„ ì‹œì‘í•œë‹¤.
     }
 
-    private void ShowPanel(GameObject panel)  // Àü´Ş¹ŞÀº ÆĞ³ÎÀ» ÄÑ°í °°Àº ºÎ¸ğ ¾Æ·¡ ´Ù¸¥ UIº¸´Ù ¾Õ¿¡ Ç¥½ÃÇÑ´Ù.
+    private void ShowPanel(GameObject panel)  // ì „ë‹¬ë°›ì€ íŒ¨ë„ì„ ì¼œê³  ê°™ì€ ë¶€ëª¨ ì•„ë˜ ë‹¤ë¥¸ UIë³´ë‹¤ ì•ì— í‘œì‹œí•œë‹¤.
     {
-        if (panel == null)  // Ç¥½ÃÇÒ ÆĞ³ÎÀÌ ¿¬°áµÇÁö ¾Ê¾Ò´Ù¸é ÇÔ¼ö¸¦ ³¡³½´Ù.
+        if (panel == null)  // í‘œì‹œí•  íŒ¨ë„ì´ ì—°ê²°ë˜ì§€ ì•Šì•˜ë‹¤ë©´ í•¨ìˆ˜ë¥¼ ëë‚¸ë‹¤.
             return;
 
-        panel.SetActive(true);  // ÇØ´ç ÆĞ³Î°ú ±× ¾Æ·¡ÀÇ È°¼º ÀÚ½Ä UI¸¦ È­¸é¿¡ Ç¥½ÃÇÑ´Ù.
-        panel.transform.SetAsLastSibling();  // ºÎ¸ğ ¾Æ·¡ÀÇ ¸¶Áö¸· ¼ø¼­·Î ¿Å°Ü °°Àº Canvas¿¡¼­ ³ªÁß¿¡ ±×·ÁÁö°Ô ÇÑ´Ù.
+        panel.SetActive(true);  // í•´ë‹¹ íŒ¨ë„ê³¼ ê·¸ ì•„ë˜ì˜ í™œì„± ìì‹ UIë¥¼ í™”ë©´ì— í‘œì‹œí•œë‹¤.
+        panel.transform.SetAsLastSibling();  // ë¶€ëª¨ ì•„ë˜ì˜ ë§ˆì§€ë§‰ ìˆœì„œë¡œ ì˜®ê²¨ ê°™ì€ Canvasì—ì„œ ë‚˜ì¤‘ì— ê·¸ë ¤ì§€ê²Œ í•œë‹¤.
     }
 
-    // ½Â¸® ÆĞ³ÎÀ» Àá½Ã º¸¿©ÁØ ÈÄ ÀüÅõ Á¾·ù¿¡ µû¶ó ´ÙÀ½ È­¸éÀ» ¿¬´Ù.
+    // ìŠ¹ë¦¬ íŒ¨ë„ì„ ì ì‹œ ë³´ì—¬ì¤€ í›„ ì „íˆ¬ ì¢…ë¥˜ì— ë”°ë¼ ë‹¤ìŒ í™”ë©´ì„ ì—°ë‹¤.
     private IEnumerator OpenRewardPanel()
     {
         yield return new WaitForSecondsRealtime(transitionDelay);
 
-        // ¸¶Áö¸· º¸½ºÀü¿¡¼­ ½Â¸®ÇÏ¸é ¿øÁ¤ °á°ú È­¸éÀ¸·Î ÀÌµ¿ÇÑ´Ù.
+        // ë§ˆì§€ë§‰ ë³´ìŠ¤ì „ì—ì„œ ìŠ¹ë¦¬í•˜ë©´ ì›ì • ê²°ê³¼ í™”ë©´ìœ¼ë¡œ ì´ë™í•œë‹¤.
         if (MapView.IsBossBattle)
         {
             SceneManager.LoadScene("07VictoryScene");
             yield break;
         }
 
-        // ÀÏ¹İ ÀüÅõ¿¡¼­ ½Â¸®ÇÏ¸é ±âÁ¸ Ä«µå¡¤¾ÆÀÌÅÛ º¸»ó ÆĞ³ÎÀ» ¿¬´Ù.
+        // ì¼ë°˜ ì „íˆ¬ì—ì„œ ìŠ¹ë¦¬í•˜ë©´ ê¸°ì¡´ ì¹´ë“œÂ·ì•„ì´í…œ ë³´ìƒ íŒ¨ë„ì„ ì—°ë‹¤.
         if (victoryPanel != null)
             victoryPanel.SetActive(false);
 
         ShowPanel(rewardPanel);
     }
 
-    private IEnumerator MoveToDefeatScene()  // ÆĞ¹è È­¸éÀ» Àá½Ã À¯ÁöÇÑ µÚ ¾ÀÀ» ÀüÈ¯ÇÏ´Â ÄÚ·çÆ¾ÀÌ´Ù.
+    private IEnumerator MoveToDefeatScene()  // íŒ¨ë°° í™”ë©´ì„ ì ì‹œ ìœ ì§€í•œ ë’¤ ì”¬ì„ ì „í™˜í•˜ëŠ” ì½”ë£¨í‹´ì´ë‹¤.
     {
-        yield return new WaitForSecondsRealtime(transitionDelay);  // °ÔÀÓ ¼Óµµ¿Í °ü°è¾øÀÌ ÁöÁ¤ÇÑ ½ÇÁ¦ ½Ã°£¸¸Å­ ÀÌ ÄÚ·çÆ¾¸¸ ±â´Ù¸°´Ù.
+        yield return new WaitForSecondsRealtime(transitionDelay);  // ê²Œì„ ì†ë„ì™€ ê´€ê³„ì—†ì´ ì§€ì •í•œ ì‹¤ì œ ì‹œê°„ë§Œí¼ ì´ ì½”ë£¨í‹´ë§Œ ê¸°ë‹¤ë¦°ë‹¤.
 
-        SceneManager.LoadScene("08DefeatScene");  // ÇöÀç ÀüÅõ ¾ÀÀ» ´İ°í ÆĞ¹è ¾ÀÀ» ºÒ·¯¿Â´Ù.
+        SceneManager.LoadScene("08DefeatScene");  // í˜„ì¬ ì „íˆ¬ ì”¬ì„ ë‹«ê³  íŒ¨ë°° ì”¬ì„ ë¶ˆëŸ¬ì˜¨ë‹¤.
     }
 
-    private void OnDestroy()  // ÀÌ ÄÄÆ÷³ÍÆ®°¡ ÆÄ±«µÉ ¶§ Unity°¡ È£ÃâÇÏ´Â Á¤¸® ÇÔ¼ö´Ù.
+    private void OnDestroy()  // ì´ ì»´í¬ë„ŒíŠ¸ê°€ íŒŒê´´ë  ë•Œ Unityê°€ í˜¸ì¶œí•˜ëŠ” ì •ë¦¬ í•¨ìˆ˜ë‹¤.
     {
-        if (Instance == this)  // °øÀ¯ ÂüÁ¶°¡ ¾ÆÁ÷ ÀÌ °ü¸®ÀÚ¸¦ °¡¸®Å³ ¶§¸¸ ºñ¿î´Ù.
-            Instance = null;  // ´Ù¸¥ ½ºÅ©¸³Æ®°¡ »ç¶óÁø °ü¸®ÀÚ¸¦ ÂüÁ¶ÇÏÁö ¾Êµµ·Ï ¿¬°áÀ» ÇØÁ¦ÇÑ´Ù.
+        if (Instance == this)  // ê³µìœ  ì°¸ì¡°ê°€ ì•„ì§ ì´ ê´€ë¦¬ìë¥¼ ê°€ë¦¬í‚¬ ë•Œë§Œ ë¹„ìš´ë‹¤.
+            Instance = null;  // ë‹¤ë¥¸ ìŠ¤í¬ë¦½íŠ¸ê°€ ì‚¬ë¼ì§„ ê´€ë¦¬ìë¥¼ ì°¸ì¡°í•˜ì§€ ì•Šë„ë¡ ì—°ê²°ì„ í•´ì œí•œë‹¤.
     }
 }

@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class PlayerDataManager : MonoBehaviour
 {
-    // ¸ğµç ¾À¿¡¼­ °°Àº ÇÃ·¹ÀÌ¾î HP µ¥ÀÌÅÍ¸¦ »ç¿ëÇÑ´Ù.
+    // ëª¨ë“  ì”¬ì—ì„œ ê°™ì€ í”Œë ˆì´ì–´ HP ë°ì´í„°ë¥¼ ì‚¬ìš©í•œë‹¤.
     public static PlayerDataManager Instance { get; private set; }
 
     public int MaxHP { get; private set; }
@@ -11,11 +11,13 @@ public class PlayerDataManager : MonoBehaviour
     public bool IsDead => CurrentHP <= 0;
 
     private bool isInitialized;
+    private int startingMaxHP;
+    private int pendingVictoryBonus;
 
-    // HP°¡ ¹Ù²î¸é ÇöÀç HP¿Í ÃÖ´ë HP¸¦ »ó´Ü ¹Ù¿¡ Àü´ŞÇÑ´Ù.
+    // HPê°€ ë°”ë€Œë©´ í˜„ì¬ HPì™€ ìµœëŒ€ HPë¥¼ ìƒë‹¨ ë°”ì— ì „ë‹¬í•œë‹¤.
     public event Action<int, int> HPChanged;
 
-    // ¾ÀÀÌ ¹Ù²î¾îµµ µ¥ÀÌÅÍ °ü¸®ÀÚ´Â À¯ÁöÇÏ°í Áßº¹ ¿ÀºêÁ§Æ®´Â Á¦°ÅÇÑ´Ù.
+    // ì”¬ì´ ë°”ë€Œì–´ë„ ë°ì´í„° ê´€ë¦¬ìëŠ” ìœ ì§€í•˜ê³  ì¤‘ë³µ ì˜¤ë¸Œì íŠ¸ëŠ” ì œê±°í•œë‹¤.
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -28,7 +30,7 @@ public class PlayerDataManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
-    // ±âÁ¸ µ¥ÀÌÅÍ¸¦ °¡Á®¿À°í, ÃÖÃÊ ½ÇÇàÀÏ ¶§¸¸ HP¸¦ ÃÊ±âÈ­ÇÑ´Ù.
+    // ê¸°ì¡´ ë°ì´í„°ë¥¼ ê°€ì ¸ì˜¤ê³ , ìµœì´ˆ ì‹¤í–‰ì¼ ë•Œë§Œ HPë¥¼ ì´ˆê¸°í™”í•œë‹¤.
     public static PlayerDataManager GetOrCreate(int initialMaxHP = 30)
     {
         if (Instance == null)
@@ -43,17 +45,55 @@ public class PlayerDataManager : MonoBehaviour
         return Instance;
     }
 
-    // »õ °ÔÀÓÀÇ ÃÖ´ë HP¿Í ÇöÀç HP¸¦ ¼³Á¤ÇÏ°í È­¸é¿¡ ¹İ¿µÇÑ´Ù.
+    // ìƒˆ ê²Œì„ì˜ ìµœëŒ€ HPì™€ í˜„ì¬ HPë¥¼ ì„¤ì •í•˜ê³  í™”ë©´ì— ë°˜ì˜í•œë‹¤.
     public void ResetHP(int maxHP)
     {
         MaxHP = Mathf.Max(1, maxHP);
         CurrentHP = MaxHP;
+        startingMaxHP = MaxHP;
+        pendingVictoryBonus = 0;
         isInitialized = true;
 
         HPChanged?.Invoke(CurrentHP, MaxHP);
     }
 
-    // ÀüÅõ ÇÇÇØ ¶Ç´Â ÀÌº¥Æ® HP ¼Ò¸ğ¸¦ Àû¿ëÇÏ°í º¯°æµÈ °ªÀ» ¾Ë¸°´Ù.
+    // ìƒˆ ì›ì •ì—ì„œ ìµœì´ˆ ì„¤ì •í•œ ìµœëŒ€ HPë¥¼ ë³µêµ¬í•˜ê³  ì „íˆ¬ ë³´ë„ˆìŠ¤ë¥¼ ë¹„ìš´ë‹¤.
+    public void ResetForNewRun()
+    {
+        if (isInitialized)
+            ResetHP(startingMaxHP);
+    }
+
+    // ì„ íƒì§€ ì „ì²´ê°€ ì‹¤í–‰ ê°€ëŠ¥í•  ë•Œ ê²€ì¦ëœ ë‘ HP ê°’ì„ ë™ì‹œì— ë°˜ì˜í•œë‹¤.
+    public void SetEventHealth(int current, int maximum)
+    {
+        MaxHP = Mathf.Max(1, maximum);
+        CurrentHP = Mathf.Clamp(current, 0, MaxHP);
+        HPChanged?.Invoke(CurrentHP, MaxHP);
+    }
+
+    // ì´ë²¤íŠ¸ì—ì„œ ì˜ˆì•½í•œ ë³´ë„ˆìŠ¤ë¥¼ ë‹¤ìŒ ì „íˆ¬ í•œ ë²ˆì—ë§Œ ì „ë‹¬í•œë‹¤.
+    public void QueueEncounterBonus(int amount)
+    {
+        pendingVictoryBonus = Mathf.Max(0, amount);
+    }
+
+    public int TakeEncounterBonus()
+    {
+        int bonus = pendingVictoryBonus;
+        pendingVictoryBonus = 0;
+        return bonus;
+    }
+
+    // ì „íˆ¬ ìŠ¹ë¦¬ ë³´ë„ˆìŠ¤ë§Œí¼ ìµœëŒ€ HPì™€ í˜„ì¬ HPë¥¼ í•¨ê»˜ ë†’ì¸ë‹¤.
+    public void GrantVictoryHealth(int amount)
+    {
+        int gain = Mathf.Clamp(amount, 0, int.MaxValue - MaxHP);
+        if (!IsDead && gain > 0)
+            SetEventHealth(CurrentHP + gain, MaxHP + gain);
+    }
+
+    // ì „íˆ¬ í”¼í•´ ë˜ëŠ” ì´ë²¤íŠ¸ HP ì†Œëª¨ë¥¼ ì ìš©í•˜ê³  ë³€ê²½ëœ ê°’ì„ ì•Œë¦°ë‹¤.
     public void TakeDamage(int damage)
     {
         if (IsDead || damage <= 0)
@@ -63,7 +103,7 @@ public class PlayerDataManager : MonoBehaviour
         HPChanged?.Invoke(CurrentHP, MaxHP);
     }
 
-    // ÃÖ´ë HP¸¦ ³ÑÁö ¾Êµµ·Ï È¸º¹ÇÏ°í, ½ÇÁ¦·Î È¸º¹µÆÀ» ¶§¸¸ true¸¦ ¹İÈ¯ÇÑ´Ù.
+    // ìµœëŒ€ HPë¥¼ ë„˜ì§€ ì•Šë„ë¡ íšŒë³µí•˜ê³ , ì‹¤ì œë¡œ íšŒë³µëì„ ë•Œë§Œ trueë¥¼ ë°˜í™˜í•œë‹¤.
     public bool Heal(int amount)
     {
         if (IsDead || CurrentHP >= MaxHP || amount <= 0)
