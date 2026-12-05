@@ -2,23 +2,23 @@ using UnityEngine;
 
 public class InventoryManager : MonoBehaviour
 {
-    // ¾À¿¡ ÀÖ´Â ¾ÆÀÌÅÛ ½½·Ô ³× °³¸¦ Ç¥½Ã ¼ø¼­´ë·Î ¿¬°áÇÑ´Ù.
-    [Header("½½·Ô 01~04 ¼ø¼­·Î ¿¬°á")]
+    // ì”¬ì— ìˆëŠ” ì•„ì´í…œ ìŠ¬ë¡¯ ë„¤ ê°œë¥¼ í‘œì‹œ ìˆœì„œëŒ€ë¡œ ì—°ê²°í•œë‹¤.
+    [Header("ìŠ¬ë¡¯ 01~04 ìˆœì„œë¡œ ì—°ê²°")]
     public RectTransform[] slots = new RectTransform[4];
 
     private GameObject[] items = new GameObject[4];
 
-    // static ¹è¿­Àº ¾ÀÀÌ ¹Ù²î¾îµµ È¹µæÇÑ ÇÁ¸®ÆÕÀ» ±â¾ïÇÑ´Ù. »õ ÀÎº¥Åä¸®´Â ÀÌ ¹è¿­·Î ½½·ÔÀ» º¹¿øÇÑ´Ù.
+    // static ë°°ì—´ì€ ì”¬ì´ ë°”ë€Œì–´ë„ íšë“í•œ í”„ë¦¬íŒ¹ì„ ê¸°ì–µí•œë‹¤. ìƒˆ ì¸ë²¤í† ë¦¬ëŠ” ì´ ë°°ì—´ë¡œ ìŠ¬ë¡¯ì„ ë³µì›í•œë‹¤.
     private static GameObject[] savedItemPrefabs = new GameObject[4];
 
-    // ÇÃ·¹ÀÌ°¡ »õ·Î ½ÃÀÛµÉ ¶§ Unity°¡ ¾Æ·¡ ÇÔ¼ö¸¦ È£ÃâÇØ ÀÌÀü ÇÃ·¹ÀÌÀÇ ¾ÆÀÌÅÛ ±â·ÏÀ» ºñ¿î´Ù.
+    // í”Œë ˆì´ê°€ ìƒˆë¡œ ì‹œì‘ë  ë•Œ Unityê°€ ì•„ë˜ í•¨ìˆ˜ë¥¼ í˜¸ì¶œí•´ ì´ì „ í”Œë ˆì´ì˜ ì•„ì´í…œ ê¸°ë¡ì„ ë¹„ìš´ë‹¤.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetRuntimeData()  // »õ ÇÃ·¹ÀÌ¸¦ ½ÃÀÛÇÒ ¶§ ³× ½½·ÔÀÇ °øÀ¯ ¾ÆÀÌÅÛ ±â·ÏÀ» ºñ¿î´Ù.
+    private static void ResetRuntimeData()  // ìƒˆ í”Œë ˆì´ë¥¼ ì‹œì‘í•  ë•Œ ë„¤ ìŠ¬ë¡¯ì˜ ê³µìœ  ì•„ì´í…œ ê¸°ë¡ì„ ë¹„ìš´ë‹¤.
     {
         savedItemPrefabs = new GameObject[4];
     }
 
-    private void Start()  // ¾ÀÀÇ ½½·Ô ¿¬°áÀ» °Ë»çÇÑ µÚ ÀÌÀü ÀüÅõ¿¡¼­ º¸°üÇÑ ¾ÆÀÌÅÛÀ» ´Ù½Ã Ç¥½ÃÇÑ´Ù.
+    private void Start()  // ì”¬ì˜ ìŠ¬ë¡¯ ì—°ê²°ì„ ê²€ì‚¬í•œ ë’¤ ì´ì „ ì „íˆ¬ì—ì„œ ë³´ê´€í•œ ì•„ì´í…œì„ ë‹¤ì‹œ í‘œì‹œí•œë‹¤.
     {
         if (!ValidateSlots())
             return;
@@ -32,11 +32,11 @@ public class InventoryManager : MonoBehaviour
         }
     }
 
-    private bool ValidateSlots()  // ½½·ÔÀÌ Á¤È®È÷ ³× °³ÀÌ°í °¢ ½½·Ô ¿ÀºêÁ§Æ®°¡ ¿¬°áµÇ¾î ÀÖ´ÂÁö °Ë»çÇÑ´Ù.
+    private bool ValidateSlots()  // ìŠ¬ë¡¯ì´ ì •í™•íˆ ë„¤ ê°œì´ê³  ê° ìŠ¬ë¡¯ ì˜¤ë¸Œì íŠ¸ê°€ ì—°ê²°ë˜ì–´ ìˆëŠ”ì§€ ê²€ì‚¬í•œë‹¤.
     {
         if (slots == null || slots.Length != 4)
         {
-            Debug.LogWarning("½½·ÔÀº Á¤È®È÷ 4°³¸¦ ¿¬°áÇØÁà.", this);
+            Debug.LogWarning("ìŠ¬ë¡¯ì€ ì •í™•íˆ 4ê°œë¥¼ ì—°ê²°í•´ì¤˜.", this);
             return false;
         }
 
@@ -44,7 +44,7 @@ public class InventoryManager : MonoBehaviour
         {
             if (slots[i] == null)
             {
-                Debug.LogWarning($"{i + 1}¹ø ½½·ÔÀ» ¿¬°áÇØÁà.", this);
+                Debug.LogWarning($"{i + 1}ë²ˆ ìŠ¬ë¡¯ì„ ì—°ê²°í•´ì¤˜.", this);
                 return false;
             }
         }
@@ -52,14 +52,14 @@ public class InventoryManager : MonoBehaviour
         return true;
     }
 
-    public bool TryAddItem(GameObject itemPrefab)  // Ã¹ ºó ½½·Ô¿¡ ¾ÆÀÌÅÛÀ» »ı¼ºÇÏ°í ½ÇÁ¦·Î Ãß°¡Çß´ÂÁö ¹İÈ¯ÇÑ´Ù.
+    public bool TryAddItem(GameObject itemPrefab)  // ì²« ë¹ˆ ìŠ¬ë¡¯ì— ì•„ì´í…œì„ ìƒì„±í•˜ê³  ì‹¤ì œë¡œ ì¶”ê°€í–ˆëŠ”ì§€ ë°˜í™˜í•œë‹¤.
     {
         if (itemPrefab == null)
             return false;
 
         if (itemPrefab.GetComponent<RectTransform>() == null)
         {
-            Debug.LogWarning("UI ¹öÆ° ÇÁ¸®ÆÕÀ» ³Ö¾îÁà.", this);
+            Debug.LogWarning("UI ë²„íŠ¼ í”„ë¦¬íŒ¹ì„ ë„£ì–´ì¤˜.", this);
             return false;
         }
 
@@ -72,18 +72,18 @@ public class InventoryManager : MonoBehaviour
                 continue;
 
             CreateItem(itemPrefab, i);
-            savedItemPrefabs[i] = itemPrefab;  // ¾À ÀÌµ¿ ÈÄ¿¡µµ ÀÌ ½½·Ô¿¡ °°Àº ¾ÆÀÌÅÛÀ» ´Ù½Ã ¸¸µéµµ·Ï ¿øº»À» ±â·ÏÇÑ´Ù.
+            savedItemPrefabs[i] = itemPrefab;  // ì”¬ ì´ë™ í›„ì—ë„ ì´ ìŠ¬ë¡¯ì— ê°™ì€ ì•„ì´í…œì„ ë‹¤ì‹œ ë§Œë“¤ë„ë¡ ì›ë³¸ì„ ê¸°ë¡í•œë‹¤.
             return true;
         }
 
-        Debug.Log("ÀÎº¥Åä¸®°¡ °¡µæ Ã¡¾î.", this);
+        Debug.Log("ì¸ë²¤í† ë¦¬ê°€ ê°€ë“ ì°¼ì–´.", this);
         return false;
     }
 
-    private void CreateItem(GameObject itemPrefab, int slotIndex)  // ÁöÁ¤ÇÑ ½½·Ô ¾Æ·¡¿¡ ¾ÆÀÌÅÛ UI¸¦ º¹Á¦ÇÏ°í ½½·Ô Å©±â¿¡ ¸ÂÃá´Ù.
+    private void CreateItem(GameObject itemPrefab, int slotIndex)  // ì§€ì •í•œ ìŠ¬ë¡¯ ì•„ë˜ì— ì•„ì´í…œ UIë¥¼ ë³µì œí•˜ê³  ìŠ¬ë¡¯ í¬ê¸°ì— ë§ì¶˜ë‹¤.
     {
         GameObject item = Instantiate(itemPrefab, slots[slotIndex], false);
-        items[slotIndex] = item;  // ÇöÀç ¾À¿¡¼­ ½ÇÁ¦·Î ´­·¯ »ç¿ëÇÒ ¾ÆÀÌÅÛ ¿ÀºêÁ§Æ®¸¦ ±â¾ïÇÑ´Ù.
+        items[slotIndex] = item;  // í˜„ì¬ ì”¬ì—ì„œ ì‹¤ì œë¡œ ëˆŒëŸ¬ ì‚¬ìš©í•  ì•„ì´í…œ ì˜¤ë¸Œì íŠ¸ë¥¼ ê¸°ì–µí•œë‹¤.
 
         RectTransform rect = item.GetComponent<RectTransform>();
 
@@ -102,12 +102,12 @@ public class InventoryManager : MonoBehaviour
         item.SetActive(true);
     }
 
-    public void AddItem(GameObject itemPrefab)  // ¼º°ø ¿©ºÎ¸¦ µ¹·Á¹ŞÁö ¾Ê¾Æµµ µÇ´Â È£Ãâ¿¡¼­ °°Àº Ãß°¡ ±â´ÉÀ» »ç¿ëÇÑ´Ù.
+    public void AddItem(GameObject itemPrefab)  // ì„±ê³µ ì—¬ë¶€ë¥¼ ëŒë ¤ë°›ì§€ ì•Šì•„ë„ ë˜ëŠ” í˜¸ì¶œì—ì„œ ê°™ì€ ì¶”ê°€ ê¸°ëŠ¥ì„ ì‚¬ìš©í•œë‹¤.
     {
         TryAddItem(itemPrefab);
     }
 
-    public void RemoveItem(GameObject itemObject)  // Àü´Ş¹ŞÀº ¾ÆÀÌÅÛ°ú ÀÏÄ¡ÇÏ´Â ½½·ÔÀ» Ã£¾Æ ºñ¿ì°í È­¸é¿¡¼­µµ Á¦°ÅÇÑ´Ù.
+    public void RemoveItem(GameObject itemObject)  // ì „ë‹¬ë°›ì€ ì•„ì´í…œê³¼ ì¼ì¹˜í•˜ëŠ” ìŠ¬ë¡¯ì„ ì°¾ì•„ ë¹„ìš°ê³  í™”ë©´ì—ì„œë„ ì œê±°í•œë‹¤.
     {
         if (itemObject == null)
             return;
@@ -117,7 +117,7 @@ public class InventoryManager : MonoBehaviour
             if (items[i] != itemObject)
                 continue;
 
-            savedItemPrefabs[i] = null;  // ´ÙÀ½ ¾À¿¡¼­ ÀÌ ¾ÆÀÌÅÛÀÌ ´Ù½Ã »ı¼ºµÇÁö ¾Ê°Ô ÀúÀå ±â·ÏÀ» Áö¿î´Ù.
+            savedItemPrefabs[i] = null;  // ë‹¤ìŒ ì”¬ì—ì„œ ì´ ì•„ì´í…œì´ ë‹¤ì‹œ ìƒì„±ë˜ì§€ ì•Šê²Œ ì €ì¥ ê¸°ë¡ì„ ì§€ìš´ë‹¤.
             items[i] = null;
 
             itemObject.SetActive(false);
@@ -126,11 +126,11 @@ public class InventoryManager : MonoBehaviour
         }
     }
 
-    public void ClearInventory()  // ³× ½½·ÔÀÇ ÀúÀå ±â·Ï°ú ÇöÀç Ç¥½Ã ÁßÀÎ ¾ÆÀÌÅÛÀ» ¸ğµÎ Á¤¸®ÇÑ´Ù.
+    public void ClearInventory()  // ë„¤ ìŠ¬ë¡¯ì˜ ì €ì¥ ê¸°ë¡ê³¼ í˜„ì¬ í‘œì‹œ ì¤‘ì¸ ì•„ì´í…œì„ ëª¨ë‘ ì •ë¦¬í•œë‹¤.
     {
         for (int i = 0; i < items.Length; i++)
         {
-            savedItemPrefabs[i] = null;  // ´ÙÀ½ ¾À¿¡¼­ ÀÌ ¾ÆÀÌÅÛÀÌ ´Ù½Ã »ı¼ºµÇÁö ¾Ê°Ô ÀúÀå ±â·ÏÀ» Áö¿î´Ù.
+            savedItemPrefabs[i] = null;  // ë‹¤ìŒ ì”¬ì—ì„œ ì´ ì•„ì´í…œì´ ë‹¤ì‹œ ìƒì„±ë˜ì§€ ì•Šê²Œ ì €ì¥ ê¸°ë¡ì„ ì§€ìš´ë‹¤.
 
             if (items[i] != null)
             {
@@ -141,9 +141,24 @@ public class InventoryManager : MonoBehaviour
         }
     }
 
+    // ì´ë²¤íŠ¸ ì„ íƒì§€ì™€ ì‹¤ì œ ì•„ì´í…œ ì§€ê¸‰ì´ ê°™ì€ ìŠ¬ë¡¯ ìˆ˜ë¥¼ ê¸°ì¤€ìœ¼ë¡œ íŒë‹¨í•œë‹¤.
+    public static int FreeSlotCount
+    {
+        get
+        {
+            int count = 0;
+            foreach (GameObject item in savedItemPrefabs)
+            {
+                if (item == null)
+                    count++;
+            }
+            return count;
+        }
+    }
+
     public static bool TryStoreItems(GameObject[] itemPrefabs)
     {
-        // Áö±ŞÇÒ ¾ÆÀÌÅÛ ¸ñ·ÏÀÌ ¿Ã¹Ù¸¥Áö È®ÀÎÇÑ´Ù.
+        // ì§€ê¸‰í•  ì•„ì´í…œ ëª©ë¡ì´ ì˜¬ë°”ë¥¸ì§€ í™•ì¸í•œë‹¤.
         if (itemPrefabs == null)
             return false;
 
@@ -153,23 +168,14 @@ public class InventoryManager : MonoBehaviour
                 return false;
         }
 
-        // ÇöÀç ÀÎº¥Åä¸®¿¡ ³²¾Æ ÀÖ´Â ºó ½½·ÔÀÇ °³¼ö¸¦ È®ÀÎÇÑ´Ù.
-        int emptySlots = 0;
-
-        foreach (GameObject item in savedItemPrefabs)
+        // í˜„ì¬ ì¸ë²¤í† ë¦¬ì— ë‚¨ì•„ ìˆëŠ” ë¹ˆ ìŠ¬ë¡¯ì˜ ê°œìˆ˜ë¥¼ í™•ì¸í•œë‹¤.
+        if (FreeSlotCount < itemPrefabs.Length)
         {
-            if (item == null)
-                emptySlots++;
-        }
-
-        // ºó ½½·ÔÀÌ ºÎÁ·ÇÏ¸é ¾ÆÀÌÅÛÀ» Áö±ŞÇÏÁö ¾Ê´Â´Ù.
-        if (emptySlots < itemPrefabs.Length)
-        {
-            Debug.LogWarning("ÀÎº¥Åä¸® °ø°£ÀÌ ºÎÁ·ÇÕ´Ï´Ù.");
+            Debug.LogWarning("ì¸ë²¤í† ë¦¬ ê³µê°„ì´ ë¶€ì¡±í•©ë‹ˆë‹¤.");
             return false;
         }
 
-        // È¹µæÇÑ ¾ÆÀÌÅÛÀ» Ã¹ ¹øÂ° ºó ½½·ÔºÎÅÍ ¼ø¼­´ë·Î ÀúÀåÇÑ´Ù.
+        // íšë“í•œ ì•„ì´í…œì„ ì²« ë²ˆì§¸ ë¹ˆ ìŠ¬ë¡¯ë¶€í„° ìˆœì„œëŒ€ë¡œ ì €ì¥í•œë‹¤.
         foreach (GameObject prefab in itemPrefabs)
         {
             for (int i = 0; i < savedItemPrefabs.Length; i++)
@@ -182,7 +188,7 @@ public class InventoryManager : MonoBehaviour
             }
         }
 
-        // ¸ğµç ¾ÆÀÌÅÛÀÌ Á¤»óÀûÀ¸·Î ÀúÀåµÇ¾úÀ½À» ¹İÈ¯ÇÑ´Ù.
+        // ëª¨ë“  ì•„ì´í…œì´ ì •ìƒì ìœ¼ë¡œ ì €ì¥ë˜ì—ˆìŒì„ ë°˜í™˜í•œë‹¤.
         return true;
     }
 }

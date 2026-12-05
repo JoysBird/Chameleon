@@ -4,16 +4,16 @@ using UnityEngine.UI;
 
 public class MainMenuManager : MonoBehaviour
 {
-    // ¸ŞÀÎ ¸Ş´º¿¡¼­ ÀÌµ¿ÇÒ ¾À ÀÌ¸§À» Inspector¿¡ Ç¥½ÃÇÑ´Ù.
-    [Header("ÀÌµ¿ÇÒ ¾À")]
+    // ë©”ì¸ ë©”ë‰´ì—ì„œ ì´ë™í•  ì”¬ ì´ë¦„ì„ Inspectorì— í‘œì‹œí•œë‹¤.
+    [Header("ì´ë™í•  ì”¬")]
     [SerializeField] private string mapSceneName = "03MapScene";
     [SerializeField] private string optionSceneName = "02OptionScene";
 
-    // ÀúÀå ±â´ÉÀ» ¿¬°áÇÏ±â Àü±îÁö ºñÈ°¼ºÈ­ÇÒ Continue ¹öÆ°ÀÌ´Ù.
-    [Header("ÀÌ¾îÇÏ±â ¹öÆ°")]
+    // ì €ì¥ ê¸°ëŠ¥ì„ ì—°ê²°í•˜ê¸° ì „ê¹Œì§€ ë¹„í™œì„±í™”í•  Continue ë²„íŠ¼ì´ë‹¤.
+    [Header("ì´ì–´í•˜ê¸° ë²„íŠ¼")]
     [SerializeField] private Button continueButton;
 
-    // ¸ŞÀÎ ¸Ş´º°¡ ¿­¸®¸é Continue ¹öÆ°À» ´­¸®Áö ¾Ê´Â »óÅÂ·Î Ç¥½ÃÇÑ´Ù.
+    // ë©”ì¸ ë©”ë‰´ê°€ ì—´ë¦¬ë©´ Continue ë²„íŠ¼ì„ ëˆŒë¦¬ì§€ ì•ŠëŠ” ìƒíƒœë¡œ í‘œì‹œí•œë‹¤.
     private void Awake()
     {
         if (continueButton != null)
@@ -22,16 +22,19 @@ public class MainMenuManager : MonoBehaviour
         }
     }
 
-    // Start ¹öÆ°À» ´©¸£¸é ³ëµå ¸ÊÀ¸·Î ÀÌµ¿ÇÑ´Ù.
-    // »õ °ÔÀÓ¿¡¼­´Â Áöµµ ÁøÇàµµ¿Í ÀÌÀü ÇÃ·¹ÀÌÀÇ ÀüÅõ ±â·ÏÀ» ÇÔ²² ÃÊ±âÈ­ÇÑ´Ù.
+    // Start ë²„íŠ¼ì„ ëˆ„ë¥´ë©´ ë…¸ë“œ ë§µìœ¼ë¡œ ì´ë™í•œë‹¤.
+    // ìƒˆ ê²Œì„ì—ì„œëŠ” ì§€ë„ ì§„í–‰ë„ì™€ ì´ì „ í”Œë ˆì´ì˜ ì „íˆ¬ ê¸°ë¡ì„ í•¨ê»˜ ì´ˆê¸°í™”í•œë‹¤.
     public void StartGame()
     {
+        if (PlayerDataManager.Instance != null)
+            PlayerDataManager.Instance.ResetForNewRun();
+
         MapView.ResetMap();
         RunStats.Reset();
         SceneManager.LoadScene(mapSceneName);
     }
 
-    // Option ¹öÆ°À» ´©¸£¸é ¿É¼Ç ¾ÀÀ¸·Î ÀÌµ¿ÇÑ´Ù.
+    // Option ë²„íŠ¼ì„ ëˆ„ë¥´ë©´ ì˜µì…˜ ì”¬ìœ¼ë¡œ ì´ë™í•œë‹¤.
     public void OpenOptions()
     {
         SceneManager.LoadScene(optionSceneName);
@@ -42,7 +45,7 @@ public class MainMenuManager : MonoBehaviour
         SceneManager.LoadScene("01MainMenuScene");
     }
 
-    // Quit ¹öÆ°À» ´©¸£¸é ¿¡µğÅÍ¿¡¼­´Â Play ¸ğµå¸¦ ³¡³»°í, ºôµå¿¡¼­´Â °ÔÀÓÀ» Á¾·áÇÑ´Ù.
+    // Quit ë²„íŠ¼ì„ ëˆ„ë¥´ë©´ ì—ë””í„°ì—ì„œëŠ” Play ëª¨ë“œë¥¼ ëë‚´ê³ , ë¹Œë“œì—ì„œëŠ” ê²Œì„ì„ ì¢…ë£Œí•œë‹¤.
     public void QuitGame()
     {
 #if UNITY_EDITOR

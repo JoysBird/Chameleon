@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 12abc16b21adf444084092f1dac94778, type: 3}
+  m_Name: WatchtowerDuel
+  m_EditorClassIdentifier: Assembly-CSharp::EventData
+  eventName: "망루의 결투"
+  eventImage: {fileID: 0}
+  description: "망루를 지키는 적이 길을 막는다. 도전을 받아들이거나 우회할 수 있다."
+  choices:
+  - choiceText: "결투를 신청한다"
+    effectDescription: "일반 적과 전투한다. 승리하면 기본 보상과 함께 최대 HP와 현재 HP가 3 오른다."
+    effects: []
+    minimumCurrentHP: 6
+    minimumMaxHP: 0
+    startEncounter: 1
+    victoryBonusMaxHP: 3
+  - choiceText: "우회한다"
+    effectDescription: "전투를 건너뛰고 다음 노드로 향한다."
+    effects: []
+    minimumCurrentHP: 0
+    minimumMaxHP: 0
+    startEncounter: 0
+    victoryBonusMaxHP: 0
