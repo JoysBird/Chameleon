@@ -1,22 +1,23 @@
+using System;
 using UnityEngine;
 
 public class PlayerDataManager : MonoBehaviour
 {
-    // 다른 스크립트에서도 플레이어 데이터에 접근할 수 있도록 한다.
+    // 모든 씬에서 같은 플레이어 HP 데이터를 사용한다.
     public static PlayerDataManager Instance { get; private set; }
 
-    // 플레이어의 최대 HP와 현재 HP를 저장한다.
     public int MaxHP { get; private set; }
     public int CurrentHP { get; private set; }
-
-    // 플레이어의 사망 여부와 HP 초기화 여부를 확인한다.
     public bool IsDead => CurrentHP <= 0;
+
     private bool isInitialized;
 
-    // 데이터 관리 오브젝트가 Scene 이동 후에도 유지되도록 설정한다.
+    // HP가 바뀌면 현재 HP와 최대 HP를 상단 바에 전달한다.
+    public event Action<int, int> HPChanged;
+
+    // 씬이 바뀌어도 데이터 관리자는 유지하고 중복 오브젝트는 제거한다.
     private void Awake()
     {
-        // 이미 데이터 관리 오브젝트가 존재하면 중복 오브젝트를 제거한다.
         if (Instance != null && Instance != this)
         {
             Destroy(gameObject);
@@ -24,12 +25,10 @@ public class PlayerDataManager : MonoBehaviour
         }
 
         Instance = this;
-
-        // Scene이 변경되어도 해당 오브젝트를 삭제하지 않는다.
         DontDestroyOnLoad(gameObject);
     }
 
-    // 데이터 관리 오브젝트가 없다면 자동으로 생성한다.
+    // 기존 데이터를 가져오고, 최초 실행일 때만 HP를 초기화한다.
     public static PlayerDataManager GetOrCreate(int initialMaxHP = 30)
     {
         if (Instance == null)
@@ -38,42 +37,40 @@ public class PlayerDataManager : MonoBehaviour
             manager.AddComponent<PlayerDataManager>();
         }
 
-        // HP가 한 번도 초기화되지 않았을 때만 초기화한다.
         if (!Instance.isInitialized)
-        {
             Instance.ResetHP(initialMaxHP);
-        }
 
         return Instance;
     }
 
-    // 새로운 게임을 시작할 때 플레이어 HP를 초기화한다.
+    // 새 게임의 최대 HP와 현재 HP를 설정하고 화면에 반영한다.
     public void ResetHP(int maxHP)
     {
         MaxHP = Mathf.Max(1, maxHP);
         CurrentHP = MaxHP;
         isInitialized = true;
+
+        HPChanged?.Invoke(CurrentHP, MaxHP);
     }
 
-    // 플레이어에게 피해를 적용하고 HP가 0 미만으로 내려가지 않도록 한다.
+    // 전투 피해 또는 이벤트 HP 소모를 적용하고 변경된 값을 알린다.
     public void TakeDamage(int damage)
     {
-        if (IsDead)
+        if (IsDead || damage <= 0)
             return;
 
-        CurrentHP -= Mathf.Max(0, damage);
-        CurrentHP = Mathf.Clamp(CurrentHP, 0, MaxHP);
+        CurrentHP = Mathf.Max(0, CurrentHP - damage);
+        HPChanged?.Invoke(CurrentHP, MaxHP);
     }
 
-    // 플레이어의 HP를 회복하고 회복 적용 여부를 반환한다.
+    // 최대 HP를 넘지 않도록 회복하고, 실제로 회복됐을 때만 true를 반환한다.
     public bool Heal(int amount)
     {
-        // 사망 상태이거나 이미 최대 HP라면 회복하지 않는다.
         if (IsDead || CurrentHP >= MaxHP || amount <= 0)
             return false;
 
-        // 최대 HP를 초과하지 않도록 회복량을 적용한다.
-        CurrentHP = Mathf.Min(CurrentHP + amount, MaxHP);
+        CurrentHP += Mathf.Min(amount, MaxHP - CurrentHP);
+        HPChanged?.Invoke(CurrentHP, MaxHP);
 
         return true;
     }
