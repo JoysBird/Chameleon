@@ -14,7 +14,7 @@ public class MapView : MonoBehaviour
     [SerializeField] private Button bossPrefab;
 
     // Map Width를 키우면 가로로 스크롤할 수 있는 지도 영역이 넓어진다.
-    [Header("지도 크기")]
+    [Header("노드크기")]
     [SerializeField, Min(1f)] private float mapWidth = 3200f;
     [SerializeField, Min(1f)] private float nodeSize = 150f;
 
