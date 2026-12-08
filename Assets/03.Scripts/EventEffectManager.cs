@@ -1,139 +1,127 @@
-using UnityEngine;
 using System.Collections.Generic;
+using UnityEngine;
 
 public class EventEffectManager : MonoBehaviour
 {
-    // ÀÌº¥Æ®¿¡¼­ ¹«ÀÛÀ§·Î È¹µæÇÒ ¼ö ÀÖ´Â ¾ÆÀÌÅÛ ÇÁ¸®ÆÕ ¸ñ·ÏÀÌ´Ù.
-    [Header("È¹µæ °¡´ÉÇÑ ¾ÆÀÌÅÛ")]
+    [Header("íšë“ ê°€ëŠ¥í•œ ì•„ì´í…œ")]
     public GameObject[] itemPrefabs;
 
-    // ¼±ÅÃÁö¿¡ µî·ÏµÈ ¸ğµç È¿°ú°¡ Àû¿ë °¡´ÉÇÑÁö È®ÀÎÇÏ°í ½ÇÇàÇÑ´Ù.
-    public bool ApplyEffects(EventEffect[] effects)
+    // ë²„íŠ¼ ìƒíƒœë¥¼ ê³„ì‚°í•  ë•ŒëŠ” ì•„ì´í…œì„ ì¶”ì²¨í•˜ê±°ë‚˜ í”Œë ˆì´ì–´ ë°ì´í„°ë¥¼ ë°”ê¾¸ì§€ ì•ŠëŠ”ë‹¤.
+    public bool CanApply(EventEffect[] effects, out string reason)
     {
-        // ÇöÀç ÇÃ·¹ÀÌ¾îÀÇ ÀúÀåµÈ HP µ¥ÀÌÅÍ¸¦ °¡Á®¿Â´Ù.
-        PlayerDataManager playerData = PlayerDataManager.GetOrCreate();
+        return TryPreview(effects, out _, out _, out _, out reason);
+    }
 
-        if (playerData.IsDead)
+    // íš¨ê³¼ ëª©ë¡ ìˆœì„œëŒ€ë¡œ HPë¥¼ ê³„ì‚°í•˜ê³ , ì•„ì´í…œ ì§€ê¸‰ê¹Œì§€ ê°€ëŠ¥í•  ë•Œë§Œ ë°˜ì˜í•œë‹¤.
+    private bool TryPreview(EventEffect[] effects, out int hp, out int maxHP,
+        out int itemCount, out string reason)
+    {
+        PlayerDataManager player = PlayerDataManager.GetOrCreate();
+        hp = player.CurrentHP;
+        maxHP = player.MaxHP;
+        itemCount = 0;
+        reason = "";
+
+        if (player.IsDead)
+        {
+            reason = "ì²´ë ¥ì´ ì—†ìŠµë‹ˆë‹¤";
             return false;
+        }
 
         if (effects == null)
             return true;
 
-        // ½ÇÁ¦ È¿°ú¸¦ Àû¿ëÇÏ±â Àü¿¡ ¿¹»ó HP¿Í Áö±ŞÇÒ ¾ÆÀÌÅÛÀ» ÁØºñÇÑ´Ù.
-        int expectedHP = playerData.CurrentHP;
-        List<GameObject> rewards = new List<GameObject>();
-
-        // ¸ğµç È¿°ú¸¦ ¸ÕÀú °Ë»çÇÏ¿© ½ÇÇà °¡´ÉÇÑÁö È®ÀÎÇÑ´Ù.
         foreach (EventEffect effect in effects)
         {
             if (effect == null || effect.value < 0)
+            {
+                reason = "íš¨ê³¼ ì„¤ì •ì„ í™•ì¸í•´ ì£¼ì„¸ìš”";
                 return false;
+            }
 
+            int amount = effect.value;
             switch (effect.effectType)
             {
                 case EventEffectType.None:
                     break;
-
-                // HP ¼Ò¸ğ ÈÄ¿¡µµ ÇÃ·¹ÀÌ¾î°¡ »ì¾Æ ÀÖ´ÂÁö È®ÀÎÇÑ´Ù.
                 case EventEffectType.LoseHP:
-                    if (expectedHP <= effect.value)
+                    if (amount >= hp)
                     {
-                        Debug.LogWarning("HP°¡ ºÎÁ·ÇÕ´Ï´Ù.");
+                        reason = "ì§€ë¶ˆ í›„ HPê°€ 1 ì´ìƒì´ì–´ì•¼ í•©ë‹ˆë‹¤";
                         return false;
                     }
-
-                    expectedHP -= effect.value;
+                    hp -= amount;
                     break;
-
-                // È¸º¹ ÀÌÈÄÀÇ ¿¹»ó HP¸¦ °è»êÇÑ´Ù.
                 case EventEffectType.HealHP:
-                    expectedHP = Mathf.Min(
-                        expectedHP + effect.value,
-                        playerData.MaxHP
-                    );
+                    hp += Mathf.Min(amount, maxHP - hp);
                     break;
-
-                // È¹µæÇÒ ¹«ÀÛÀ§ ¾ÆÀÌÅÛÀ» ¹Ì¸® ÃßÃ·ÇÑ´Ù.
+                case EventEffectType.LoseMaxHP:
+                    if (amount >= maxHP)
+                    {
+                        reason = "ìµœëŒ€ HPê°€ 1 ì´ìƒ ë‚¨ì•„ì•¼ í•©ë‹ˆë‹¤";
+                        return false;
+                    }
+                    maxHP -= amount;
+                    hp = Mathf.Min(hp, maxHP);
+                    break;
                 case EventEffectType.GetRandomItem:
-                    if (effect.value > 4 - rewards.Count)
-                        return false;
-
-                    for (int i = 0; i < effect.value; i++)
+                    if (amount > InventoryManager.FreeSlotCount - itemCount)
                     {
-                        GameObject item = GetRandomItem();
-
-                        if (item == null)
-                            return false;
-
-                        rewards.Add(item);
+                        reason = "ì¸ë²¤í† ë¦¬ ê³µê°„ ë¶€ì¡±";
+                        return false;
                     }
+                    itemCount += amount;
                     break;
-
-                // Ä«µå È¹µæÀº ±âÁ¸ Ä«µå ±³Ã¼ ½Ã½ºÅÛ°ú ¿¬°áÇÑ µÚ ±¸ÇöÇÑ´Ù.
                 case EventEffectType.GetRandomCard:
-                    Debug.LogWarning("Ä«µå È¹µæ ±â´ÉÀº ¾ÆÁ÷ ¿¬°áµÇÁö ¾Ê¾Ò½À´Ï´Ù.");
+                    reason = "ì¹´ë“œ íšë“ ê¸°ëŠ¥ ë¯¸ì—°ê²°";
                     return false;
-
                 default:
+                    reason = "ì•Œ ìˆ˜ ì—†ëŠ” íš¨ê³¼";
                     return false;
             }
         }
 
-        // Áö±ŞÇÒ ¾ÆÀÌÅÛÀÌ ÀÖ´Ù¸é ÀÎº¥Åä¸®¿¡ ÀúÀåÇÑ´Ù.
-        // ÀúÀå¿¡ ½ÇÆĞÇÏ¸é HPµµ °¨¼Ò½ÃÅ°Áö ¾Ê´Â´Ù.
-        if (rewards.Count > 0)
+        // ë¹ˆ ì•„ì´í…œ í’€ ë•Œë¬¸ì— ì‹¤íŒ¨í•  ì„ íƒì§€ë„ ë¯¸ë¦¬ í‘œì‹œí•œë‹¤.
+        if (itemCount > 0 && (itemPrefabs == null || !System.Array.Exists(itemPrefabs, IsItemPrefab)))
         {
-            if (!InventoryManager.TryStoreItems(rewards.ToArray()))
-                return false;
+            reason = "ì•„ì´í…œ ëª©ë¡ì´ ë¹„ì–´ ìˆìŠµë‹ˆë‹¤";
+            return false;
         }
-
-        // ¸ğµç °Ë»ç°¡ ¿Ï·áµÇ¸é ½ÇÁ¦ HP °¨¼Ò ¹× È¸º¹ È¿°ú¸¦ Àû¿ëÇÑ´Ù.
-        foreach (EventEffect effect in effects)
-        {
-            switch (effect.effectType)
-            {
-                case EventEffectType.LoseHP:
-                    playerData.TakeDamage(effect.value);
-                    break;
-
-                case EventEffectType.HealHP:
-                    playerData.Heal(effect.value);
-                    break;
-            }
-        }
-
-        // ÇöÀç HP¿Í È¹µæÇÑ ¾ÆÀÌÅÛ °³¼ö¸¦ Console¿¡ Ãâ·ÂÇÑ´Ù.
-        Debug.Log($"ÇöÀç HP: {playerData.CurrentHP}/{playerData.MaxHP}");
-        Debug.Log($"È¹µæÇÑ ¾ÆÀÌÅÛ: {rewards.Count}°³");
-
         return true;
     }
 
-    // µî·ÏµÈ ¾ÆÀÌÅÛ ¸ñ·Ï¿¡¼­ À¯È¿ÇÑ ÇÁ¸®ÆÕ ÇÏ³ª¸¦ ¹«ÀÛÀ§·Î ¹İÈ¯ÇÑ´Ù.
-    private GameObject GetRandomItem()
+    // ì „ì²´ ì„ íƒì§€ë¥¼ ë‹¤ì‹œ ê²€ì¦í•œ ë’¤ ì¸ë²¤í† ë¦¬ì™€ ì²´ë ¥ì„ í•œ ë²ˆë§Œ ë³€ê²½í•œë‹¤.
+    public bool ApplyEffects(EventEffect[] effects)
     {
-        List<GameObject> validItems = new List<GameObject>();
+        if (!TryPreview(effects, out int hp, out int maxHP, out int itemCount, out _))
+            return false;
 
-        // ¿¬°áµÇÁö ¾Ê¾Ò°Å³ª UI ÇÁ¸®ÆÕÀÌ ¾Æ´Ñ Ç×¸ñÀ» Á¦¿ÜÇÑ´Ù.
-        if (itemPrefabs != null)
+        if (itemCount > 0)
         {
+            var pool = new List<GameObject>();
             foreach (GameObject item in itemPrefabs)
             {
-                if (item != null && item.GetComponent<RectTransform>() != null)
-                    validItems.Add(item);
+                if (IsItemPrefab(item))
+                    pool.Add(item);
             }
+
+            var rewards = new GameObject[itemCount];
+            for (int i = 0; i < rewards.Length; i++)
+                rewards[i] = pool[Random.Range(0, pool.Count)];
+
+            if (!InventoryManager.TryStoreItems(rewards))
+                return false;
         }
 
-        // µî·ÏµÈ ¾ÆÀÌÅÛÀÌ ¾ø´Ù¸é °æ°í¸¦ Ãâ·ÂÇÑ´Ù.
-        if (validItems.Count == 0)
-        {
-            Debug.LogWarning("µî·ÏµÈ ¾ÆÀÌÅÛÀÌ ¾ø½À´Ï´Ù.");
-            return null;
-        }
+        PlayerDataManager player = PlayerDataManager.GetOrCreate();
+        if (hp != player.CurrentHP || maxHP != player.MaxHP)
+            player.SetEventHealth(hp, maxHP);
+        return true;
+    }
 
-        // À¯È¿ÇÑ ¾ÆÀÌÅÛ Áß ÇÏ³ª¸¦ ¹«ÀÛÀ§·Î ¼±ÅÃÇÑ´Ù.
-        int randomIndex = Random.Range(0, validItems.Count);
-
-        return validItems[randomIndex];
+    // ì¸ë²¤í† ë¦¬ê°€ í‘œì‹œí•  ìˆ˜ ìˆëŠ” UI í”„ë¦¬íŒ¹ë§Œ ì¶”ì²¨í•œë‹¤.
+    private static bool IsItemPrefab(GameObject item)
+    {
+        return item != null && item.GetComponent<RectTransform>() != null;
     }
 }

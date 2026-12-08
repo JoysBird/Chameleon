@@ -6,43 +6,51 @@ using System.Collections.Generic;
 
 public class EventManager : MonoBehaviour
 {
-    // Inspector¿¡¼­ µîÀåÇÒ ÀÌº¥Æ® µ¥ÀÌÅÍ ¸ñ·ÏÀ» µî·ÏÇÑ´Ù.
-    [Header("ÀÌº¥Æ® ¸ñ·Ï")]
+    // Inspectorì—ì„œ ë“±ì¥í•  ì´ë²¤íŠ¸ ë°ì´í„° ëª©ë¡ì„ ë“±ë¡í•œë‹¤.
+    [Header("ì´ë²¤íŠ¸ ëª©ë¡")]
     public EventData[] eventList;
 
-    // ¿ŞÂÊ¿¡ Ç¥½ÃÇÒ ÀÌº¥Æ® ÀÌ¹ÌÁö¿Í ¼³¸íÀ» ¿¬°áÇÑ´Ù.
-    [Header("ÀÌº¥Æ® Á¤º¸ UI")]
+    // ì™¼ìª½ì— í‘œì‹œí•  ì´ë²¤íŠ¸ ì´ë¯¸ì§€ì™€ ì„¤ëª…ì„ ì—°ê²°í•œë‹¤.
+    [Header("ì´ë²¤íŠ¸ ì •ë³´ UI")]
     public Image eventImage;
     public TMP_Text eventDescription;
 
-    // ¿À¸¥ÂÊ¿¡ ¹èÄ¡µÈ ¼±ÅÃÁö ¹öÆ°À» ¿¬°áÇÑ´Ù.
-    [Header("¼±ÅÃÁö UI")]
+    // ì˜¤ë¥¸ìª½ì— ë°°ì¹˜ëœ ì„ íƒì§€ ë²„íŠ¼ì„ ì—°ê²°í•œë‹¤.
+    [Header("ì„ íƒì§€ UI")]
     public Button[] choiceButtons;
 
-    // ½ÇÁ¦ ÀÌº¥Æ® È¿°ú¸¦ ½ÇÇàÇÒ ¸Å´ÏÀú¸¦ ¿¬°áÇÑ´Ù.
-    [Header("ÀÌº¥Æ® È¿°ú")]
+    // ì‹¤ì œ ì´ë²¤íŠ¸ íš¨ê³¼ë¥¼ ì‹¤í–‰í•  ë§¤ë‹ˆì €ë¥¼ ì—°ê²°í•œë‹¤.
+    [Header("ì´ë²¤íŠ¸ íš¨ê³¼")]
     public EventEffectManager effectManager;
 
-    // ÀÌº¥Æ®°¡ Á¾·áµÇ¸é µ¹¾Æ°¥ Scene ÀÌ¸§À» ÁöÁ¤ÇÑ´Ù.
-    [Header("º¹±Í Scene")]
+    // ì´ë²¤íŠ¸ê°€ ì¢…ë£Œë˜ë©´ ëŒì•„ê°ˆ Scene ì´ë¦„ì„ ì§€ì •í•œë‹¤.
+    [Header("ë³µê·€ Scene")]
     public string mapSceneName = "03MapScene";
 
-    // ÇöÀç µîÀåÇÑ ÀÌº¥Æ®¿Í ÀÌº¥Æ® Á¾·á ¿©ºÎ¸¦ ÀúÀåÇÑ´Ù.
+    [Header("ì´ë²¤íŠ¸ ì „íˆ¬ Scene")]
+    public string battleSceneName = "04BattleScene";
+
+    // ì²´ë ¥ì´ë‚˜ ë¹ˆ ìŠ¬ë¡¯ì´ ë°”ë€Œë©´ ì—´ë ¤ ìˆëŠ” ì„ íƒì§€ì˜ ì¡°ê±´ë„ ë‹¤ì‹œ ê²€ì‚¬í•œë‹¤.
+    private PlayerDataManager player;
+    private int shownHP, shownMaxHP, shownFreeSlots;
+    private int leaveButtonIndex = -1;
+
+    // í˜„ì¬ ë“±ì¥í•œ ì´ë²¤íŠ¸ì™€ ì´ë²¤íŠ¸ ì¢…ë£Œ ì—¬ë¶€ë¥¼ ì €ì¥í•œë‹¤.
     private EventData currentEvent;
     private bool eventFinished;
 
-    // EventScene¿¡ ÁøÀÔÇÏ¸é ¹öÆ° ±â´ÉÀ» ¿¬°áÇÏ°í ·£´ı ÀÌº¥Æ®¸¦ ºÒ·¯¿Â´Ù.
+    // EventSceneì— ì§„ì…í•˜ë©´ ë²„íŠ¼ ê¸°ëŠ¥ì„ ì—°ê²°í•˜ê³  ëœë¤ ì´ë²¤íŠ¸ë¥¼ ë¶ˆëŸ¬ì˜¨ë‹¤.
     private void Start()
     {
-        // ÇÊ¼ö UI¿Í ¸Å´ÏÀú°¡ ¿¬°áµÇ¾î ÀÖ´ÂÁö °Ë»çÇÑ´Ù.
+        // í•„ìˆ˜ UIì™€ ë§¤ë‹ˆì €ê°€ ì—°ê²°ë˜ì–´ ìˆëŠ”ì§€ ê²€ì‚¬í•œë‹¤.
         if (eventImage == null || eventDescription == null ||
             choiceButtons == null || effectManager == null)
         {
-            Debug.LogWarning("EventManagerÀÇ Inspector ¿¬°áÀ» È®ÀÎÇØÁà.");
+            Debug.LogWarning("EventManagerì˜ Inspector ì—°ê²°ì„ í™•ì¸í•´ì¤˜.");
             return;
         }
 
-        // °¢ ¹öÆ°¿¡ ÇØ´çÇÏ´Â ¼±ÅÃÁö ½ÇÇà ±â´ÉÀ» ¿¬°áÇÑ´Ù.
+        // ê° ë²„íŠ¼ì— í•´ë‹¹í•˜ëŠ” ì„ íƒì§€ ì‹¤í–‰ ê¸°ëŠ¥ì„ ì—°ê²°í•œë‹¤.
         for (int i = 0; i < choiceButtons.Length; i++)
         {
             if (choiceButtons[i] == null)
@@ -55,15 +63,16 @@ public class EventManager : MonoBehaviour
             );
         }
 
+        player = PlayerDataManager.GetOrCreate();
         LoadRandomEvent();
     }
 
-    // µî·ÏµÈ ÀÌº¥Æ® ¸ñ·Ï¿¡¼­ ÇÏ³ª¸¦ ¹«ÀÛÀ§·Î ¼±ÅÃÇÑ´Ù.
+    // ë“±ë¡ëœ ì´ë²¤íŠ¸ ëª©ë¡ì—ì„œ í•˜ë‚˜ë¥¼ ë¬´ì‘ìœ„ë¡œ ì„ íƒí•œë‹¤.
     private void LoadRandomEvent()
     {
         List<EventData> validEvents = new List<EventData>();
 
-        // ¿¬°áµÇÁö ¾ÊÀº ÀÌº¥Æ® µ¥ÀÌÅÍ´Â Á¦¿ÜÇÑ´Ù.
+        // ì—°ê²°ë˜ì§€ ì•Šì€ ì´ë²¤íŠ¸ ë°ì´í„°ëŠ” ì œì™¸í•œë‹¤.
         if (eventList != null)
         {
             foreach (EventData data in eventList)
@@ -73,14 +82,15 @@ public class EventManager : MonoBehaviour
             }
         }
 
-        // µî·ÏµÈ ÀÌº¥Æ®°¡ ¾ø´Ù¸é ½ÇÇàÀ» Áß´ÜÇÑ´Ù.
+        // ë“±ë¡ëœ ì´ë²¤íŠ¸ê°€ ì—†ë‹¤ë©´ ì‹¤í–‰ì„ ì¤‘ë‹¨í•œë‹¤.
         if (validEvents.Count == 0)
         {
-            Debug.LogWarning("µî·ÏµÈ ÀÌº¥Æ®°¡ ¾ø½À´Ï´Ù.");
+            Debug.LogWarning("ë“±ë¡ëœ ì´ë²¤íŠ¸ê°€ ì—†ìŠµë‹ˆë‹¤.");
+            ShowLeaveButton();
             return;
         }
 
-        // ÀÌº¥Æ®¸¦ ¹«ÀÛÀ§·Î ¼±ÅÃÇÏ°í È­¸é¿¡ Ç¥½ÃÇÑ´Ù.
+        // ì´ë²¤íŠ¸ë¥¼ ë¬´ì‘ìœ„ë¡œ ì„ íƒí•˜ê³  í™”ë©´ì— í‘œì‹œí•œë‹¤.
         int randomIndex = Random.Range(0, validEvents.Count);
 
         currentEvent = validEvents[randomIndex];
@@ -88,20 +98,27 @@ public class EventManager : MonoBehaviour
         UpdateEventUI();
     }
 
-    // ÇöÀç ÀÌº¥Æ®ÀÇ ÀÌ¹ÌÁö, ¼³¸í, ¼±ÅÃÁö¸¦ È­¸é¿¡ Ç¥½ÃÇÑ´Ù.
+    // í˜„ì¬ ì´ë²¤íŠ¸ì˜ ì´ë¯¸ì§€, ì„¤ëª…, ì„ íƒì§€ë¥¼ í™”ë©´ì— í‘œì‹œí•œë‹¤.
     private void UpdateEventUI()
     {
-        // ¿ŞÂÊ ÀÌº¥Æ® ÀÌ¹ÌÁö¿Í ¼³¸íÀ» º¯°æÇÑ´Ù.
+        // ì™¼ìª½ ì´ë²¤íŠ¸ ì´ë¯¸ì§€ì™€ ì„¤ëª…ì„ ë³€ê²½í•œë‹¤.
         eventImage.sprite = currentEvent.eventImage;
+        eventImage.enabled = currentEvent.eventImage != null;
         eventDescription.text = currentEvent.description;
 
-        // ¿À¸¥ÂÊ ¼±ÅÃÁö ¹öÆ°ÀÇ ³»¿ëÀ» º¯°æÇÑ´Ù.
+        shownHP = player.CurrentHP;
+        shownMaxHP = player.MaxHP;
+        shownFreeSlots = InventoryManager.FreeSlotCount;
+        leaveButtonIndex = -1;
+        bool hasAvailableChoice = false;
+
+        // ì˜¤ë¥¸ìª½ ì„ íƒì§€ ë²„íŠ¼ì˜ ë‚´ìš©ì„ ë³€ê²½í•œë‹¤.
         for (int i = 0; i < choiceButtons.Length; i++)
         {
             if (choiceButtons[i] == null)
                 continue;
 
-            // ÇöÀç ÀÌº¥Æ®¿¡ ÇØ´ç ¼±ÅÃÁö°¡ ÀÖ´ÂÁö °Ë»çÇÑ´Ù.
+            // í˜„ì¬ ì´ë²¤íŠ¸ì— í•´ë‹¹ ì„ íƒì§€ê°€ ìˆëŠ”ì§€ ê²€ì‚¬í•œë‹¤.
             bool hasChoice = currentEvent.choices != null
                 && i < currentEvent.choices.Length
                 && currentEvent.choices[i] != null;
@@ -111,66 +128,111 @@ public class EventManager : MonoBehaviour
             if (!hasChoice)
                 continue;
 
-            // ÇØ´ç ¹öÆ°¿¡ Ç¥½ÃÇÒ ¼±ÅÃÁö µ¥ÀÌÅÍ¸¦ °¡Á®¿Â´Ù.
+            // í•´ë‹¹ ë²„íŠ¼ì— í‘œì‹œí•  ì„ íƒì§€ ë°ì´í„°ë¥¼ ê°€ì ¸ì˜¨ë‹¤.
             EventChoice choice = currentEvent.choices[i];
+
+            bool available = CanChoose(choice, out string reason);
+            choiceButtons[i].interactable = available;
+            hasAvailableChoice |= available;
 
             TMP_Text buttonText =
                 choiceButtons[i].GetComponentInChildren<TMP_Text>(true);
 
-            // ¼±ÅÃÁö ÀÌ¸§°ú È¿°ú ¼³¸íÀ» µÎ ÁÙ·Î Ç¥½ÃÇÑ´Ù.
+            // ì„ íƒì§€ ì´ë¦„ê³¼ íš¨ê³¼ ì„¤ëª…ì„ ë‘ ì¤„ë¡œ í‘œì‹œí•œë‹¤.
             if (buttonText != null)
             {
                 buttonText.text =
                     choice.choiceText + "\n" + choice.effectDescription;
+                if (!available)
+                    buttonText.text += "\n(" + reason + ")";
             }
         }
 
-        Debug.Log("ÇöÀç ÀÌº¥Æ®: " + currentEvent.eventName);
+        if (!hasAvailableChoice)
+            ShowLeaveButton();
     }
 
-    // ÇÃ·¹ÀÌ¾î°¡ ¼±ÅÃÁö ¹öÆ°À» Å¬¸¯ÇßÀ» ¶§ ½ÇÇàÇÑ´Ù.
+    // ì•„ì´í…œ ì‚¬ìš© ë“±ìœ¼ë¡œ ì¡°ê±´ì´ ë°”ë€ í”„ë ˆì„ì—ë§Œ ë²„íŠ¼ì„ ë‹¤ì‹œ ê·¸ë¦°ë‹¤.
+    private void LateUpdate()
+    {
+        if (!eventFinished && currentEvent != null &&
+            (shownHP != player.CurrentHP || shownMaxHP != player.MaxHP ||
+             shownFreeSlots != InventoryManager.FreeSlotCount))
+            UpdateEventUI();
+    }
+
+    // ì„ íƒ ì „ì˜ ì²´ë ¥ ì¡°ê±´ê³¼ ì„ íƒ í›„ì˜ íš¨ê³¼ ë¹„ìš©ì„ ê°ê° í™•ì¸í•œë‹¤.
+    private bool CanChoose(EventChoice choice, out string reason)
+    {
+        if (player.CurrentHP < choice.minimumCurrentHP)
+        {
+            reason = $"í˜„ì¬ HP {choice.minimumCurrentHP} ì´ìƒ í•„ìš”";
+            return false;
+        }
+        if (player.MaxHP < choice.minimumMaxHP)
+        {
+            reason = $"ìµœëŒ€ HP {choice.minimumMaxHP} ì´ìƒ í•„ìš”";
+            return false;
+        }
+        return effectManager.CanApply(choice.effects, out reason);
+    }
+
+    // ì„ íƒ ê°€ëŠ¥í•œ í•­ëª©ì´ í•˜ë‚˜ë„ ì—†ìœ¼ë©´ ë¹„ìš© ì—†ì´ ë§µìœ¼ë¡œ ë‚˜ê°ˆ ìˆ˜ ìˆë‹¤.
+    private void ShowLeaveButton()
+    {
+        for (int i = 0; i < choiceButtons.Length; i++)
+        {
+            Button button = choiceButtons[i];
+            if (button == null)
+                continue;
+
+            leaveButtonIndex = i;
+            button.gameObject.SetActive(true);
+            button.interactable = true;
+            TMP_Text label = button.GetComponentInChildren<TMP_Text>(true);
+            if (label != null)
+                label.text = "ì§€ë‚˜ê°„ë‹¤";
+            return;
+        }
+    }
+
+    // ì´ë™í•  ì”¬ë¶€í„° ê²€ì‚¬í•˜ê³ , í´ë¦­í•œ ì„ íƒì§€ì˜ íš¨ê³¼ë¥¼ í•œ ë²ˆë§Œ ì§€ë¶ˆí•œë‹¤.
     public void SelectChoice(int choiceIndex)
     {
-        // ÀÌ¹Ì Á¾·áµÈ ÀÌº¥Æ®ÀÌ°Å³ª Àß¸øµÈ ¼±ÅÃÁö´Â ½ÇÇàÇÏÁö ¾Ê´Â´Ù.
-        if (eventFinished || currentEvent == null ||
-            currentEvent.choices == null)
+        if (eventFinished || choiceIndex < 0)
             return;
 
-        // ¼±ÅÃÁö ¹øÈ£°¡ ¿Ã¹Ù¸¥ ¹üÀ§ÀÎÁö È®ÀÎÇÑ´Ù.
-        if (choiceIndex < 0 || choiceIndex >= currentEvent.choices.Length)
-            return;
-
-        // ÇÃ·¹ÀÌ¾î°¡ ¼±ÅÃÇÑ ¼±ÅÃÁö µ¥ÀÌÅÍ¸¦ °¡Á®¿Â´Ù.
-        EventChoice selectedChoice = currentEvent.choices[choiceIndex];
-
-        if (selectedChoice == null)
-            return;
-
-        // º¹±ÍÇÒ SceneÀÌ µî·ÏµÇ¾î ÀÖ´ÂÁö ¸ÕÀú È®ÀÎÇÑ´Ù.
-        if (!Application.CanStreamedLevelBeLoaded(mapSceneName))
+        EventChoice choice = null;
+        if (choiceIndex != leaveButtonIndex)
         {
-            Debug.LogWarning("º¹±ÍÇÒ SceneÀ» Build Profiles¿¡ µî·ÏÇØÁà.");
+            if (currentEvent == null || currentEvent.choices == null ||
+                choiceIndex >= currentEvent.choices.Length)
+                return;
+
+            choice = currentEvent.choices[choiceIndex];
+            if (choice == null || !CanChoose(choice, out _))
+                return;
+        }
+
+        bool startsBattle = choice != null && choice.startEncounter;
+        string destination = startsBattle ? battleSceneName : mapSceneName;
+        if (!Application.CanStreamedLevelBeLoaded(destination))
+        {
+            Debug.LogWarning($"Build Profilesì—ì„œ {destination} ì”¬ì„ í™•ì¸í•´ì¤˜.", this);
             return;
         }
 
-        // ¼±ÅÃÁö¿¡ µî·ÏµÈ È¿°ú¸¦ ½ÇÇàÇÑ´Ù.
-        bool success = effectManager.ApplyEffects(selectedChoice.effects);
-
-        // È¿°ú Àû¿ë¿¡ ½ÇÆĞÇÏ¸é ÇöÀç ÀÌº¥Æ® È­¸éÀ» À¯ÁöÇÑ´Ù.
-        if (!success)
-            return;
-
-        // ÀÌº¥Æ®°¡ Áßº¹ ½ÇÇàµÇÁö ¾Êµµ·Ï Á¾·á »óÅÂ¸¦ ±â·ÏÇÑ´Ù.
         eventFinished = true;
-
-        // ¸ğµç ¼±ÅÃÁö ¹öÆ°À» ºñÈ°¼ºÈ­ÇÑ´Ù.
-        foreach (Button button in choiceButtons)
+        if (choice != null && !effectManager.ApplyEffects(choice.effects))
         {
-            if (button != null)
-                button.interactable = false;
+            eventFinished = false;
+            UpdateEventUI();
+            return;
         }
 
-        // ÀÌº¥Æ®¸¦ Á¾·áÇÏ°í Inspector¿¡ ÁöÁ¤µÈ ³ëµå¸ÊÀ¸·Î µ¹¾Æ°£´Ù.
-        SceneManager.LoadScene(mapSceneName);
+        if (startsBattle)
+            player.QueueEncounterBonus(choice.victoryBonusMaxHP);
+
+        SceneManager.LoadScene(destination);
     }
 }
