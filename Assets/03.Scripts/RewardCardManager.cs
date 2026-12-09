@@ -7,17 +7,26 @@ public class RewardCardManager : MonoBehaviour
 {
     public static RewardCardManager Instance { get; private set; }
 
-    [Header("º¸»ó ÆĞ³Î")]
+    [Header("ë³´ìƒ íŒ¨ë„")]
     [SerializeField] private GameObject rewardPanel;
 
-    [Header("ÇöÀç ¼ÕÆĞ¸¦ ¿ŞÂÊºÎÅÍ ¿¬°á")]
+    [Header("í˜„ì¬ ì†íŒ¨ë¥¼ ì™¼ìª½ë¶€í„° ì—°ê²°")]
     [SerializeField] private CardUI[] handCards = new CardUI[4];
 
-    [Header("±âÁ¸ Àû Ä«µå Ç¥½Ã ÄÄÆ÷³ÍÆ®")]
+    [Header("ê¸°ì¡´ ì  ì¹´ë“œ í‘œì‹œ ì»´í¬ë„ŒíŠ¸")]
     [SerializeField] private EnemyCardUI enemyCardUI;
 
-    [Header("±³Ã¼ ¾È³» ÅØ½ºÆ®")]
+    [Header("êµì²´ ì•ˆë‚´ í…ìŠ¤íŠ¸")]
     [SerializeField] private TMP_Text selectionText;
+
+    [Header("ì¹´ë“œ ë¹„êµ í™”ë©´")]
+    [SerializeField] private GameObject comparePanel;
+    [SerializeField] private RectTransform currentPreview;
+    [SerializeField] private RectTransform rewardPreview;
+    [SerializeField] private Button confirmButton;
+
+    private int selectedSlot = -1;
+    private GameObject currentPreviewCard;
 
     private static CardData[] savedCards = new CardData[4];
     private static GameObject[] savedPrefabs = new GameObject[4];
@@ -59,7 +68,7 @@ public class RewardCardManager : MonoBehaviour
     {
         if (handCards == null || handCards.Length != 4)
         {
-            Debug.LogWarning("¼ÕÆĞ 4ÀåÀ» ¿¬°áÇØÁà.", this);
+            Debug.LogWarning("ì†íŒ¨ 4ì¥ì„ ì—°ê²°í•´ì¤˜.", this);
             return false;
         }
 
@@ -67,7 +76,7 @@ public class RewardCardManager : MonoBehaviour
         {
             if (card == null)
             {
-                Debug.LogWarning("¼ÕÆĞ¿¡ ºñ¾î ÀÖ´Â Ä­ÀÌ ÀÖ¾î.", this);
+                Debug.LogWarning("ì†íŒ¨ì— ë¹„ì–´ ìˆëŠ” ì¹¸ì´ ìˆì–´.", this);
                 return false;
             }
         }
@@ -94,13 +103,13 @@ public class RewardCardManager : MonoBehaviour
 
         if (enemyCards == null || enemyCardUI == null || rewardPanel == null)
         {
-            Debug.LogWarning("Àû Ä«µå¿Í º¸»ó UI ¿¬°áÀ» È®ÀÎÇØÁà.", this);
+            Debug.LogWarning("ì  ì¹´ë“œì™€ ë³´ìƒ UI ì—°ê²°ì„ í™•ì¸í•´ì¤˜.", this);
             return;
         }
 
         if (!Application.CanStreamedLevelBeLoaded("03MapScene"))
         {
-            Debug.LogWarning("03MapSceneÀ» ºôµå ¾À ¸ñ·Ï¿¡ µî·ÏÇØÁà.", this);
+            Debug.LogWarning("03MapSceneì„ ë¹Œë“œ ì”¬ ëª©ë¡ì— ë“±ë¡í•´ì¤˜.", this);
             return;
         }
 
@@ -108,7 +117,7 @@ public class RewardCardManager : MonoBehaviour
 
         if (rewardCard == null)
         {
-            Debug.LogWarning("ÀûÀÇ Ä«µå Ç®ÀÌ ºñ¾î ÀÖ¾î.", this);
+            Debug.LogWarning("ì ì˜ ì¹´ë“œ í’€ì´ ë¹„ì–´ ìˆì–´.", this);
             return;
         }
 
@@ -119,7 +128,13 @@ public class RewardCardManager : MonoBehaviour
             rewardPrefab.GetComponent<RectTransform>() == null ||
             rewardPrefab.GetComponent<Button>() == null)
         {
-            Debug.LogWarning("º¸»ó Ä«µå¿¡ ¿¬°áµÈ ÇÁ¸®ÆÕÀ» È®ÀÎÇØÁà.", this);
+            Debug.LogWarning("ë³´ìƒ ì¹´ë“œì— ì—°ê²°ëœ í”„ë¦¬íŒ¹ì„ í™•ì¸í•´ì¤˜.", this);
+            return;
+        }
+
+        if (comparePanel == null || currentPreview == null || rewardPreview == null || confirmButton == null)
+        {
+            Debug.LogWarning("ì¹´ë“œ ë¹„êµ íŒ¨ë„ì˜ ì—°ê²°ì„ í™•ì¸í•´ì¤˜.", this);
             return;
         }
 
@@ -129,15 +144,37 @@ public class RewardCardManager : MonoBehaviour
         IsSelecting = true;
 
         rewardPanel.SetActive(false);
-        enemyCardUI.ShowCard(rewardCard);
+        comparePanel.SetActive(true);
+        comparePanel.transform.SetAsLastSibling();
+        confirmButton.interactable = false;
+        CreatePreview(rewardPrefab, rewardPreview);
+    }
 
-        if (selectionText != null)
-        {
-            selectionText.text =
-                $"{rewardCard.name} È¹µæ\n±³Ã¼ÇÒ ¼ÕÆĞ Ä«µå¸¦ Å¬¸¯ÇÏ¼¼¿ä.";
+    // ì‹¤ì œ ì¹´ë“œì˜ ê·¸ë¦¼ê³¼ ë¬¸êµ¬ë¥¼ ë³µì œí•´ í‘œì‹œí•˜ê³  ì†íŒ¨ ì…ë ¥ì€ í†µê³¼ì‹œí‚¨ë‹¤.
+    private GameObject CreatePreview(GameObject source, RectTransform slot)
+    {
+        GameObject preview = Instantiate(source, slot, false);
+        RectTransform rect = preview.GetComponent<RectTransform>();
+        Vector2 size = source.GetComponent<RectTransform>().rect.size;
+        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.sizeDelta = size;
+        rect.anchoredPosition3D = Vector3.zero;
+        rect.localRotation = Quaternion.identity;
+        float scale = Mathf.Min(slot.rect.width / Mathf.Max(1f, size.x),
+                                slot.rect.height / Mathf.Max(1f, size.y));
+        rect.localScale = Vector3.one * scale;
 
-            selectionText.gameObject.SetActive(true);
-        }
+        foreach (CardUI card in preview.GetComponentsInChildren<CardUI>(true))
+            card.enabled = false;
+
+        foreach (Button button in preview.GetComponentsInChildren<Button>(true))
+            button.enabled = false;
+
+        foreach (Graphic graphic in preview.GetComponentsInChildren<Graphic>(true))
+            graphic.raycastTarget = false;
+
+        preview.SetActive(true);
+        return preview;
     }
 
     private GameObject FindPrefab(CardData data)
@@ -154,19 +191,37 @@ public class RewardCardManager : MonoBehaviour
         return null;
     }
 
-    // ÇÃ·¹ÀÌ¾î°¡ Å¬¸¯ÇÑ ¼ÕÆĞ ÇÑ Ä­À» º¸»ó Ä«µå·Î ±³Ã¼ÇÑ´Ù.
+    // í´ë¦­í•œ ì†íŒ¨ì˜ ë¯¸ë¦¬ë³´ê¸°ë§Œ ê°±ì‹ í•˜ê³  í™•ì • ì „ê¹Œì§€ ì‹¤ì œ ì¹´ë“œë¥¼ ìœ ì§€í•œë‹¤.
     public void SelectReplacement(CardUI selectedCard)
     {
         if (!IsSelecting)
             return;
 
-        // Å¬¸¯ÇÑ Ä«µå°¡ ½ÇÁ¦ ¼ÕÆĞ ³× Ä­ Áß ¾îµğ¿¡ ÀÖ´ÂÁö È®ÀÎÇÑ´Ù.
+        // í´ë¦­í•œ ì¹´ë“œê°€ ì‹¤ì œ ì†íŒ¨ ë„¤ ì¹¸ ì¤‘ ì–´ë””ì— ìˆëŠ”ì§€ í™•ì¸í•œë‹¤.
         int index = System.Array.IndexOf(handCards, selectedCard);
 
-        if (index < 0)
+        if (index < 0 || index == selectedSlot)
             return;
 
-        // Áßº¹ Å¬¸¯À» ¸·°í ÇØ´ç Ä­ÀÇ Ä«µå¿Í ÀúÀå µ¥ÀÌÅÍ¸¦ °»½ÅÇÑ´Ù.
+        if (currentPreviewCard != null)
+        {
+            currentPreviewCard.SetActive(false);
+            Destroy(currentPreviewCard);
+        }
+
+        selectedSlot = index;
+        currentPreviewCard = CreatePreview(selectedCard.gameObject, currentPreview);
+        confirmButton.interactable = true;
+    }
+
+    // í™•ì • ë²„íŠ¼ì„ ëˆŒë €ì„ ë•Œë§Œ ì†íŒ¨ë¥¼ êµì²´í•˜ê³  ì›ì • ê¸°ë¡ì„ ì €ì¥í•œë‹¤.
+    public void ConfirmReplacement()
+    {
+        if (!IsSelecting || selectedSlot < 0)
+            return;
+
+        int index = selectedSlot;
+        confirmButton.interactable = false;
         IsSelecting = false;
 
         ReplaceCard(index, rewardPrefab, rewardCard);
@@ -174,7 +229,7 @@ public class RewardCardManager : MonoBehaviour
         savedCards[index] = rewardCard;
         savedPrefabs[index] = rewardPrefab;
 
-        // ±³Ã¼°¡ È®Á¤µÈ µÚ ÇÑ ¹ø¸¸ ±â·ÏÇÏ°í Áöµµ·Î µ¹¾Æ°£´Ù.
+        // êµì²´ê°€ í™•ì •ëœ ë’¤ í•œ ë²ˆë§Œ ê¸°ë¡í•˜ê³  ì§€ë„ë¡œ ëŒì•„ê°„ë‹¤.
         RunStats.RecordCardSwap();
         SceneManager.LoadScene("03MapScene");
     }
