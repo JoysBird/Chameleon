@@ -653,5 +653,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2ecc2dc6a17ad7744b41e4ea2537e620, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CardUI
-  cardData: {fileID: 11400000, guid: 4549bfdc83b5a0c41a10794ff5f49c40, type: 2}
+  cardData: {fileID: 11400000, guid: 4d263c175ff73e24e92be43b3f9ea20c, type: 2}
   zoomScale: 1.5

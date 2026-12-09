@@ -105,4 +105,10 @@ public class BattleResultManager : MonoBehaviour
         if (Instance == this)  // 공유 참조가 아직 이 관리자를 가리킬 때만 비운다.
             Instance = null;  // 다른 스크립트가 사라진 관리자를 참조하지 않도록 연결을 해제한다.
     }
+
+    // 보상을 건너뛰고 현재 원정의 맵으로 돌아간다.
+    public void SkipReward()
+    {
+        SceneManager.LoadScene("03MapScene");
+    }
 }
