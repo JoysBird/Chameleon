@@ -12,5 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0b248118b74f4d647874a1db741ef755, type: 3}
   m_Name: Unarmed
   m_EditorClassIdentifier: Assembly-CSharp::CardData
-  damage: 9
+  damage: 2
+  block: 5
   description: "\uC2A4\uD0AC '\uBB34\uC7A5\uD574\uC81C'"
