@@ -708,6 +708,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHP
   maxHP: 30
   hpText: {fileID: 1965375229}
+  damagePopup: {fileID: 0}
 --- !u!1 &281097971
 GameObject:
   m_ObjectHideFlags: 0
@@ -2391,6 +2392,25 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 948100176}
   m_CullTransparentMesh: 1
+--- !u!1 &1045503604 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5394155044943131017, guid: 06b5f0f375d904d4b85806a84d0eac2b, type: 3}
+  m_PrefabInstance: {fileID: 2554669588365322449}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1045503609
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1045503604}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7bcc541a1a1ad5478786f85e71724b9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DamagePopup
+  duration: 0.65
+  riseDistance: 45
 --- !u!1 &1121757366
 GameObject:
   m_ObjectHideFlags: 0
@@ -4955,7 +4975,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5394155044943131017, guid: 06b5f0f375d904d4b85806a84d0eac2b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1045503609}
   m_SourcePrefab: {fileID: 100100000, guid: 06b5f0f375d904d4b85806a84d0eac2b, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
