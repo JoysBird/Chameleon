@@ -114,6 +114,7 @@ GameObject:
   - component: {fileID: 1065886293950610482}
   - component: {fileID: 5190455107938863131}
   - component: {fileID: 8868687369245575376}
+  - component: {fileID: 350218868992934316}
   m_Layer: 5
   m_Name: EnemyDamageText
   m_TagString: Untagged
@@ -240,6 +241,20 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &350218868992934316
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4504435485096292142}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7bcc541a1a1ad5478786f85e71724b9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DamagePopup
+  duration: 0.65
+  riseDistance: 45
 --- !u!1 &5682131900534975027
 GameObject:
   m_ObjectHideFlags: 0
@@ -252,6 +267,7 @@ GameObject:
   - component: {fileID: 40364374594066943}
   - component: {fileID: 5197913801059164481}
   - component: {fileID: 6557061797092389458}
+  - component: {fileID: 2377985993913462027}
   m_Layer: 0
   m_Name: Barber
   m_TagString: Untagged
@@ -363,7 +379,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
   maxHP: 20
   hpText: {fileID: 1829310256342689456}
-  damagePopup: {fileID: 0}
+  damagePopup: {fileID: 350218868992934316}
+--- !u!114 &2377985993913462027
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5682131900534975027}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7a36d5d0a1513b43af9062c1d74d9d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HitShake
+  duration: 0.18
+  distance: 0.12
+  shakeCount: 2
 --- !u!1 &6589911561492433218
 GameObject:
   m_ObjectHideFlags: 0

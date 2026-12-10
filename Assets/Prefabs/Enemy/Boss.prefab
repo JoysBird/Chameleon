@@ -252,6 +252,7 @@ GameObject:
   - component: {fileID: 2592262818049783156}
   - component: {fileID: 1732608613062329263}
   - component: {fileID: 8881190385841175888}
+  - component: {fileID: 1553331846788161866}
   m_Layer: 0
   m_Name: Boss
   m_TagString: Untagged
@@ -364,6 +365,21 @@ MonoBehaviour:
   maxHP: 50
   hpText: {fileID: 5388645075920220967}
   damagePopup: {fileID: 0}
+--- !u!114 &1553331846788161866
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8001672184828860368}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7a36d5d0a1513b43af9062c1d74d9d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HitShake
+  duration: 0.18
+  distance: 0.12
+  shakeCount: 2
 --- !u!1 &8277801792012046878
 GameObject:
   m_ObjectHideFlags: 0

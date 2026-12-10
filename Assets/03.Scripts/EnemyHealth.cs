@@ -34,14 +34,17 @@ public class EnemyHealth : MonoBehaviour
         if (currentHP <= 0 || damage <= 0)
             return;
 
-        // 남은 HP를 초과하는 피해는 제외한다.
+        // 실제로 줄어든 체력을 계산하고 HP 표시를 갱신한다.
         int actualDamage = Mathf.Min(damage, currentHP);
         currentHP -= actualDamage;
         UpdateHPText();
 
-        // 실제로 줄어든 HP만 적 머리 위에 표시한다.
+        // 적 머리 위에 피해 숫자를 표시하고 몸을 흔든다.
         if (damagePopup != null)
             damagePopup.ShowDamage(actualDamage);
+
+        if (TryGetComponent(out HitShake hitShake))
+            hitShake.Play();
 
         // 적을 처치하면 기존 승리 처리를 실행한다.
         if (currentHP == 0 && BattleResultManager.Instance != null)

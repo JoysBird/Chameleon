@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 7883862720433043654}
   - component: {fileID: 2100000010}
   - component: {fileID: 2838397607587097215}
+  - component: {fileID: 6758150147736839909}
   - component: {fileID: 8621241244209927874}
   - component: {fileID: 4410559768084795887}
   m_Layer: 0
@@ -129,7 +130,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
   maxHP: 15
   hpText: {fileID: 2966915293406608179}
-  damagePopup: {fileID: 0}
+  damagePopup: {fileID: 9186588864128111820}
+--- !u!114 &6758150147736839909
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4638604341221367016}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7a36d5d0a1513b43af9062c1d74d9d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HitShake
+  duration: 0.18
+  distance: 0.12
+  shakeCount: 2
 --- !u!222 &8621241244209927874
 CanvasRenderer:
   m_ObjectHideFlags: 0

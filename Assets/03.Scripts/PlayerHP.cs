@@ -37,16 +37,21 @@ public class PlayerHP : MonoBehaviour
         if (IsDead || damage <= 0)
             return;
 
-        // 방어 계산을 마친 피해를 기존 원정 데이터에 적용한다.
+        // 원정 HP에 피해를 적용하고 실제 감소량을 계산한다.
         int hpBefore = CurrentHP;
         playerData.TakeDamage(damage);
+        int actualDamage = hpBefore - CurrentHP;
         UpdateHPText();
 
-        // 실제로 줄어든 HP만 플레이어 머리 위에 표시한다.
-        int actualDamage = hpBefore - CurrentHP;
+        // 플레이어가 실제로 피해를 입었을 때만 피격 연출을 실행한다.
+        if (actualDamage > 0)
+        {
+            if (damagePopup != null)
+                damagePopup.ShowDamage(actualDamage);
 
-        if (actualDamage > 0 && damagePopup != null)
-            damagePopup.ShowDamage(actualDamage);
+            if (TryGetComponent(out HitShake hitShake))
+                hitShake.Play();
+        }
 
         // 플레이어가 쓰러지면 기존 패배 처리를 실행한다.
         if (IsDead && BattleResultManager.Instance != null)
