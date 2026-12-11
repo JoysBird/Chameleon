@@ -21,6 +21,8 @@ public class BattleTurnManager : MonoBehaviour
 
     // 내 행동과 적 행동이 모두 끝난 횟수다.
     private int completedTurns;
+    // 완료된 턴 수에 1을 더해서 현재 진행 중인 턴을 표시한다.
+    public int CurrentTurn => completedTurns + 1;
 
     // 각 카드가 다시 사용 가능해지는 시점을 기록한다.
     private readonly Dictionary<CardData, int> readyAtTurn =
