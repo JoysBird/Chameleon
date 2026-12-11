@@ -66,7 +66,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 746601484572418198, guid: 0b6666e89e8db6b4b89ef4e3cf8a3025, type: 3}
+  m_Sprite: {fileID: -3673770847455833387, guid: cdb620af0ab21884a9c8e5a99df40122, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -247,8 +247,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0.000005722, y: 157.9}
-  m_SizeDelta: {x: 180.2454, y: 50}
+  m_AnchoredPosition: {x: -0.000011444, y: 157.9}
+  m_SizeDelta: {x: 196.0393, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5141914313112163751
 CanvasRenderer:
@@ -278,7 +278,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uBB34\uC7A5 \uD574\uC81C"
+  m_text: "\uC5B4\uB460\uC758 \uD654\uC0B4"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 3a8860784c995ef4e9e1be230f4e5e39, type: 2}
   m_sharedMaterial: {fileID: 3565097470493503363, guid: 3a8860784c995ef4e9e1be230f4e5e39, type: 2}
@@ -506,7 +506,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 746601484572418198, guid: 0b6666e89e8db6b4b89ef4e3cf8a3025, type: 3}
+  m_Sprite: {fileID: -3673770847455833387, guid: cdb620af0ab21884a9c8e5a99df40122, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
