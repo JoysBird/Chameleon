@@ -4,37 +4,46 @@ using UnityEngine;
 
 public class BattleTurnManager : MonoBehaviour
 {
-    // 카드 UI가 현재 전투의 턴 관리자에 접근할 때 사용한다.
+    // 카드 UI와 턴 넘기기 버튼이 현재 전투 관리자에 접근할 때 사용한다.
     public static BattleTurnManager Instance { get; private set; }
 
-    // Inspector에서 플레이어와 적 행동 전 대기 시간을 설정한다.
     [Header("전투 설정")]
     public PlayerHP player;
     public float enemyActionDelay = 0.7f;
 
-    // 플레이어가 카드를 사용하면 적 행동이 끝날 때까지 입력을 잠근다.
+    // 내 행동을 입력할 수 있는 차례인지 나타낸다.
+    // 기절 중에도 턴 넘기기 버튼은 사용할 수 있어야 한다.
     public bool CanPlayCard { get; private set; } = true;
 
-    // 현재 전투에서 플레이어와 적이 보유한 방어다.
-    private int playerBlock;
-    private int enemyBlock;
-
-    // 내 행동과 적 행동이 모두 끝난 횟수다.
-    private int completedTurns;
-    // 완료된 턴 수에 1을 더해서 현재 진행 중인 턴을 표시한다.
+    // 상단 턴 표시와 기절 안내에서 사용할 수 있는 값이다.
     public int CurrentTurn => completedTurns + 1;
+    public int PlayerStunTurns => playerState.stunTurns;
 
-    // 각 카드가 다시 사용 가능해지는 시점을 기록한다.
+    // 방어, 기절, 다음 공격 보너스는 전투 중인 사용자별로 따로 보관한다.
+    private class FighterState
+    {
+        public int block;
+        public int stunTurns;
+        public int attackBonus;
+    }
+
+    private readonly FighterState playerState = new FighterState();
+    private readonly FighterState enemyState = new FighterState();
+
+    // 내 행동과 적 행동이 모두 완료된 횟수다.
+    private int completedTurns;
+
+    // 같은 CardData를 사용하는 플레이어 카드들은 쿨타임을 공유한다.
     private readonly Dictionary<CardData, int> readyAtTurn =
         new Dictionary<CardData, int>();
 
-    // 현재 전투의 턴 관리자를 등록한다.
+    // 현재 전투 관리자를 등록한다.
     private void Awake()
     {
         Instance = this;
     }
 
-    // 남은 쿨타임을 반환한다. 처음 쓰는 카드나 사용 가능한 카드는 0이다.
+    // 플레이어 카드의 남은 쿨타임을 조회한다.
     public int GetRemainingCooldown(CardData card)
     {
         if (card == null || !readyAtTurn.TryGetValue(card, out int readyTurn))
@@ -43,113 +52,12 @@ public class BattleTurnManager : MonoBehaviour
         return Mathf.Max(0, readyTurn - completedTurns);
     }
 
-    // 플레이어가 확대된 카드를 다시 클릭했을 때 사용을 시도한다.
-    public bool TryUsePlayerCard(CardData card)
+    // 카드 사용과 턴 넘기기가 가능한 전투 상태인지 확인하고 현재 적을 찾는다.
+    private bool TryGetOpponent(out EnemyHealth enemy, out EnemyCard skills)
     {
-        if (!CanPlayCard || card == null || player == null || player.IsDead)
-            return false;
+        enemy = null;
+        skills = null;
 
-        if (GetRemainingCooldown(card) > 0)
-            return false;
-
-        EnemyHealth enemy = FindFirstObjectByType<EnemyHealth>();
-
-        if (enemy == null || enemy.CurrentHP <= 0)
-            return false;
-
-        if (!enemy.TryGetComponent(out EnemyCard skills))
-        {
-            Debug.LogWarning("적 프리팹에 EnemyCard를 붙여줘.", enemy);
-            return false;
-        }
-
-        // 카드 사용이 확정된 시점에 입력을 잠그고 쿨타임을 등록한다.
-        CanPlayCard = false;
-
-        if (card.cooldownTurns > 0)
-            readyAtTurn[card] = completedTurns + card.cooldownTurns;
-
-        // 적의 방어를 적용한 뒤 실제로 감소한 HP만 원정 기록에 더한다.
-        int hpBefore = enemy.CurrentHP;
-        int damage = ApplyBlock(card.damage, ref enemyBlock);
-
-        if (damage > 0)
-            enemy.TakeDamage(damage);
-
-        RunStats.RecordDamage(hpBefore - enemy.CurrentHP);
-
-        // 남은 방어와 이번 카드의 방어 중 큰 값을 적 행동에 사용한다.
-        playerBlock = Mathf.Max(playerBlock, card.block);
-
-        StartCoroutine(EnemyTurn(enemy, skills));
-        return true;
-    }
-
-    // 피해가 있는 공격을 받으면 방어를 한 번 소모한다.
-    private static int ApplyBlock(int damage, ref int targetBlock)
-    {
-        if (damage <= 0)
-            return 0;
-
-        int remainingDamage = Mathf.Max(0, damage - targetBlock);
-        targetBlock = 0;
-
-        return remainingDamage;
-    }
-
-    // 적이 예고한 행동을 실행하고 다음 플레이어 차례로 넘어간다.
-    private IEnumerator EnemyTurn(EnemyHealth enemy, EnemyCard skills)
-    {
-        if (enemy != null && enemy.CurrentHP > 0)
-            yield return new WaitForSeconds(enemyActionDelay);
-
-        // 플레이어의 공격으로 적이 쓰러졌으면 행동 예고를 지우고 종료한다.
-        if (enemy == null || enemy.CurrentHP <= 0)
-        {
-            EnemyCardUI preview = FindFirstObjectByType<EnemyCardUI>();
-
-            if (preview != null)
-                preview.ShowCard(null);
-
-            yield break;
-        }
-
-        if (player == null || player.IsDead)
-            yield break;
-
-        // 적 카드의 피해와 방어 효과를 적용한다.
-        CardData card = skills != null ? skills.NextCard : null;
-
-        if (card != null)
-        {
-            int damage = ApplyBlock(card.damage, ref playerBlock);
-
-            if (damage > 0)
-                player.TakeDamage(damage);
-
-            enemyBlock = Mathf.Max(enemyBlock, card.block);
-        }
-        else
-        {
-            Debug.LogWarning("적에게 등록된 기술이 없어 턴을 넘겨.", enemy);
-        }
-
-        // 플레이어가 쓰러졌으면 다음 차례를 시작하지 않는다.
-        if (player.IsDead)
-            yield break;
-
-        // 다음 적 행동을 미리 표시한다.
-        if (skills != null)
-            skills.PrepareNextCard();
-
-        // 여기서 한 턴이 완료된다. 방금 쓴 카드를 포함해 남은 쿨타임이 1씩 줄어든다.
-        completedTurns++;
-        CanPlayCard = true;
-    }
-
-    // 플레이어가 행동을 쉬고 적이 예고한 카드를 사용하도록 한다.
-    public bool TryPassPlayerTurn()
-    {
         if (!CanPlayCard || player == null || player.IsDead)
             return false;
 
@@ -157,27 +65,199 @@ public class BattleTurnManager : MonoBehaviour
             BattleResultManager.Instance.IsBattleEnded)
             return false;
 
-        // 현재 전투 중인 적과 예고 카드를 관리하는 컴포넌트를 찾는다.
-        EnemyHealth enemy = FindFirstObjectByType<EnemyHealth>();
+        enemy = FindFirstObjectByType<EnemyHealth>();
 
         if (enemy == null || enemy.CurrentHP <= 0)
             return false;
 
-        if (!enemy.TryGetComponent(out EnemyCard skills))
+        if (!enemy.TryGetComponent(out skills))
         {
             Debug.LogWarning("적 프리팹에 EnemyCard를 붙여줘.", enemy);
             return false;
         }
 
-        // 입력을 즉시 잠그고 기존 적 행동을 실행한다.
-        // 쿨타임은 EnemyTurn 마지막의 completedTurns++에서 한 번만 줄어든다.
-        CanPlayCard = false;
-        StartCoroutine(EnemyTurn(enemy, skills));
-
         return true;
     }
 
-    // 전투 씬이 종료될 때 현재 관리자 참조를 정리한다.
+    // 플레이어가 기절하지 않았고 카드가 준비되었으면 효과를 실행한다.
+    public bool TryUsePlayerCard(CardData card)
+    {
+        if (card == null || playerState.stunTurns > 0 ||
+            GetRemainingCooldown(card) > 0)
+            return false;
+
+        if (!TryGetOpponent(out EnemyHealth enemy, out EnemyCard skills))
+            return false;
+
+        // 입력을 잠그고 사용한 카드의 재사용 가능 턴을 기록한다.
+        CanPlayCard = false;
+
+        if (card.cooldownTurns > 0)
+            readyAtTurn[card] = completedTurns + card.cooldownTurns;
+
+        // 플레이어 카드의 효과를 실행하고 기존 적 행동으로 이어간다.
+        ResolveCard(card, enemy, true);
+        StartCoroutine(EnemyTurn(enemy, skills));
+        return true;
+    }
+
+    // 플레이어가 공격이나 방어 없이 이번 차례를 넘긴다.
+    public bool TryPassPlayerTurn()
+    {
+        if (!TryGetOpponent(out EnemyHealth enemy, out EnemyCard skills))
+            return false;
+
+        CanPlayCard = false;
+
+        // 기절 중에 턴을 넘겼을 때만 기절 횟수를 1 소모한다.
+        if (playerState.stunTurns > 0)
+            playerState.stunTurns--;
+
+        StartCoroutine(EnemyTurn(enemy, skills));
+        return true;
+    }
+
+    // 플레이어와 적 모두 같은 규칙으로 카드 효과를 적용한다.
+    private void ResolveCard(CardData card, EnemyHealth enemy, bool usedByPlayer)
+    {
+        // 플레이어가 쓰면 대상은 적이고, 적이 쓰면 대상은 플레이어다.
+        FighterState user = usedByPlayer ? playerState : enemyState;
+        FighterState target = usedByPlayer ? enemyState : playerState;
+
+        // 기본 피해가 있는 카드에만 저장된 다음 공격 보너스를 사용한다.
+        int damage = card.damage;
+
+        if (damage > 0)
+        {
+            damage += user.attackBonus;
+            user.attackBonus = 0;
+        }
+
+        // 대상의 방어를 먼저 적용한 뒤 실제로 줄어든 HP를 확인한다.
+        damage = ApplyBlock(damage, target);
+        int hpBefore = usedByPlayer ? enemy.CurrentHP : player.CurrentHP;
+
+        if (damage > 0)
+        {
+            if (usedByPlayer)
+                enemy.TakeDamage(damage);
+            else
+                player.TakeDamage(damage);
+        }
+
+        int hpAfter = usedByPlayer ? enemy.CurrentHP : player.CurrentHP;
+        int actualDamage = Mathf.Max(0, hpBefore - hpAfter);
+
+        // 플레이어가 적에게 입힌 피해만 원정 기록에 반영한다.
+        if (usedByPlayer)
+            RunStats.RecordDamage(actualDamage);
+
+        // 흡혈은 실제 피해를 기준으로 카드 사용자의 HP를 회복한다.
+        int healing = (int)((long)actualDamage * card.lifeStealPercent / 100);
+
+        if (healing > 0)
+        {
+            if (usedByPlayer)
+                player.Heal(healing);
+            else
+                enemy.Heal(healing);
+        }
+
+        // 방어와 다음 공격 보너스는 카드 사용자에게 적용한다.
+        user.block = Mathf.Max(user.block, card.block);
+        user.attackBonus += card.nextAttackBonus;
+
+        // 기절은 상대에게 적용한다. 기본 피해가 0인 기절 전용 카드도 동작한다.
+        target.stunTurns += card.targetStunTurns;
+
+        // 다른 카드 쿨타임 감소는 플레이어가 사용했을 때만 적용한다.
+        if (usedByPlayer && card.otherCooldownReduction > 0)
+            ReduceOtherCooldowns(card, card.otherCooldownReduction);
+    }
+
+    // 피해가 있는 공격을 받으면 저장된 방어를 한 번 사용한다.
+    private static int ApplyBlock(int damage, FighterState target)
+    {
+        if (damage <= 0)
+            return 0;
+
+        int remainingDamage = Mathf.Max(0, damage - target.block);
+        target.block = 0;
+        return remainingDamage;
+    }
+
+    // 이번에 사용한 카드를 제외하고 현재 대기 중인 카드들의 쿨타임을 줄인다.
+    private void ReduceOtherCooldowns(CardData usedCard, int amount)
+    {
+        // 값을 변경하면서 순회할 수 있도록 등록된 카드 목록만 복사한다.
+        List<CardData> cards = new List<CardData>(readyAtTurn.Keys);
+
+        foreach (CardData otherCard in cards)
+        {
+            int remaining = GetRemainingCooldown(otherCard);
+
+            if (otherCard == usedCard || remaining == 0)
+                continue;
+
+            int reduced = Mathf.Max(0, remaining - amount);
+            readyAtTurn[otherCard] = completedTurns + reduced;
+        }
+    }
+
+    // 예고된 적 행동을 처리하고 살아 있는 플레이어에게 다음 차례를 넘긴다.
+    private IEnumerator EnemyTurn(EnemyHealth enemy, EnemyCard skills)
+    {
+        if (enemy != null && enemy.CurrentHP > 0)
+            yield return new WaitForSeconds(enemyActionDelay);
+
+        // 적을 처치한 경우 예고 카드를 지우고 반격을 종료한다.
+        if (enemy == null || enemy.CurrentHP <= 0)
+        {
+            ClearEnemyPreview();
+            yield break;
+        }
+
+        if (player == null || player.IsDead)
+            yield break;
+
+        // 기절한 적은 이번 행동을 쉬고, 나머지 경우에는 예고한 카드를 사용한다.
+        if (enemyState.stunTurns > 0)
+        {
+            enemyState.stunTurns--;
+        }
+        else if (skills != null && skills.NextCard != null)
+        {
+            ResolveCard(skills.NextCard, enemy, false);
+        }
+        else
+        {
+            Debug.LogWarning("적에게 등록된 기술이 없어 턴을 넘겨.", enemy);
+        }
+
+        if (player.IsDead)
+            yield break;
+
+        // 다음 행동이 기절로 취소될 예정이면 적 카드 예고도 숨긴다.
+        if (enemyState.stunTurns > 0)
+            ClearEnemyPreview();
+        else if (skills != null)
+            skills.PrepareNextCard();
+
+        // 내 행동과 적 행동이 끝난 시점에 자연 쿨타임 감소를 한 번 적용한다.
+        completedTurns++;
+        CanPlayCard = true;
+    }
+
+    // 전투가 끝났거나 적의 다음 차례가 기절일 때 오른쪽 카드를 숨긴다.
+    private void ClearEnemyPreview()
+    {
+        EnemyCardUI preview = FindFirstObjectByType<EnemyCardUI>();
+
+        if (preview != null)
+            preview.ShowCard(null);
+    }
+
+    // 전투가 끝날 때 관리자 참조를 정리한다.
     private void OnDestroy()
     {
         if (Instance == this)

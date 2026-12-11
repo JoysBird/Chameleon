@@ -3,51 +3,67 @@ using UnityEngine;
 
 public class EnemyHealth : MonoBehaviour
 {
-    // 적 프리팹의 Inspector에서 설정한 최대 HP를 사용한다.
+    // 적 프리팹의 Inspector에서 최대 HP를 설정한다.
     [Header("HP 설정")]
     public int maxHP;
 
+    // 현재 HP는 이 스크립트에서 변경하고 외부에서는 읽을 수 있다.
     private int currentHP;
     public int CurrentHP => currentHP;
 
-    // 고정 체력 텍스트와 떠오르는 피해 텍스트를 각각 연결한다.
+    // 적 머리 위의 고정 HP 텍스트와 피해 숫자 팝업을 연결한다.
     [Header("HP UI")]
     public TMP_Text hpText;
     [SerializeField] private DamagePopup damagePopup;
 
+    // 적이 생성되면 최대 HP로 전투를 시작한다.
     private void Awake()
     {
-        // 적이 생성되면 최대 HP로 전투를 시작한다.
         currentHP = maxHP;
         UpdateHPText();
     }
 
+    // 현재 HP와 최대 HP를 20/30 형식으로 표시한다.
     private void UpdateHPText()
     {
-        // 현재 HP와 최대 HP를 고정 텍스트에 표시한다.
         if (hpText != null)
             hpText.text = $"{currentHP}/{maxHP}";
     }
 
+    // 적이 피해를 받으면 실제 감소한 HP만큼 피해 숫자를 표시한다.
     public void TakeDamage(int damage)
     {
         if (currentHP <= 0 || damage <= 0)
             return;
 
-        // 실제로 줄어든 체력을 계산하고 HP 표시를 갱신한다.
         int actualDamage = Mathf.Min(damage, currentHP);
         currentHP -= actualDamage;
         UpdateHPText();
 
-        // 적 머리 위에 피해 숫자를 표시하고 몸을 흔든다.
+        // 적 머리 위에 피해 숫자를 띄우고 피격 흔들림을 재생한다.
         if (damagePopup != null)
             damagePopup.ShowDamage(actualDamage);
 
         if (TryGetComponent(out HitShake hitShake))
             hitShake.Play();
 
-        // 적을 처치하면 기존 승리 처리를 실행한다.
+        // 적 HP가 0이 되면 승리 처리를 실행한다.
         if (currentHP == 0 && BattleResultManager.Instance != null)
             BattleResultManager.Instance.ShowVictory();
+    }
+
+    // 적이 흡혈 카드를 사용하면 최대 HP 범위 안에서 회복한다.
+    public void Heal(int amount)
+    {
+        if (currentHP <= 0 || amount <= 0)
+            return;
+
+        int recovered = Mathf.Min(amount, maxHP - currentHP);
+
+        if (recovered > 0)
+        {
+            currentHP += recovered;
+            UpdateHPText();
+        }
     }
 }

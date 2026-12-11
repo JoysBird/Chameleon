@@ -15,4 +15,8 @@ MonoBehaviour:
   damage: 11
   block: 0
   cooldownTurns: 2
+  lifeStealPercent: 0
+  otherCooldownReduction: 0
+  selfStunTurns: 1
+  nextAttackBonus: 0
   description: "\uC2A4\uD0AC '\uAD11\uC2E0\uB3C4'"
