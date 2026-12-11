@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 6255668060049289415}
   - component: {fileID: 6757828948586459341}
   - component: {fileID: 5414876528862864450}
+  - component: {fileID: 728700132472733733}
   m_Layer: 5
   m_Name: HP_Potion
   m_TagString: Untagged
@@ -134,3 +135,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ItemUseButton
   itemData: {fileID: 11400000, guid: c78219a77a265c44a800540191ed6a47, type: 2}
+--- !u!114 &728700132472733733
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1591909413599883455}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9fddb98e93db124c923d3a39cbe0d46, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ItemTooltipTrigger
+  itemIcon: {fileID: 0}
+  effectDescription: "\uC0AC\uC6A9\uD558\uBA74 \uCCB4\uB825\uC744 5 \uD68C\uBCF5\uD55C\uB2E4."
