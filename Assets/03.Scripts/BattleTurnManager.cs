@@ -145,6 +145,36 @@ public class BattleTurnManager : MonoBehaviour
         CanPlayCard = true;
     }
 
+    // 플레이어가 행동을 쉬고 적이 예고한 카드를 사용하도록 한다.
+    public bool TryPassPlayerTurn()
+    {
+        if (!CanPlayCard || player == null || player.IsDead)
+            return false;
+
+        if (BattleResultManager.Instance != null &&
+            BattleResultManager.Instance.IsBattleEnded)
+            return false;
+
+        // 현재 전투 중인 적과 예고 카드를 관리하는 컴포넌트를 찾는다.
+        EnemyHealth enemy = FindFirstObjectByType<EnemyHealth>();
+
+        if (enemy == null || enemy.CurrentHP <= 0)
+            return false;
+
+        if (!enemy.TryGetComponent(out EnemyCard skills))
+        {
+            Debug.LogWarning("적 프리팹에 EnemyCard를 붙여줘.", enemy);
+            return false;
+        }
+
+        // 입력을 즉시 잠그고 기존 적 행동을 실행한다.
+        // 쿨타임은 EnemyTurn 마지막의 completedTurns++에서 한 번만 줄어든다.
+        CanPlayCard = false;
+        StartCoroutine(EnemyTurn(enemy, skills));
+
+        return true;
+    }
+
     // 전투 씬이 종료될 때 현재 관리자 참조를 정리한다.
     private void OnDestroy()
     {
