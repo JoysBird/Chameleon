@@ -13,4 +13,6 @@ MonoBehaviour:
   m_Name: BossB
   m_EditorClassIdentifier: Assembly-CSharp::CardData
   damage: 9
+  block: 0
+  cooldownTurns: 4
   description: "\uC2A4\uD0AC '\uC554\uD751\uD654\uC0B4'"

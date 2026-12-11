@@ -13,4 +13,6 @@ MonoBehaviour:
   m_Name: BarberDrinkBlood
   m_EditorClassIdentifier: Assembly-CSharp::CardData
   damage: 3
+  block: 0
+  cooldownTurns: 4
   description: "\uC2A4\uD0AC '\uD761\uD608'"

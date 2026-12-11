@@ -13,4 +13,6 @@ MonoBehaviour:
   m_Name: Smash
   m_EditorClassIdentifier: Assembly-CSharp::CardData
   damage: 5
+  block: 0
+  cooldownTurns: 1
   description: "\uC2A4\uD0AC '\uB454\uAE30 \uACF5\uACA9'"

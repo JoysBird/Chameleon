@@ -1,27 +1,35 @@
+using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
-// 이 스크립트를 붙일 때 Unity가 같은 오브젝트에 Button 컴포넌트도 갖추도록 한다.
 [RequireComponent(typeof(Button))]
 public class CardUI : MonoBehaviour, IPointerClickHandler
 {
-    // Inspector에서 이 카드가 사용할 CardData 에셋을 연결한다.
+    // 이 카드 프리팹이 사용할 CardData 에셋을 연결한다.
     [Header("카드 데이터")]
     public CardData cardData;
 
-    // 손패 카드를 선택했을 때 중앙에 표시할 확대 배율이다.
+    // 카드를 화면 중앙에 표시할 때 적용할 확대 배율이다.
     [Header("확대 설정")]
     public float zoomScale = 1.5f;
 
-    // static 필드 하나를 모든 카드가 공유한다. 새 카드를 선택하면 여기에 기록된 이전 카드를 손패로 돌려보낸다.
-    private static CardUI selectedCard;
+    // 카드 왼쪽 위 숫자와 사용 가능 여부에 따른 색상을 설정한다.
+    [Header("쿨타임 표시")]
+    [SerializeField] private TMP_Text cooldownText;
+    [SerializeField] private Color readyColor = new Color32(85, 175, 255, 255);
+    [SerializeField] private Color waitingColor = new Color32(175, 175, 175, 255);
 
+    // 현재 확대된 카드를 기억해 한 번에 한 장만 선택되도록 한다.
+    private static CardUI selectedCard;
+    private bool isSelected;
+
+    // 카드와 최상위 Canvas의 위치 정보, 클릭 상태를 확인할 버튼이다.
     private RectTransform rect;
     private RectTransform rootCanvasRect;
     private Button button;
 
-    // 선택 전 카드 상태
+    // 확대하기 전 손패의 위치와 크기를 저장한다.
     private Transform originalParent;
     private int originalIndex;
     private Vector2 originalAnchorMin;
@@ -32,9 +40,12 @@ public class CardUI : MonoBehaviour, IPointerClickHandler
     private Vector3 originalScale;
     private Quaternion originalRotation;
 
-    private bool isSelected;
+    // 숫자나 대기 상태가 달라졌을 때만 표시를 갱신한다.
+    private int displayedNumber = -1;
+    private bool displayedWaiting;
 
-    private void Awake()  // 카드 클릭과 확대에 필요한 버튼, 위치 정보, Canvas를 처음 한 번 찾는다.
+    // 카드 클릭과 확대에 필요한 컴포넌트를 찾는다.
+    private void Awake()
     {
         rect = GetComponent<RectTransform>();
         button = GetComponent<Button>();
@@ -48,26 +59,55 @@ public class CardUI : MonoBehaviour, IPointerClickHandler
             return;
         }
 
-        rootCanvasRect =
-            canvas.rootCanvas.GetComponent<RectTransform>();
+        rootCanvasRect = canvas.rootCanvas.GetComponent<RectTransform>();
     }
 
-    public void OnPointerClick(PointerEventData eventData)  // Unity가 클릭 정보를 전달하면 마우스 버튼과 선택 상태에 따라 행동을 고른다.
+    // 사용 가능할 때는 기본 쿨타임을, 대기 중에는 남은 쿨타임을 표시한다.
+    private void LateUpdate()
+    {
+        if (cooldownText == null || cardData == null)
+            return;
+
+        BattleTurnManager manager = BattleTurnManager.Instance;
+        BattleResultManager result = BattleResultManager.Instance;
+
+        // 전투가 끝난 뒤 보상 화면에서는 카드의 기본 쿨타임을 보여준다.
+        bool inBattle = manager != null && (result == null || !result.IsBattleEnded);
+        int remaining = inBattle ? manager.GetRemainingCooldown(cardData) : 0;
+
+        bool isWaiting = remaining > 0;
+        int number = isWaiting ? remaining : cardData.cooldownTurns;
+
+        // 사용 직후에는 숫자가 같아도 파란색에서 회색으로 바뀌어야 한다.
+        if (number == displayedNumber && isWaiting == displayedWaiting)
+            return;
+
+        displayedNumber = number;
+        displayedWaiting = isWaiting;
+
+        cooldownText.text = number.ToString();
+        cooldownText.color = isWaiting ? waitingColor : readyColor;
+    }
+
+    // 클릭한 버튼과 현재 전투 상태에 따라 카드 선택, 사용, 보상 교체를 처리한다.
+    public void OnPointerClick(PointerEventData eventData)
     {
         if (!enabled || !button.IsInteractable())
             return;
 
-        RewardCardManager rewardManager = RewardCardManager.Instance;  // 전투 보상 관리자를 찾아 손패 교체를 기다리는 중인지 확인한다.
+        // 보상으로 카드를 교체하는 중에는 클릭한 손패를 교체 대상으로 선택한다.
+        RewardCardManager rewardManager = RewardCardManager.Instance;
 
-        if (rewardManager != null && rewardManager.IsSelecting)  // 보상 선택 중이면 클릭한 손패를 교체 대상으로 처리한다.
+        if (rewardManager != null && rewardManager.IsSelecting)
         {
             if (eventData.button == PointerEventData.InputButton.Left)
-                rewardManager.SelectReplacement(this);  // 지금 누른 카드의 손패 자리를 보상 카드로 교체하도록 요청한다.
+                rewardManager.SelectReplacement(this);
 
             return;
         }
 
-        if (eventData.button == PointerEventData.InputButton.Right)  // 우클릭이면 현재 확대된 카드를 손으로 돌려보낸다.
+        // 우클릭하면 확대된 카드를 손패로 돌린다.
+        if (eventData.button == PointerEventData.InputButton.Right)
         {
             CancelSelection();
             return;
@@ -85,21 +125,23 @@ public class CardUI : MonoBehaviour, IPointerClickHandler
         if (manager == null || !manager.CanPlayCard)
             return;
 
-        if (isSelected)  // 이미 확대된 카드를 다시 눌렀다면 기술 사용으로 진행한다.
+        // 이미 확대된 카드를 다시 클릭하면 실제 사용을 시도한다.
+        if (isSelected)
         {
             UseSkill();
             return;
         }
 
+        // 첫 클릭은 확대만 한다. 쿨타임 중에도 카드 설명을 볼 수 있다.
         CancelSelection();
         SelectCard();
     }
 
-    private void SelectCard()  // 손패에서 원래 위치를 기억하고 카드를 화면 중앙에 크게 표시한다.
+    // 손패에서 원래 상태를 저장한 뒤 카드를 화면 중앙으로 옮긴다.
+    private void SelectCard()
     {
-        // 원래 위치와 크기 저장
-        originalParent = rect.parent;  // 확대가 끝났을 때 돌아갈 손패의 부모 오브젝트를 기억한다.
-        originalIndex = rect.GetSiblingIndex();  // 부모 안에서의 원래 순서를 저장해 복귀할 때 그 자리를 찾는다.
+        originalParent = rect.parent;
+        originalIndex = rect.GetSiblingIndex();
 
         originalAnchorMin = rect.anchorMin;
         originalAnchorMax = rect.anchorMax;
@@ -109,31 +151,29 @@ public class CardUI : MonoBehaviour, IPointerClickHandler
         originalScale = rect.localScale;
         originalRotation = rect.localRotation;
 
-        // Canvas 바로 아래로 이동하여 다른 UI 위에 표시
-        rect.SetParent(rootCanvasRect, false);  // 손패에서 꺼내 최상위 Canvas를 기준으로 중앙에 배치할 준비를 한다.
+        // 최상위 Canvas 아래로 옮겨 다른 카드보다 앞에 표시한다.
+        rect.SetParent(rootCanvasRect, false);
         rect.SetAsLastSibling();
 
-        // 화면 중앙으로 이동
+        // 화면 중앙에 놓고 설정한 배율만큼 확대한다.
         rect.anchorMin = new Vector2(0.5f, 0.5f);
         rect.anchorMax = new Vector2(0.5f, 0.5f);
         rect.pivot = new Vector2(0.5f, 0.5f);
-
         rect.sizeDelta = originalSize;
-        rect.anchoredPosition3D = Vector3.zero;  // 중앙 앵커를 기준으로 위치 차이를 0으로 맞춘다.
+        rect.anchoredPosition3D = Vector3.zero;
         rect.localRotation = Quaternion.identity;
         rect.localScale = Vector3.one * zoomScale;
 
-        selectedCard = this;  // 다른 카드를 클릭할 때 찾아올 수 있도록 현재 선택을 공유한다.
+        selectedCard = this;
         isSelected = true;
     }
 
-    private void ReturnToHand()  // 저장해 둔 부모, 순서, 위치, 크기로 되돌리고 선택을 해제한다.
+    // 확대 전의 손패 위치, 순서, 크기로 복구한다.
+    private void ReturnToHand()
     {
-        // 원래 부모와 순서 복구
         rect.SetParent(originalParent, false);
-        rect.SetSiblingIndex(originalIndex);  // 확대 전 손패에서 차지하던 순서로 돌려놓는다.
+        rect.SetSiblingIndex(originalIndex);
 
-        // 원래 위치와 크기 복구
         rect.anchorMin = originalAnchorMin;
         rect.anchorMax = originalAnchorMax;
         rect.pivot = originalPivot;
@@ -148,7 +188,8 @@ public class CardUI : MonoBehaviour, IPointerClickHandler
             selectedCard = null;
     }
 
-    private void UseSkill()  // 이 카드가 가진 데이터를 턴 관리자에게 넘겨 공격을 요청한다.
+    // 턴 관리자가 카드 사용을 승인했을 때만 손패로 복귀한다.
+    private void UseSkill()
     {
         BattleTurnManager manager = BattleTurnManager.Instance;
 
@@ -158,11 +199,12 @@ public class CardUI : MonoBehaviour, IPointerClickHandler
             return;
         }
 
-        if (manager.TryUsePlayerCard(cardData))  // 공격이 실제로 접수된 경우에만 카드를 원래 위치로 돌린다.
+        if (manager.TryUsePlayerCard(cardData))
             ReturnToHand();
     }
 
-    private void OnDisable()  // 카드가 비활성화될 때 남아 있는 선택 상태를 정리한다.
+    // 카드가 비활성화되면 남아 있는 선택 상태를 정리한다.
+    private void OnDisable()
     {
         if (isSelected && originalParent != null)
             ReturnToHand();
@@ -171,7 +213,8 @@ public class CardUI : MonoBehaviour, IPointerClickHandler
             selectedCard = null;
     }
 
-    public static void CancelSelection()  // 확대된 카드가 있으면 원래 손패 자리로 되돌리는 공용 함수다.
+    // 현재 확대된 카드를 손패로 돌려보낸다.
+    public static void CancelSelection()
     {
         if (selectedCard != null)
             selectedCard.ReturnToHand();

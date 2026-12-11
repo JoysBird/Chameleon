@@ -13,4 +13,6 @@ MonoBehaviour:
   m_Name: BarberBloodwave
   m_EditorClassIdentifier: Assembly-CSharp::CardData
   damage: 13
+  block: 0
+  cooldownTurns: 6
   description: "\uC2A4\uD0AC '\uD53C\uBCF4\uB77C'"

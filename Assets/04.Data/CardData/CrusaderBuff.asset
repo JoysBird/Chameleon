@@ -13,4 +13,6 @@ MonoBehaviour:
   m_Name: CrusaderBuff
   m_EditorClassIdentifier: Assembly-CSharp::CardData
   damage: 12
+  block: 0
+  cooldownTurns: 6
   description: "\uC2A4\uD0AC '\uC601\uC6C5\uC801 \uAE30\uC0C1'"

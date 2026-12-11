@@ -13,4 +13,6 @@ MonoBehaviour:
   m_Name: Slash
   m_EditorClassIdentifier: Assembly-CSharp::CardData
   damage: 8
+  block: 0
+  cooldownTurns: 3
   description: "\uC2A4\uD0AC '\uAC00\uB974\uAE30'"
