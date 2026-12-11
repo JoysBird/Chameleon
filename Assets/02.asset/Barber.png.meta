@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: fe869a531fec00b4eac6ecb88adecff3
+guid: 5a2d17b391b507f479c39ab58102314f
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 4611245147357569957
-    second: The_Barber_Idle_Sprite_0
+      213: 1906518307343030072
+    second: be36d644-c47e-4f87-ae62-a0a1b29a3b7c_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -113,13 +113,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: The_Barber_Idle_Sprite_0
+      name: be36d644-c47e-4f87-ae62-a0a1b29a3b7c_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 888
-        height: 1013
+        x: 73
+        y: 14
+        width: 945
+        height: 1497
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -128,8 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 5a3ed74b70f6eff30800000000000000
-      internalID: 4611245147357569957
+      spriteID: 837d5f2ac40557a10800000000000000
+      internalID: 1906518307343030072
       vertices: []
       indices: 
       edges: []
@@ -148,7 +148,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      The_Barber_Idle_Sprite_0: 4611245147357569957
+      be36d644-c47e-4f87-ae62-a0a1b29a3b7c_0: 1906518307343030072
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
