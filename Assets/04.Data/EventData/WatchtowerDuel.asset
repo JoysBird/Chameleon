@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: WatchtowerDuel
   m_EditorClassIdentifier: Assembly-CSharp::EventData
   eventName: "\uB9DD\uB8E8\uC758 \uACB0\uD22C"
-  eventImage: {fileID: 0}
+  eventImage: {fileID: 6304826840174917774, guid: 9a6024f829bfb03409616a1aeb55f96e, type: 3}
   description: "\uB9DD\uB8E8\uB97C \uC9C0\uD0A4\uB294 \uC801\uC774 \uAE38\uC744 \uB9C9\uB294\uB2E4.
     \uB3C4\uC804\uC744 \uBC1B\uC544\uB4E4\uC774\uAC70\uB098 \uC6B0\uD68C\uD560 \uC218
     \uC788\uB2E4."

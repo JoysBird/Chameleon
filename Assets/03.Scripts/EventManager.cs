@@ -105,6 +105,7 @@ public class EventManager : MonoBehaviour
         eventImage.sprite = currentEvent.eventImage;
         eventImage.enabled = currentEvent.eventImage != null;
         eventDescription.text = currentEvent.description;
+        eventImage.color = Color.white;
 
         shownHP = player.CurrentHP;
         shownMaxHP = player.MaxHP;

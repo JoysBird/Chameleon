@@ -12,12 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 12abc16b21adf444084092f1dac94778, type: 3}
   m_Name: SealedSupplyCache
   m_EditorClassIdentifier: Assembly-CSharp::EventData
-  eventName: "봉인된 보급함"
-  eventImage: {fileID: 0}
-  description: "뚜껑에 핏빛 문양이 새겨져 있다. 봉인을 풀려면 체력을 바쳐야 한다."
+  eventName: "\uBD09\uC778\uB41C \uBCF4\uAE09\uD568"
+  eventImage: {fileID: -8764181562860263567, guid: 330f44adeda5649438435eedffea8523, type: 3}
+  description: "\uB69C\uAED1\uC5D0 \uD54F\uBE5B \uBB38\uC591\uC774 \uC0C8\uACA8\uC838
+    \uC788\uB2E4. \uBD09\uC778\uC744 \uD480\uB824\uBA74 \uCCB4\uB825\uC744 \uBC14\uCCD0\uC57C
+    \uD55C\uB2E4."
   choices:
-  - choiceText: "손바닥을 댄다"
-    effectDescription: "HP 4를 소모하고 무작위 아이템 1개를 얻는다."
+  - choiceText: "\uC190\uBC14\uB2E5\uC744 \uB304\uB2E4"
+    effectDescription: "HP 4\uB97C \uC18C\uBAA8\uD558\uACE0 \uBB34\uC791\uC704 \uC544\uC774\uD15C
+      1\uAC1C\uB97C \uC5BB\uB294\uB2E4."
     effects:
     - effectType: 1
       value: 4
@@ -27,8 +30,9 @@ MonoBehaviour:
     minimumMaxHP: 0
     startEncounter: 0
     victoryBonusMaxHP: 0
-  - choiceText: "봉인을 깨뜨린다"
-    effectDescription: "최대 HP 2를 소모하고 무작위 아이템 2개를 얻는다."
+  - choiceText: "\uBD09\uC778\uC744 \uAE68\uB728\uB9B0\uB2E4"
+    effectDescription: "\uCD5C\uB300 HP 2\uB97C \uC18C\uBAA8\uD558\uACE0 \uBB34\uC791\uC704
+      \uC544\uC774\uD15C 2\uAC1C\uB97C \uC5BB\uB294\uB2E4."
     effects:
     - effectType: 5
       value: 2
@@ -38,8 +42,9 @@ MonoBehaviour:
     minimumMaxHP: 10
     startEncounter: 0
     victoryBonusMaxHP: 0
-  - choiceText: "지나간다"
-    effectDescription: "보급함을 그대로 두고 길을 잇는다."
+  - choiceText: "\uC9C0\uB098\uAC04\uB2E4"
+    effectDescription: "\uBCF4\uAE09\uD568\uC744 \uADF8\uB300\uB85C \uB450\uACE0
+      \uAE38\uC744 \uC787\uB294\uB2E4."
     effects: []
     minimumCurrentHP: 0
     minimumMaxHP: 0
