@@ -397,8 +397,8 @@ MonoBehaviour:
     \uBCF4\uB2C8, \uC0B0\uC758 \uAF2D\uB300\uAE30\uC5D0\uC11C \uBB54\uAC00 \uBC18\uC9DD\uC774\uACE0\uC788\uB2E4.\n\uC5B4\uB5BB\uAC8C
     \uD560\uAE4C?"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 3a8860784c995ef4e9e1be230f4e5e39, type: 2}
-  m_sharedMaterial: {fileID: 3565097470493503363, guid: 3a8860784c995ef4e9e1be230f4e5e39, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 6ea9296df54b259439429da8d9b81e70, type: 2}
+  m_sharedMaterial: {fileID: -6443667288179938965, guid: 6ea9296df54b259439429da8d9b81e70, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -422,8 +422,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36
-  m_fontSizeBase: 36
+  m_fontSize: 50
+  m_fontSizeBase: 50
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -535,8 +535,8 @@ MonoBehaviour:
   m_text: "\uCC9C\uCC9C\uD788 \uB4F1\uBC18\uD55C\uB2E4.\n\uBB34\uC791\uC704 \uC544\uC774\uD15C
     1\uAC1C \uD68D\uB4DD"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 3a8860784c995ef4e9e1be230f4e5e39, type: 2}
-  m_sharedMaterial: {fileID: 3565097470493503363, guid: 3a8860784c995ef4e9e1be230f4e5e39, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: dd708e57ce771d747acd7bd50158eb45, type: 2}
+  m_sharedMaterial: {fileID: 4323583476424349253, guid: dd708e57ce771d747acd7bd50158eb45, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -931,8 +931,8 @@ MonoBehaviour:
   m_text: "\uADF8\uB0E5 \uC6B0\uD68C\uD55C\uB2E4.\n\uC544\uBB34\uC77C\uB3C4 \uC77C\uC5B4\uB098\uC9C0
     \uC54A\uB294\uB2E4."
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 3a8860784c995ef4e9e1be230f4e5e39, type: 2}
-  m_sharedMaterial: {fileID: 3565097470493503363, guid: 3a8860784c995ef4e9e1be230f4e5e39, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: dd708e57ce771d747acd7bd50158eb45, type: 2}
+  m_sharedMaterial: {fileID: 4323583476424349253, guid: dd708e57ce771d747acd7bd50158eb45, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1265,8 +1265,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
+  m_Sprite: {fileID: 2768639228640812060, guid: 6072b3853c7a4c54d9b3209763424d23, type: 3}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -1429,8 +1429,8 @@ MonoBehaviour:
   m_text: "\uBE60\uB974\uAC8C \uB3CC\uD30C\uD55C\uB2E4.\nHP 5 \uAC10\uC18C. \uBB34\uC791\uC704
     \uC544\uC774\uD15C 2\uAC1C \uD68D\uB4DD"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 3a8860784c995ef4e9e1be230f4e5e39, type: 2}
-  m_sharedMaterial: {fileID: 3565097470493503363, guid: 3a8860784c995ef4e9e1be230f4e5e39, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: dd708e57ce771d747acd7bd50158eb45, type: 2}
+  m_sharedMaterial: {fileID: 4323583476424349253, guid: dd708e57ce771d747acd7bd50158eb45, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1493,7 +1493,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_margin: {x: 4.7945557, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -1964,8 +1964,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
+  m_Sprite: {fileID: 2768639228640812060, guid: 6072b3853c7a4c54d9b3209763424d23, type: 3}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -2085,8 +2085,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
+  m_Sprite: {fileID: 2768639228640812060, guid: 6072b3853c7a4c54d9b3209763424d23, type: 3}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
