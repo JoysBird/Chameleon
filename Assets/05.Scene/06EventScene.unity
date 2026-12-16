@@ -397,8 +397,8 @@ MonoBehaviour:
     \uBCF4\uB2C8, \uC0B0\uC758 \uAF2D\uB300\uAE30\uC5D0\uC11C \uBB54\uAC00 \uBC18\uC9DD\uC774\uACE0\uC788\uB2E4.\n\uC5B4\uB5BB\uAC8C
     \uD560\uAE4C?"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 6ea9296df54b259439429da8d9b81e70, type: 2}
-  m_sharedMaterial: {fileID: -6443667288179938965, guid: 6ea9296df54b259439429da8d9b81e70, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: dd708e57ce771d747acd7bd50158eb45, type: 2}
+  m_sharedMaterial: {fileID: 4323583476424349253, guid: dd708e57ce771d747acd7bd50158eb45, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
