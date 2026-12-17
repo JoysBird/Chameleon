@@ -340,7 +340,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uC601\uC6C5\uC801 \uAE30\uC0C1"
+  m_text: "\uAE30\uC0AC\uB3C4"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 3a8860784c995ef4e9e1be230f4e5e39, type: 2}
   m_sharedMaterial: {fileID: 3565097470493503363, guid: 3a8860784c995ef4e9e1be230f4e5e39, type: 2}
@@ -478,7 +478,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -7489595981623785626, guid: 7413f653f66fc5e42bb0eccf5af5770b, type: 3}
+  m_Sprite: {fileID: 2103746835847997104, guid: 79477c5c3e59ddf41a480d88a8b03e65, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -926,7 +926,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -7489595981623785626, guid: 7413f653f66fc5e42bb0eccf5af5770b, type: 3}
+  m_Sprite: {fileID: 2103746835847997104, guid: 79477c5c3e59ddf41a480d88a8b03e65, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

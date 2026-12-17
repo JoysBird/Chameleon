@@ -31,7 +31,7 @@ RectTransform:
   m_GameObject: {fileID: 4638604341221367016}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: -0.8, y: 0.8, z: 0}
+  m_LocalScale: {x: -0.41183367, y: 0.41183367, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1876560789922233317}
@@ -91,7 +91,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -1088334184919135095, guid: 9f6262c9e8ea2404b9d799c090ddf070, type: 3}
+  m_Sprite: {fileID: 3426113662620750875, guid: de7bb5be95cecdc4bbc5225d141fa837, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -143,8 +143,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e7a36d5d0a1513b43af9062c1d74d9d3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HitShake
-  duration: 0.18
-  distance: 0.12
+  duration: 0.5
+  distance: 0.3
   shakeCount: 2
 --- !u!222 &8621241244209927874
 CanvasRenderer:

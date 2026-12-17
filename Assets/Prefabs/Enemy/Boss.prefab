@@ -240,8 +240,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e7a36d5d0a1513b43af9062c1d74d9d3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HitShake
-  duration: 0.18
-  distance: 0.12
+  duration: 0.5
+  distance: 0.3
   shakeCount: 2
 --- !u!1 &8619478514580361226
 GameObject:
