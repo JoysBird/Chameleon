@@ -867,7 +867,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2ecc2dc6a17ad7744b41e4ea2537e620, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CardUI
-  cardData: {fileID: 11400000, guid: 4d263c175ff73e24e92be43b3f9ea20c, type: 2}
+  cardData: {fileID: 11400000, guid: b5984bf29f2228049846870769569b10, type: 2}
   zoomScale: 1.5
   cooldownText: {fileID: 3301173200456014705}
   readyColor: {r: 0.33333334, g: 0.6862745, b: 1, a: 1}
