@@ -22,6 +22,6 @@ public class DefeatResult : MonoBehaviour
     // 패배 화면 아래의 버튼을 누르면 메인 메뉴로 돌아간다.
     public void BackToMainMenu()
     {
-        SceneManager.LoadScene("01MainMenuScene");
+         CircleTransition.LoadScene("01MainMenuScene");
     }
 }

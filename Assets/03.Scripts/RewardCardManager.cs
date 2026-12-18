@@ -231,7 +231,7 @@ public class RewardCardManager : MonoBehaviour
 
         // 교체가 확정된 뒤 한 번만 기록하고 지도로 돌아간다.
         RunStats.RecordCardSwap();
-        SceneManager.LoadScene("03MapScene");
+         CircleTransition.LoadScene("03MapScene");
     }
 
     private void ReplaceCard(int index, GameObject prefab, CardData data)

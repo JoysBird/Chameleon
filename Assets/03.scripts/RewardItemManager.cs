@@ -77,6 +77,6 @@ public class RewardItemManager : MonoBehaviour
         if (rewardItemButton != null)
             rewardItemButton.interactable = false;
 
-        SceneManager.LoadScene("03MapScene");  // 보상을 받은 뒤 노드맵 씬을 불러온다.
+         CircleTransition.LoadScene("03MapScene");  // 보상을 받은 뒤 노드맵 씬을 불러온다.
     }
 }

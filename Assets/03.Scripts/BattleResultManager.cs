@@ -82,7 +82,7 @@ public class BattleResultManager : MonoBehaviour
         // 마지막 보스전에서 승리하면 원정 결과 화면으로 이동한다.
         if (MapView.IsBossBattle)
         {
-            SceneManager.LoadScene("07VictoryScene");
+             CircleTransition.LoadScene("07VictoryScene");
             yield break;
         }
 
@@ -97,7 +97,7 @@ public class BattleResultManager : MonoBehaviour
     {
         yield return new WaitForSecondsRealtime(transitionDelay);  // 게임 속도와 관계없이 지정한 실제 시간만큼 이 코루틴만 기다린다.
 
-        SceneManager.LoadScene("08DefeatScene");  // 현재 전투 씬을 닫고 패배 씬을 불러온다.
+         CircleTransition.LoadScene("08DefeatScene");  // 현재 전투 씬을 닫고 패배 씬을 불러온다.
     }
 
     private void OnDestroy()  // 이 컴포넌트가 파괴될 때 Unity가 호출하는 정리 함수다.
@@ -109,6 +109,6 @@ public class BattleResultManager : MonoBehaviour
     // 보상을 건너뛰고 현재 원정의 맵으로 돌아간다.
     public void SkipReward()
     {
-        SceneManager.LoadScene("03MapScene");
+         CircleTransition.LoadScene("03MapScene");
     }
 }

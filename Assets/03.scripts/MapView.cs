@@ -321,6 +321,6 @@ public class MapView : MonoBehaviour
 
         loadingRoom = true;
         pendingRoom = room;
-        SceneManager.LoadScene(sceneName);
+         CircleTransition.LoadScene(sceneName);
     }
 }

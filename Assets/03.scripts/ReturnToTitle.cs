@@ -11,6 +11,6 @@ public class ReturnToTitle : MonoBehaviour
     public void GoToTitle()
     {
         Time.timeScale = 1f;
-        SceneManager.LoadScene(titleSceneName);
+         CircleTransition.LoadScene(titleSceneName);
     }
 }

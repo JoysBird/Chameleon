@@ -31,18 +31,18 @@ public class MainMenuManager : MonoBehaviour
 
         MapView.ResetMap();
         RunStats.Reset();
-        SceneManager.LoadScene(mapSceneName);
+         CircleTransition.LoadScene(mapSceneName);
     }
 
     // Option 버튼을 누르면 옵션 씬으로 이동한다.
     public void OpenOptions()
     {
-        SceneManager.LoadScene(optionSceneName);
+         CircleTransition.LoadScene(optionSceneName);
     }
 
     public void BackToMainMenu()
     {
-        SceneManager.LoadScene("01MainMenuScene");
+         CircleTransition.LoadScene("01MainMenuScene");
     }
 
     // Quit 버튼을 누르면 에디터에서는 Play 모드를 끝내고, 빌드에서는 게임을 종료한다.

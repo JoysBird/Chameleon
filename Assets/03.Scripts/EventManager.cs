@@ -234,6 +234,6 @@ public class EventManager : MonoBehaviour
         if (startsBattle)
             player.QueueEncounterBonus(choice.victoryBonusMaxHP);
 
-        SceneManager.LoadScene(destination);
+         CircleTransition.LoadScene(destination);
     }
 }

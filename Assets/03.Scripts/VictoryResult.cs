@@ -22,6 +22,6 @@ public class VictoryResult : MonoBehaviour
     // 결과 화면에서 버튼을 누르면 메인 메뉴 씬으로 이동한다.
     public void BackToMainMenu()
     {
-        SceneManager.LoadScene("01MainMenuScene");
+         CircleTransition.LoadScene("01MainMenuScene");
     }
 }
