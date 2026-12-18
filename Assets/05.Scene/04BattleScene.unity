@@ -774,6 +774,7 @@ GameObject:
   - component: {fileID: 197097732}
   - component: {fileID: 197097733}
   - component: {fileID: 197097734}
+  - component: {fileID: 197097735}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -885,6 +886,28 @@ MonoBehaviour:
   duration: 0.18
   distance: 0.12
   shakeCount: 2
+--- !u!95 &197097735
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 197097730}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 0159df653403303185a5cc47d4096b6f, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &281097971
 GameObject:
   m_ObjectHideFlags: 0
