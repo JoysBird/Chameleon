@@ -71,6 +71,7 @@ public class EnemyCardUI : MonoBehaviour
 
         foreach (Button button in currentCard.GetComponentsInChildren<Button>(true))
         {
+            button.transition = Selectable.Transition.None;
             button.interactable = false;
         }
 
