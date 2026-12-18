@@ -20,6 +20,26 @@ public class CardUI : MonoBehaviour, IPointerClickHandler
     [SerializeField] private Color readyColor = new Color32(85, 175, 255, 255);
     [SerializeField] private Color waitingColor = new Color32(175, 175, 175, 255);
 
+    // 카드가 중앙으로 이동하고 손패로 돌아오는 시간을 설정한다.
+    [Header("카드 이동 시간 (초)")]
+    [Min(0f)] public float selectDuration = 0.25f;
+    [Min(0f)] public float returnDuration = 0.2f;
+
+    // 카드가 중앙으로 이동할 때 원래 손패의 위치를 기억하는 임시 슬롯이다.
+    private RectTransform handSlot;
+
+    // 애니메이션이 시작되는 순간의 위치, 크기, 회전을 저장한다.
+    private Vector3 startPosition;
+    private Vector3 startScale;
+    private Quaternion startRotation;
+
+    // 애니메이션의 경과 시간과 전체 이동 시간을 관리한다.
+    private float elapsed;
+    private float duration;
+
+    // 현재 카드가 이동 중인지 확인한다.
+    private bool moving;
+
     // 현재 확대된 카드를 기억해 한 번에 한 장만 선택되도록 한다.
     private static CardUI selectedCard;
     private bool isSelected;
@@ -65,26 +85,34 @@ public class CardUI : MonoBehaviour, IPointerClickHandler
     // 사용 가능할 때는 기본 쿨타임을, 대기 중에는 남은 쿨타임을 표시한다.
     private void LateUpdate()
     {
+        // 카드가 이동 중이라면 매 프레임 위치와 크기를 변경한다.
+        if (moving)
+            UpdateMotion();
+
+        // 쿨타임 텍스트 또는 카드 데이터가 없다면 표시 처리를 종료한다.
         if (cooldownText == null || cardData == null)
             return;
 
         BattleTurnManager manager = BattleTurnManager.Instance;
         BattleResultManager result = BattleResultManager.Instance;
 
-        // 전투가 끝난 뒤 보상 화면에서는 카드의 기본 쿨타임을 보여준다.
+        // 현재 전투가 진행 중인지 확인한다.
         bool inBattle = manager != null && (result == null || !result.IsBattleEnded);
+
+        // 해당 카드의 남은 쿨타임을 가져온다.
         int remaining = inBattle ? manager.GetRemainingCooldown(cardData) : 0;
 
         bool isWaiting = remaining > 0;
         int number = isWaiting ? remaining : cardData.cooldownTurns;
 
-        // 사용 직후에는 숫자가 같아도 파란색에서 회색으로 바뀌어야 한다.
+        // 표시할 숫자와 상태가 동일하면 불필요한 갱신을 방지한다.
         if (number == displayedNumber && isWaiting == displayedWaiting)
             return;
 
         displayedNumber = number;
         displayedWaiting = isWaiting;
 
+        // 쿨타임 숫자와 색상을 변경한다.
         cooldownText.text = number.ToString();
         cooldownText.color = isWaiting ? waitingColor : readyColor;
     }
@@ -140,52 +168,208 @@ public class CardUI : MonoBehaviour, IPointerClickHandler
     // 손패에서 원래 상태를 저장한 뒤 카드를 화면 중앙으로 옮긴다.
     private void SelectCard()
     {
-        originalParent = rect.parent;
-        originalIndex = rect.GetSiblingIndex();
+        // 원래 손패의 위치를 기억할 임시 슬롯을 생성한다.
+        if (handSlot == null)
+        {
+            handSlot = new GameObject("Card Return Slot",
+                typeof(RectTransform)).GetComponent<RectTransform>();
 
-        originalAnchorMin = rect.anchorMin;
-        originalAnchorMax = rect.anchorMax;
-        originalPivot = rect.pivot;
-        originalSize = rect.sizeDelta;
-        originalPosition = rect.anchoredPosition3D;
-        originalScale = rect.localScale;
-        originalRotation = rect.localRotation;
+            handSlot.SetParent(rect.parent, false);
+            handSlot.SetSiblingIndex(rect.GetSiblingIndex());
 
-        // 최상위 Canvas 아래로 옮겨 다른 카드보다 앞에 표시한다.
-        rect.SetParent(rootCanvasRect, false);
+            // 원래 카드의 위치와 크기를 임시 슬롯에 복사한다.
+            CopyPlacement(rect, handSlot);
+
+            // 카드가 빠져나가도 다른 카드들이 밀리지 않도록 공간을 유지한다.
+            LayoutElement layout = handSlot.gameObject.AddComponent<LayoutElement>();
+            LayoutElement source = rect.GetComponent<LayoutElement>();
+
+            layout.ignoreLayout = source != null && source.ignoreLayout;
+            layout.minWidth = LayoutUtility.GetMinWidth(rect);
+            layout.minHeight = LayoutUtility.GetMinHeight(rect);
+            layout.preferredWidth = LayoutUtility.GetPreferredWidth(rect);
+            layout.preferredHeight = LayoutUtility.GetPreferredHeight(rect);
+            layout.flexibleWidth = LayoutUtility.GetFlexibleWidth(rect);
+            layout.flexibleHeight = LayoutUtility.GetFlexibleHeight(rect);
+
+            // 부모를 변경하기 전 현재 카드의 위치와 크기를 기억한다.
+            Vector3 center = rect.TransformPoint(rect.rect.center);
+            Vector2 size = rect.rect.size;
+
+            // 최상위 Canvas로 이동시켜 다른 UI보다 앞에 표시한다.
+            rect.SetParent(rootCanvasRect, true);
+
+            // 카드의 기준점을 중앙으로 설정한다.
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+
+            rect.sizeDelta = size;
+            rect.position = center;
+        }
+
+        // 선택한 카드를 가장 앞에 표시한다.
         rect.SetAsLastSibling();
 
-        // 화면 중앙에 놓고 설정한 배율만큼 확대한다.
-        rect.anchorMin = new Vector2(0.5f, 0.5f);
-        rect.anchorMax = new Vector2(0.5f, 0.5f);
-        rect.pivot = new Vector2(0.5f, 0.5f);
-        rect.sizeDelta = originalSize;
-        rect.anchoredPosition3D = Vector3.zero;
-        rect.localRotation = Quaternion.identity;
-        rect.localScale = Vector3.one * zoomScale;
-
+        // 현재 선택된 카드를 기록한다.
         selectedCard = this;
         isSelected = true;
+
+        // 화면 중앙으로 이동하는 애니메이션을 시작한다.
+        BeginMotion(selectDuration);
     }
 
     // 확대 전의 손패 위치, 순서, 크기로 복구한다.
     private void ReturnToHand()
     {
-        rect.SetParent(originalParent, false);
-        rect.SetSiblingIndex(originalIndex);
+        // 선택된 카드가 아니라면 실행하지 않는다.
+        if (!isSelected)
+            return;
 
-        rect.anchorMin = originalAnchorMin;
-        rect.anchorMax = originalAnchorMax;
-        rect.pivot = originalPivot;
-        rect.sizeDelta = originalSize;
-        rect.anchoredPosition3D = originalPosition;
-        rect.localScale = originalScale;
-        rect.localRotation = originalRotation;
-
+        // 카드의 선택 상태를 해제한다.
         isSelected = false;
 
+        // 현재 선택된 카드 정보를 초기화한다.
         if (selectedCard == this)
             selectedCard = null;
+
+        // 원래 손패로 돌아가는 애니메이션을 시작한다.
+        BeginMotion(returnDuration);
+    }
+
+    private void RestoreSlot()
+    {
+        // 임시 슬롯의 순서를 가져온다.
+        int index = handSlot.GetSiblingIndex();
+
+        // 카드를 원래 부모 오브젝트 아래로 이동한다.
+        rect.SetParent(handSlot.parent, false);
+
+        // 기존 손패 순서로 복구한다.
+        rect.SetSiblingIndex(index);
+
+        // 원래 위치와 크기, 회전값을 복구한다.
+        CopyPlacement(handSlot, rect);
+
+        // 임시 슬롯을 비활성화하고 제거한다.
+        handSlot.gameObject.SetActive(false);
+        Destroy(handSlot.gameObject);
+
+        // 임시 슬롯 정보를 초기화한다.
+        handSlot = null;
+    }
+    private void BeginMotion(float seconds)
+    {
+        // 이동을 시작하는 순간의 위치, 크기, 회전을 저장한다.
+        startPosition = rect.localPosition;
+        startScale = rect.localScale;
+        startRotation = rect.localRotation;
+
+        // 이동 경과 시간을 초기화한다.
+        elapsed = 0f;
+
+        // 이동에 사용할 전체 시간을 설정한다.
+        duration = seconds;
+
+        // 이동 상태를 활성화한다.
+        moving = true;
+
+        // 이동 시간이 0초라면 즉시 목적지로 이동한다.
+        if (duration <= 0f)
+            UpdateMotion();
+    }
+
+    // 카드의 위치, 크기, 회전을 매 프레임 부드럽게 변경한다.
+    private void UpdateMotion()
+    {
+        // 돌아갈 슬롯이 없다면 이동을 중단한다.
+        if (handSlot == null)
+        {
+            moving = false;
+            return;
+        }
+
+        // 애니메이션의 경과 시간을 누적한다.
+        elapsed += Time.unscaledDeltaTime;
+
+        // 현재 이동 진행률을 0~1 사이로 계산한다.
+        float progress = duration > 0f
+            ? Mathf.Clamp01(elapsed / duration)
+            : 1f;
+
+        // 처음에는 빠르고 도착할수록 느려지는 감속 효과를 적용한다.
+        float eased = 1f - Mathf.Pow(1f - progress, 3f);
+
+        // 카드가 선택되었다면 화면 중앙을 목적지로 설정한다.
+        Vector3 targetPosition = Vector3.zero;
+
+        // 설정한 확대 배율을 적용한다.
+        Vector3 targetScale = Vector3.one * zoomScale;
+
+        // 카드의 회전을 정방향으로 설정한다.
+        Quaternion targetRotation = Quaternion.identity;
+
+        // 선택이 취소되었다면 원래 손패를 목적지로 설정한다.
+        if (!isSelected)
+        {
+            // 원래 손패 슬롯의 중심 위치를 가져온다.
+            Vector3 center = handSlot.TransformPoint(handSlot.rect.center);
+
+            // Canvas 기준 좌표로 변환한다.
+            targetPosition = rootCanvasRect.InverseTransformPoint(center);
+
+            // 원래 손패의 크기를 계산한다.
+            Matrix4x4 relative =
+                rootCanvasRect.worldToLocalMatrix * handSlot.localToWorldMatrix;
+
+            targetScale = relative.lossyScale;
+
+            // 원래 손패의 회전값을 계산한다.
+            targetRotation =
+                Quaternion.Inverse(rootCanvasRect.rotation) * handSlot.rotation;
+        }
+
+        // 카드의 위치를 부드럽게 이동한다.
+        rect.localPosition = Vector3.Lerp(startPosition, targetPosition, eased);
+
+        // 카드의 크기를 부드럽게 확대 및 축소한다.
+        rect.localScale = Vector3.Lerp(startScale, targetScale, eased);
+
+        // 카드의 회전값을 부드럽게 변경한다.
+        rect.localRotation = Quaternion.Slerp(startRotation, targetRotation, eased);
+
+        // 이동이 완료되지 않았다면 다음 프레임까지 기다린다.
+        if (progress < 1f)
+            return;
+
+        // 이동이 완료되면 애니메이션을 종료한다.
+        moving = false;
+
+        // 손패로 복귀하는 상황이라면 원래 위치 정보를 복구한다.
+        if (!isSelected)
+            RestoreSlot();
+    }
+
+    private static void CopyPlacement(RectTransform source, RectTransform target)
+    {
+        // UI의 최소 앵커 위치를 복사한다.
+        target.anchorMin = source.anchorMin;
+
+        // UI의 최대 앵커 위치를 복사한다.
+        target.anchorMax = source.anchorMax;
+
+        // UI의 중심 기준점을 복사한다.
+        target.pivot = source.pivot;
+
+        // UI의 크기를 복사한다.
+        target.sizeDelta = source.sizeDelta;
+
+        // UI의 위치를 복사한다.
+        target.anchoredPosition3D = source.anchoredPosition3D;
+
+        // UI의 확대 및 축소 비율을 복사한다.
+        target.localScale = source.localScale;
+
+        // UI의 회전값을 복사한다.
+        target.localRotation = source.localRotation;
     }
 
     // 턴 관리자가 카드 사용을 승인했을 때만 손패로 복귀한다.
@@ -206,11 +390,25 @@ public class CardUI : MonoBehaviour, IPointerClickHandler
     // 카드가 비활성화되면 남아 있는 선택 상태를 정리한다.
     private void OnDisable()
     {
-        if (isSelected && originalParent != null)
-            ReturnToHand();
+        // 카드가 비활성화되면 선택 상태를 해제한다.
+        isSelected = false;
 
+        // 임시 슬롯이 존재하면 다시 활성화되었을 때 복귀하도록 설정한다.
+        moving = handSlot != null;
+
+        // 다시 활성화되는 첫 프레임에 즉시 복귀하도록 설정한다.
+        elapsed = duration = 0f;
+
+        // 현재 선택된 카드 정보를 초기화한다.
         if (selectedCard == this)
             selectedCard = null;
+    }
+
+    private void OnDestroy()
+    {
+        // 카드 교체 등으로 카드가 삭제될 경우 임시 슬롯도 함께 제거한다.
+        if (handSlot != null)
+            Destroy(handSlot.gameObject);
     }
 
     // 현재 확대된 카드를 손패로 돌려보낸다.
