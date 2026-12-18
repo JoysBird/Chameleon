@@ -2767,8 +2767,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Turn
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: dd708e57ce771d747acd7bd50158eb45, type: 2}
+  m_sharedMaterial: {fileID: 4323583476424349253, guid: dd708e57ce771d747acd7bd50158eb45, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -5775,6 +5775,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1469063782}
     m_Modifications:
+    - target: {fileID: 75216074144733516, guid: 06b5f0f375d904d4b85806a84d0eac2b, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: dd708e57ce771d747acd7bd50158eb45, type: 2}
+    - target: {fileID: 75216074144733516, guid: 06b5f0f375d904d4b85806a84d0eac2b, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 4323583476424349253, guid: dd708e57ce771d747acd7bd50158eb45, type: 2}
+    - target: {fileID: 75216074144733516, guid: 06b5f0f375d904d4b85806a84d0eac2b, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 365767977741728465, guid: 06b5f0f375d904d4b85806a84d0eac2b, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
@@ -5861,6 +5873,26 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1669821514799420230, guid: 06b5f0f375d904d4b85806a84d0eac2b, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7066198419151168050, guid: 06b5f0f375d904d4b85806a84d0eac2b, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7066198419151168050, guid: 06b5f0f375d904d4b85806a84d0eac2b, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 2768639228640812060, guid: 6072b3853c7a4c54d9b3209763424d23, type: 3}
+    - target: {fileID: 8604331931060627042, guid: 06b5f0f375d904d4b85806a84d0eac2b, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: dd708e57ce771d747acd7bd50158eb45, type: 2}
+    - target: {fileID: 8604331931060627042, guid: 06b5f0f375d904d4b85806a84d0eac2b, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 4323583476424349253, guid: dd708e57ce771d747acd7bd50158eb45, type: 2}
+    - target: {fileID: 8604331931060627042, guid: 06b5f0f375d904d4b85806a84d0eac2b, type: 3}
+      propertyPath: m_hasFontAssetChanged
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
