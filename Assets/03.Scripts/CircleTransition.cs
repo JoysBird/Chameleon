@@ -9,11 +9,11 @@ public class CircleTransition : MaskableGraphic
     private static CircleTransition instance;
 
     // 화면이 닫히고 열리는 시간을 설정한다.
-    private const float fadeOutTime = 0.5f;
-    private const float fadeInTime = 0.5f;
+    private const float fadeOutTime = 0.45f;
+    private const float fadeInTime = 0.7f;
 
     // 화면이 완전히 검게 변한 뒤 유지할 시간이다.
-    private const float blackScreenTime = 0.15f;
+    private const float blackScreenTime = 0.25f;
 
     // 원의 부드러움을 결정하는 꼭짓점 개수이다.
     private const int segments = 128;

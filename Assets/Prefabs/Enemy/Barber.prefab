@@ -268,6 +268,7 @@ GameObject:
   - component: {fileID: 5197913801059164481}
   - component: {fileID: 6557061797092389458}
   - component: {fileID: 2377985993913462027}
+  - component: {fileID: 1567849685448384708}
   m_Layer: 0
   m_Name: Barber
   m_TagString: Untagged
@@ -395,6 +396,28 @@ MonoBehaviour:
   duration: 0.5
   distance: 0.3
   shakeCount: 2
+--- !u!95 &1567849685448384708
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5682131900534975027}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: e81031a33b5d5cd936d5bb0fd4a0d3aa, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &6589911561492433218
 GameObject:
   m_ObjectHideFlags: 0
