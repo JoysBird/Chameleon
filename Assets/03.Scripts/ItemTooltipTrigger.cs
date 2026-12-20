@@ -2,30 +2,36 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class ItemTooltipTrigger : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+public class ItemTooltipTrigger : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler
 {
-    // ¾ÆÀÌÅÛ ±×¸²ÀÌ µé¾î ÀÖ´Â Image¿Í ÅøÆÁ¿¡ Ç¥½ÃÇÒ È¿°ú ¼³¸íÀÌ´Ù.
-    [Header("¾ÆÀÌÅÛ ÅøÆÁ Á¤º¸")]
+    // ì•„ì´í…œ ê·¸ë¦¼ì´ ë“¤ì–´ ìˆëŠ” Imageì™€ íˆ´íŒì— í‘œì‹œí•  íš¨ê³¼ ì„¤ëª…ì´ë‹¤.
+    [Header("ì•„ì´í…œ íˆ´íŒ ì •ë³´")]
     [SerializeField] private Image itemIcon;
 
     [SerializeField, TextArea(2, 4)]
     private string effectDescription;
 
-    // ÀÌ ¾ÆÀÌÅÛÀÌ µé¾î ÀÖ´Â ÀÎº¥Åä¸®ÀÇ ÅøÆÁÀ» ±â¾ïÇÑ´Ù.
+    // ì´ ì•„ì´í…œì´ ë“¤ì–´ ìˆëŠ” ì¸ë²¤í† ë¦¬ì˜ íˆ´íŒì„ ê¸°ì–µí•œë‹¤.
     private InventoryTooltip tooltip;
 
-    // ½½·Ô¿¡ »ı¼ºµÇ°Å³ª ´Ù½Ã È°¼ºÈ­µÉ ¶§ ºÎ¸ğ¿¡¼­ ÅøÆÁÀ» Ã£´Â´Ù.
+    // ìŠ¬ë¡¯ì— ìƒì„±ë˜ê±°ë‚˜ ë‹¤ì‹œ í™œì„±í™”ë  ë•Œ ë¶€ëª¨ì—ì„œ íˆ´íŒì„ ì°¾ëŠ”ë‹¤.
     private void OnEnable()
     {
         tooltip = GetComponentInParent<InventoryTooltip>();
 
-        // ¾ÆÀÌÅÛ ±×¸²ÀÌ ¹öÆ° ÀÚÃ¼¿¡ ÀÖ´Ù¸é °°Àº ¿ÀºêÁ§Æ®ÀÇ Image¸¦ »ç¿ëÇÑ´Ù.
+        // ì•„ì´í…œ ê·¸ë¦¼ì´ ë²„íŠ¼ ìì²´ì— ìˆë‹¤ë©´ ê°™ì€ ì˜¤ë¸Œì íŠ¸ì˜ Imageë¥¼ ì‚¬ìš©í•œë‹¤.
         if (itemIcon == null)
             itemIcon = GetComponent<Image>();
     }
 
-    // ¾ÆÀÌÅÛ À§¿¡ Ä¿¼­¸¦ ¿Ã¸®¸é ÇöÀç ¾ÆÀÌÄÜ°ú È¿°ú ¼³¸íÀ» º¸¿©ÁØ´Ù.
+    // ì•„ì´í…œ ìœ„ì— ì»¤ì„œë¥¼ ì˜¬ë¦¬ë©´ í˜„ì¬ ì•„ì´ì½˜ê³¼ íš¨ê³¼ ì„¤ëª…ì„ ë³´ì—¬ì¤€ë‹¤.
     public void OnPointerEnter(PointerEventData eventData)
+    {
+        if (Application.isMobilePlatform) return;
+        ShowDescription();
+    }
+
+    private void ShowDescription()
     {
         if (tooltip == null)
             return;
@@ -34,16 +40,53 @@ public class ItemTooltipTrigger : MonoBehaviour, IPointerEnterHandler, IPointerE
         tooltip.Show(this, icon, effectDescription);
     }
 
-    // ¾ÆÀÌÅÛ¿¡¼­ Ä¿¼­°¡ ºüÁ®³ª°¡¸é ÅøÆÁÀ» ³»¸°´Ù.
+    // ì•„ì´í…œì—ì„œ ì»¤ì„œê°€ ë¹ ì ¸ë‚˜ê°€ë©´ íˆ´íŒì„ ë‚´ë¦°ë‹¤.
     public void OnPointerExit(PointerEventData eventData)
     {
+        if (holding) SuppressUse = true;
+        holding = false;
         if (tooltip != null)
             tooltip.Hide(this);
     }
 
-    // Ä¿¼­°¡ ¿Ã¶ó°£ »óÅÂ¿¡¼­ ¾ÆÀÌÅÛÀ» »ç¿ëÇØ Á¦°ÅÇØµµ ÅøÆÁÀ» ´İ´Â´Ù.
+    // ëˆ„ë¥¸ ì†ê°€ë½ê³¼ ì‹œê°„ì„ ê¸°ë¡í•˜ê³  ê¸¸ê²Œ ëˆ„ë¥¸ ê²½ìš° ê°™ì€ í´ë¦­ì˜ ì†Œë¹„ë¥¼ ë§‰ëŠ”ë‹¤.
+    private bool holding;
+    private int pointer;
+    private float started;
+    public bool SuppressUse { get; private set; }
+
+    public void OnPointerDown(PointerEventData data)
+    {
+        if (!Application.isMobilePlatform) return;
+        if (holding)
+        {
+            SuppressUse = true;
+            return;
+        }
+        pointer = data.pointerId;
+        started = Time.unscaledTime;
+        holding = true;
+        SuppressUse = false;
+    }
+
+    private void Update()
+    {
+        if (!holding || SuppressUse || Time.unscaledTime - started < 0.5f) return;
+        SuppressUse = true;
+        ShowDescription();
+    }
+
+    public void OnPointerUp(PointerEventData data)
+    {
+        if (!holding || data.pointerId != pointer) return;
+        holding = false;
+        SuppressUse |= Time.unscaledTime - started >= 0.5f;
+        if (tooltip != null) tooltip.Hide(this);
+    }
+
     private void OnDisable()
     {
+        holding = false;
         if (tooltip != null)
             tooltip.Hide(this);
     }

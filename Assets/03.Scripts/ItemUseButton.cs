@@ -18,6 +18,10 @@ public class ItemUseButton : MonoBehaviour
 
     public void UseItem()  // 사용 가능한 상태인지 확인하고 아이템 효과가 적용되면 해당 슬롯을 비운다.
     {
+        // 길게 눌러 설명만 확인한 경우에는 아이템을 소모하지 않는다.
+        if (TryGetComponent(out ItemTooltipTrigger trigger) && trigger.SuppressUse)
+            return;
+
         if (itemData == null)
             return;
 

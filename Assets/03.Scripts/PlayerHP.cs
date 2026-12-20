@@ -3,8 +3,8 @@ using UnityEngine;
 
 public class PlayerHP : MonoBehaviour
 {
-    // Ã³À½ ¿øÁ¤À» ½ÃÀÛÇÒ ¶§ »ç¿ëÇÒ ÃÖ´ë HP´Ù.
-    [Header("HP ¼³Á¤")]
+    // ì²˜ìŒ ì›ì •ì„ ì‹œì‘í•  ë•Œ ì‚¬ìš©í•  ìµœëŒ€ HPë‹¤.
+    [Header("HP ì„¤ì •")]
     public int maxHP = 30;
 
     private PlayerDataManager playerData;
@@ -12,14 +12,14 @@ public class PlayerHP : MonoBehaviour
     public int CurrentHP => playerData != null ? playerData.CurrentHP : 0;
     public bool IsDead => CurrentHP <= 0;
 
-    // °íÁ¤ Ã¼·Â ÅØ½ºÆ®¿Í ÇÃ·¹ÀÌ¾î ¸Ó¸® À§ ÇÇÇØ ÅØ½ºÆ®¸¦ ¿¬°áÇÑ´Ù.
+    // ê³ ì • ì²´ë ¥ í…ìŠ¤íŠ¸ì™€ í”Œë ˆì´ì–´ ë¨¸ë¦¬ ìœ„ í”¼í•´ í…ìŠ¤íŠ¸ë¥¼ ì—°ê²°í•œë‹¤.
     [Header("HP UI")]
     public TMP_Text hpText;
     [SerializeField] private DamagePopup damagePopup;
 
     private void Awake()
     {
-        // ¿øÁ¤¿¡¼­ À¯Áö ÁßÀÎ HP¸¦ ºÒ·¯¿Í ÀüÅõ È­¸é¿¡ Ç¥½ÃÇÑ´Ù.
+        // ì›ì •ì—ì„œ ìœ ì§€ ì¤‘ì¸ HPë¥¼ ë¶ˆëŸ¬ì™€ ì „íˆ¬ í™”ë©´ì— í‘œì‹œí•œë‹¤.
         playerData = PlayerDataManager.GetOrCreate(maxHP);
         maxHP = playerData.MaxHP;
         UpdateHPText();
@@ -27,7 +27,7 @@ public class PlayerHP : MonoBehaviour
 
     private void UpdateHPText()
     {
-        // ÇöÀç HP¿Í ÃÖ´ë HP¸¦ °íÁ¤ ÅØ½ºÆ®¿¡ Ç¥½ÃÇÑ´Ù.
+        // í˜„ì¬ HPì™€ ìµœëŒ€ HPë¥¼ ê³ ì • í…ìŠ¤íŠ¸ì— í‘œì‹œí•œë‹¤.
         if (hpText != null)
             hpText.text = $"{CurrentHP}/{playerData.MaxHP}";
     }
@@ -37,15 +37,19 @@ public class PlayerHP : MonoBehaviour
         if (IsDead || damage <= 0)
             return;
 
-        // ¿øÁ¤ HP¿¡ ÇÇÇØ¸¦ Àû¿ëÇÏ°í ½ÇÁ¦ °¨¼Ò·®À» °è»êÇÑ´Ù.
+        // ì›ì • HPì— í”¼í•´ë¥¼ ì ìš©í•˜ê³  ì‹¤ì œ ê°ì†ŒëŸ‰ì„ ê³„ì‚°í•œë‹¤.
         int hpBefore = CurrentHP;
         playerData.TakeDamage(damage);
         int actualDamage = hpBefore - CurrentHP;
         UpdateHPText();
 
-        // ÇÃ·¹ÀÌ¾î°¡ ½ÇÁ¦·Î ÇÇÇØ¸¦ ÀÔ¾úÀ» ¶§¸¸ ÇÇ°İ ¿¬ÃâÀ» ½ÇÇàÇÑ´Ù.
+        // í”Œë ˆì´ì–´ê°€ ì‹¤ì œë¡œ í”¼í•´ë¥¼ ì…ì—ˆì„ ë•Œë§Œ í”¼ê²© ì—°ì¶œì„ ì‹¤í–‰í•œë‹¤.
         if (actualDamage > 0)
         {
+            // ì§„ë™ì„ ì¼  ëª¨ë°”ì¼ ê¸°ê¸°ì—ì„œë§Œ ì‹¤ì œ í”¼ê²©ì„ ì•Œë¦°ë‹¤.
+            if (Application.isMobilePlatform && PlayerPrefs.GetInt("Mobile.Vibrate", 0) == 1)
+                Handheld.Vibrate();
+
             if (damagePopup != null)
                 damagePopup.ShowDamage(actualDamage);
 
@@ -53,14 +57,14 @@ public class PlayerHP : MonoBehaviour
                 hitShake.Play();
         }
 
-        // ÇÃ·¹ÀÌ¾î°¡ ¾²·¯Áö¸é ±âÁ¸ ÆĞ¹è Ã³¸®¸¦ ½ÇÇàÇÑ´Ù.
+        // í”Œë ˆì´ì–´ê°€ ì“°ëŸ¬ì§€ë©´ ê¸°ì¡´ íŒ¨ë°° ì²˜ë¦¬ë¥¼ ì‹¤í–‰í•œë‹¤.
         if (IsDead && BattleResultManager.Instance != null)
             BattleResultManager.Instance.ShowDefeat();
     }
 
     public bool Heal(int amount)
     {
-        // ±âÁ¸ È¸º¹ Ã³¸®¸¦ »ç¿ëÇÏ°í ¼º°øÇßÀ» ¶§ Ã¼·Â Ç¥½Ã¸¦ °»½ÅÇÑ´Ù.
+        // ê¸°ì¡´ íšŒë³µ ì²˜ë¦¬ë¥¼ ì‚¬ìš©í•˜ê³  ì„±ê³µí–ˆì„ ë•Œ ì²´ë ¥ í‘œì‹œë¥¼ ê°±ì‹ í•œë‹¤.
         if (!playerData.Heal(amount))
             return false;
 

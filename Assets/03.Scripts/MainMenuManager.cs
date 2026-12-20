@@ -9,23 +9,32 @@ public class MainMenuManager : MonoBehaviour
     [SerializeField] private string mapSceneName = "03MapScene";
     [SerializeField] private string optionSceneName = "02OptionScene";
 
-    // 저장 기능을 연결하기 전까지 비활성화할 Continue 버튼이다.
-    [Header("이어하기 버튼")]
+    // 이어하기에 사용할 버튼과 복원 가능한 보상 목록이다.
     [SerializeField] private Button continueButton;
+    [SerializeField] private EnemyCardUI.CardPreview[] cardCatalog;
+    [SerializeField] private GameObject[] itemCatalog;
 
-    // 메인 메뉴가 열리면 Continue 버튼을 눌리지 않는 상태로 표시한다.
     private void Awake()
     {
-        if (continueButton != null)
-        {
-            continueButton.interactable = false;
-        }
+        if (continueButton == null) return;
+        continueButton.interactable = MapView.ReadCheckpoint(cardCatalog, itemCatalog, false);
+        continueButton.onClick.AddListener(ContinueRun);
+    }
+
+    // 저장된 지도를 복구한 뒤에만 이동한다.
+    private void ContinueRun()
+    {
+        if (CircleTransition.Busy || !MapView.ReadCheckpoint(cardCatalog, itemCatalog, true)) return;
+        CircleTransition.LoadScene(mapSceneName);
     }
 
     // Start 버튼을 누르면 노드 맵으로 이동한다.
     // 새 게임에서는 지도 진행도와 이전 플레이의 전투 기록을 함께 초기화한다.
     public void StartGame()
     {
+        if (CircleTransition.Busy) return;
+        RewardCardManager.ResetSavedCards();
+        InventoryManager.Restore(new GameObject[4]);
         if (PlayerDataManager.Instance != null)
             PlayerDataManager.Instance.ResetForNewRun();
 

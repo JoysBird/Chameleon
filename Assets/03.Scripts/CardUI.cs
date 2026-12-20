@@ -6,50 +6,51 @@ using UnityEngine.UI;
 [RequireComponent(typeof(Button))]
 public class CardUI : MonoBehaviour, IPointerClickHandler
 {
-    // ÀÌ Ä«µå ÇÁ¸®ÆÕÀÌ »ç¿ëÇÒ CardData ¿¡¼ÂÀ» ¿¬°áÇÑ´Ù.
-    [Header("Ä«µå µ¥ÀÌÅÍ")]
+    // ì´ ì¹´ë“œ í”„ë¦¬íŒ¹ì´ ì‚¬ìš©í•  CardData ì—ì…‹ì„ ì—°ê²°í•œë‹¤.
+    [Header("ì¹´ë“œ ë°ì´í„°")]
     public CardData cardData;
 
-    // Ä«µå¸¦ È­¸é Áß¾Ó¿¡ Ç¥½ÃÇÒ ¶§ Àû¿ëÇÒ È®´ë ¹èÀ²ÀÌ´Ù.
-    [Header("È®´ë ¼³Á¤")]
+    // ì¹´ë“œë¥¼ í™”ë©´ ì¤‘ì•™ì— í‘œì‹œí•  ë•Œ ì ìš©í•  í™•ëŒ€ ë°°ìœ¨ì´ë‹¤.
+    [Header("í™•ëŒ€ ì„¤ì •")]
     public float zoomScale = 1.5f;
 
-    // Ä«µå ¿ŞÂÊ À§ ¼ıÀÚ¿Í »ç¿ë °¡´É ¿©ºÎ¿¡ µû¸¥ »ö»óÀ» ¼³Á¤ÇÑ´Ù.
-    [Header("ÄğÅ¸ÀÓ Ç¥½Ã")]
+    // ì¹´ë“œ ì™¼ìª½ ìœ„ ìˆ«ìì™€ ì‚¬ìš© ê°€ëŠ¥ ì—¬ë¶€ì— ë”°ë¥¸ ìƒ‰ìƒì„ ì„¤ì •í•œë‹¤.
+    [Header("ì¿¨íƒ€ì„ í‘œì‹œ")]
     [SerializeField] private TMP_Text cooldownText;
     [SerializeField] private Color readyColor = new Color32(85, 175, 255, 255);
     [SerializeField] private Color waitingColor = new Color32(175, 175, 175, 255);
 
-    // Ä«µå°¡ Áß¾ÓÀ¸·Î ÀÌµ¿ÇÏ°í ¼ÕÆĞ·Î µ¹¾Æ¿À´Â ½Ã°£À» ¼³Á¤ÇÑ´Ù.
-    [Header("Ä«µå ÀÌµ¿ ½Ã°£ (ÃÊ)")]
+    // ì¹´ë“œê°€ ì¤‘ì•™ìœ¼ë¡œ ì´ë™í•˜ê³  ì†íŒ¨ë¡œ ëŒì•„ì˜¤ëŠ” ì‹œê°„ì„ ì„¤ì •í•œë‹¤.
+    [Header("ì¹´ë“œ ì´ë™ ì‹œê°„ (ì´ˆ)")]
     [Min(0f)] public float selectDuration = 0.25f;
     [Min(0f)] public float returnDuration = 0.2f;
 
-    // Ä«µå°¡ Áß¾ÓÀ¸·Î ÀÌµ¿ÇÒ ¶§ ¿ø·¡ ¼ÕÆĞÀÇ À§Ä¡¸¦ ±â¾ïÇÏ´Â ÀÓ½Ã ½½·ÔÀÌ´Ù.
+    // ì¹´ë“œê°€ ì¤‘ì•™ìœ¼ë¡œ ì´ë™í•  ë•Œ ì›ë˜ ì†íŒ¨ì˜ ìœ„ì¹˜ë¥¼ ê¸°ì–µí•˜ëŠ” ì„ì‹œ ìŠ¬ë¡¯ì´ë‹¤.
     private RectTransform handSlot;
 
-    // ¾Ö´Ï¸ŞÀÌ¼ÇÀÌ ½ÃÀÛµÇ´Â ¼ø°£ÀÇ À§Ä¡, Å©±â, È¸ÀüÀ» ÀúÀåÇÑ´Ù.
+    // ì• ë‹ˆë©”ì´ì…˜ì´ ì‹œì‘ë˜ëŠ” ìˆœê°„ì˜ ìœ„ì¹˜, í¬ê¸°, íšŒì „ì„ ì €ì¥í•œë‹¤.
     private Vector3 startPosition;
     private Vector3 startScale;
     private Quaternion startRotation;
 
-    // ¾Ö´Ï¸ŞÀÌ¼ÇÀÇ °æ°ú ½Ã°£°ú ÀüÃ¼ ÀÌµ¿ ½Ã°£À» °ü¸®ÇÑ´Ù.
+    // ì• ë‹ˆë©”ì´ì…˜ì˜ ê²½ê³¼ ì‹œê°„ê³¼ ì „ì²´ ì´ë™ ì‹œê°„ì„ ê´€ë¦¬í•œë‹¤.
     private float elapsed;
     private float duration;
 
-    // ÇöÀç Ä«µå°¡ ÀÌµ¿ ÁßÀÎÁö È®ÀÎÇÑ´Ù.
+    // í˜„ì¬ ì¹´ë“œê°€ ì´ë™ ì¤‘ì¸ì§€ í™•ì¸í•œë‹¤.
     private bool moving;
 
-    // ÇöÀç È®´ëµÈ Ä«µå¸¦ ±â¾ïÇØ ÇÑ ¹ø¿¡ ÇÑ Àå¸¸ ¼±ÅÃµÇµµ·Ï ÇÑ´Ù.
+    // í˜„ì¬ í™•ëŒ€ëœ ì¹´ë“œë¥¼ ê¸°ì–µí•´ í•œ ë²ˆì— í•œ ì¥ë§Œ ì„ íƒë˜ë„ë¡ í•œë‹¤.
     private static CardUI selectedCard;
+    public static bool HasSelection => selectedCard != null;
     private bool isSelected;
 
-    // Ä«µå¿Í ÃÖ»óÀ§ CanvasÀÇ À§Ä¡ Á¤º¸, Å¬¸¯ »óÅÂ¸¦ È®ÀÎÇÒ ¹öÆ°ÀÌ´Ù.
+    // ì¹´ë“œì™€ ìµœìƒìœ„ Canvasì˜ ìœ„ì¹˜ ì •ë³´, í´ë¦­ ìƒíƒœë¥¼ í™•ì¸í•  ë²„íŠ¼ì´ë‹¤.
     private RectTransform rect;
     private RectTransform rootCanvasRect;
     private Button button;
 
-    // È®´ëÇÏ±â Àü ¼ÕÆĞÀÇ À§Ä¡¿Í Å©±â¸¦ ÀúÀåÇÑ´Ù.
+    // í™•ëŒ€í•˜ê¸° ì „ ì†íŒ¨ì˜ ìœ„ì¹˜ì™€ í¬ê¸°ë¥¼ ì €ì¥í•œë‹¤.
     private Transform originalParent;
     private int originalIndex;
     private Vector2 originalAnchorMin;
@@ -60,11 +61,11 @@ public class CardUI : MonoBehaviour, IPointerClickHandler
     private Vector3 originalScale;
     private Quaternion originalRotation;
 
-    // ¼ıÀÚ³ª ´ë±â »óÅÂ°¡ ´Ş¶óÁ³À» ¶§¸¸ Ç¥½Ã¸¦ °»½ÅÇÑ´Ù.
+    // ìˆ«ìë‚˜ ëŒ€ê¸° ìƒíƒœê°€ ë‹¬ë¼ì¡Œì„ ë•Œë§Œ í‘œì‹œë¥¼ ê°±ì‹ í•œë‹¤.
     private int displayedNumber = -1;
     private bool displayedWaiting;
 
-    // Ä«µå Å¬¸¯°ú È®´ë¿¡ ÇÊ¿äÇÑ ÄÄÆ÷³ÍÆ®¸¦ Ã£´Â´Ù.
+    // ì¹´ë“œ í´ë¦­ê³¼ í™•ëŒ€ì— í•„ìš”í•œ ì»´í¬ë„ŒíŠ¸ë¥¼ ì°¾ëŠ”ë‹¤.
     private void Awake()
     {
         rect = GetComponent<RectTransform>();
@@ -74,7 +75,7 @@ public class CardUI : MonoBehaviour, IPointerClickHandler
 
         if (canvas == null)
         {
-            Debug.LogError("Ä«µå´Â Canvas ¾Æ·¡¿¡ ÀÖ¾î¾ß ÇØ.", this);
+            Debug.LogError("ì¹´ë“œëŠ” Canvas ì•„ë˜ì— ìˆì–´ì•¼ í•´.", this);
             enabled = false;
             return;
         }
@@ -82,48 +83,48 @@ public class CardUI : MonoBehaviour, IPointerClickHandler
         rootCanvasRect = canvas.rootCanvas.GetComponent<RectTransform>();
     }
 
-    // »ç¿ë °¡´ÉÇÒ ¶§´Â ±âº» ÄğÅ¸ÀÓÀ», ´ë±â Áß¿¡´Â ³²Àº ÄğÅ¸ÀÓÀ» Ç¥½ÃÇÑ´Ù.
+    // ì‚¬ìš© ê°€ëŠ¥í•  ë•ŒëŠ” ê¸°ë³¸ ì¿¨íƒ€ì„ì„, ëŒ€ê¸° ì¤‘ì—ëŠ” ë‚¨ì€ ì¿¨íƒ€ì„ì„ í‘œì‹œí•œë‹¤.
     private void LateUpdate()
     {
-        // Ä«µå°¡ ÀÌµ¿ ÁßÀÌ¶ó¸é ¸Å ÇÁ·¹ÀÓ À§Ä¡¿Í Å©±â¸¦ º¯°æÇÑ´Ù.
+        // ì¹´ë“œê°€ ì´ë™ ì¤‘ì´ë¼ë©´ ë§¤ í”„ë ˆì„ ìœ„ì¹˜ì™€ í¬ê¸°ë¥¼ ë³€ê²½í•œë‹¤.
         if (moving)
             UpdateMotion();
 
-        // ÄğÅ¸ÀÓ ÅØ½ºÆ® ¶Ç´Â Ä«µå µ¥ÀÌÅÍ°¡ ¾ø´Ù¸é Ç¥½Ã Ã³¸®¸¦ Á¾·áÇÑ´Ù.
+        // ì¿¨íƒ€ì„ í…ìŠ¤íŠ¸ ë˜ëŠ” ì¹´ë“œ ë°ì´í„°ê°€ ì—†ë‹¤ë©´ í‘œì‹œ ì²˜ë¦¬ë¥¼ ì¢…ë£Œí•œë‹¤.
         if (cooldownText == null || cardData == null)
             return;
 
         BattleTurnManager manager = BattleTurnManager.Instance;
         BattleResultManager result = BattleResultManager.Instance;
 
-        // ÇöÀç ÀüÅõ°¡ ÁøÇà ÁßÀÎÁö È®ÀÎÇÑ´Ù.
+        // í˜„ì¬ ì „íˆ¬ê°€ ì§„í–‰ ì¤‘ì¸ì§€ í™•ì¸í•œë‹¤.
         bool inBattle = manager != null && (result == null || !result.IsBattleEnded);
 
-        // ÇØ´ç Ä«µåÀÇ ³²Àº ÄğÅ¸ÀÓÀ» °¡Á®¿Â´Ù.
+        // í•´ë‹¹ ì¹´ë“œì˜ ë‚¨ì€ ì¿¨íƒ€ì„ì„ ê°€ì ¸ì˜¨ë‹¤.
         int remaining = inBattle ? manager.GetRemainingCooldown(cardData) : 0;
 
         bool isWaiting = remaining > 0;
         int number = isWaiting ? remaining : cardData.cooldownTurns;
 
-        // Ç¥½ÃÇÒ ¼ıÀÚ¿Í »óÅÂ°¡ µ¿ÀÏÇÏ¸é ºÒÇÊ¿äÇÑ °»½ÅÀ» ¹æÁöÇÑ´Ù.
+        // í‘œì‹œí•  ìˆ«ìì™€ ìƒíƒœê°€ ë™ì¼í•˜ë©´ ë¶ˆí•„ìš”í•œ ê°±ì‹ ì„ ë°©ì§€í•œë‹¤.
         if (number == displayedNumber && isWaiting == displayedWaiting)
             return;
 
         displayedNumber = number;
         displayedWaiting = isWaiting;
 
-        // ÄğÅ¸ÀÓ ¼ıÀÚ¿Í »ö»óÀ» º¯°æÇÑ´Ù.
+        // ì¿¨íƒ€ì„ ìˆ«ìì™€ ìƒ‰ìƒì„ ë³€ê²½í•œë‹¤.
         cooldownText.text = number.ToString();
         cooldownText.color = isWaiting ? waitingColor : readyColor;
     }
 
-    // Å¬¸¯ÇÑ ¹öÆ°°ú ÇöÀç ÀüÅõ »óÅÂ¿¡ µû¶ó Ä«µå ¼±ÅÃ, »ç¿ë, º¸»ó ±³Ã¼¸¦ Ã³¸®ÇÑ´Ù.
+    // í´ë¦­í•œ ë²„íŠ¼ê³¼ í˜„ì¬ ì „íˆ¬ ìƒíƒœì— ë”°ë¼ ì¹´ë“œ ì„ íƒ, ì‚¬ìš©, ë³´ìƒ êµì²´ë¥¼ ì²˜ë¦¬í•œë‹¤.
     public void OnPointerClick(PointerEventData eventData)
     {
         if (!enabled || !button.IsInteractable())
             return;
 
-        // º¸»óÀ¸·Î Ä«µå¸¦ ±³Ã¼ÇÏ´Â Áß¿¡´Â Å¬¸¯ÇÑ ¼ÕÆĞ¸¦ ±³Ã¼ ´ë»óÀ¸·Î ¼±ÅÃÇÑ´Ù.
+        // ë³´ìƒìœ¼ë¡œ ì¹´ë“œë¥¼ êµì²´í•˜ëŠ” ì¤‘ì—ëŠ” í´ë¦­í•œ ì†íŒ¨ë¥¼ êµì²´ ëŒ€ìƒìœ¼ë¡œ ì„ íƒí•œë‹¤.
         RewardCardManager rewardManager = RewardCardManager.Instance;
 
         if (rewardManager != null && rewardManager.IsSelecting)
@@ -134,7 +135,7 @@ public class CardUI : MonoBehaviour, IPointerClickHandler
             return;
         }
 
-        // ¿ìÅ¬¸¯ÇÏ¸é È®´ëµÈ Ä«µå¸¦ ¼ÕÆĞ·Î µ¹¸°´Ù.
+        // ìš°í´ë¦­í•˜ë©´ í™•ëŒ€ëœ ì¹´ë“œë¥¼ ì†íŒ¨ë¡œ ëŒë¦°ë‹¤.
         if (eventData.button == PointerEventData.InputButton.Right)
         {
             CancelSelection();
@@ -153,22 +154,22 @@ public class CardUI : MonoBehaviour, IPointerClickHandler
         if (manager == null || !manager.CanPlayCard)
             return;
 
-        // ÀÌ¹Ì È®´ëµÈ Ä«µå¸¦ ´Ù½Ã Å¬¸¯ÇÏ¸é ½ÇÁ¦ »ç¿ëÀ» ½ÃµµÇÑ´Ù.
+        // ì´ë¯¸ í™•ëŒ€ëœ ì¹´ë“œë¥¼ ë‹¤ì‹œ í´ë¦­í•˜ë©´ ì‹¤ì œ ì‚¬ìš©ì„ ì‹œë„í•œë‹¤.
         if (isSelected)
         {
             UseSkill();
             return;
         }
 
-        // Ã¹ Å¬¸¯Àº È®´ë¸¸ ÇÑ´Ù. ÄğÅ¸ÀÓ Áß¿¡µµ Ä«µå ¼³¸íÀ» º¼ ¼ö ÀÖ´Ù.
+        // ì²« í´ë¦­ì€ í™•ëŒ€ë§Œ í•œë‹¤. ì¿¨íƒ€ì„ ì¤‘ì—ë„ ì¹´ë“œ ì„¤ëª…ì„ ë³¼ ìˆ˜ ìˆë‹¤.
         CancelSelection();
         SelectCard();
     }
 
-    // ¼ÕÆĞ¿¡¼­ ¿ø·¡ »óÅÂ¸¦ ÀúÀåÇÑ µÚ Ä«µå¸¦ È­¸é Áß¾ÓÀ¸·Î ¿Å±ä´Ù.
+    // ì†íŒ¨ì—ì„œ ì›ë˜ ìƒíƒœë¥¼ ì €ì¥í•œ ë’¤ ì¹´ë“œë¥¼ í™”ë©´ ì¤‘ì•™ìœ¼ë¡œ ì˜®ê¸´ë‹¤.
     private void SelectCard()
     {
-        // ¿ø·¡ ¼ÕÆĞÀÇ À§Ä¡¸¦ ±â¾ïÇÒ ÀÓ½Ã ½½·ÔÀ» »ı¼ºÇÑ´Ù.
+        // ì›ë˜ ì†íŒ¨ì˜ ìœ„ì¹˜ë¥¼ ê¸°ì–µí•  ì„ì‹œ ìŠ¬ë¡¯ì„ ìƒì„±í•œë‹¤.
         if (handSlot == null)
         {
             handSlot = new GameObject("Card Return Slot",
@@ -177,10 +178,10 @@ public class CardUI : MonoBehaviour, IPointerClickHandler
             handSlot.SetParent(rect.parent, false);
             handSlot.SetSiblingIndex(rect.GetSiblingIndex());
 
-            // ¿ø·¡ Ä«µåÀÇ À§Ä¡¿Í Å©±â¸¦ ÀÓ½Ã ½½·Ô¿¡ º¹»çÇÑ´Ù.
+            // ì›ë˜ ì¹´ë“œì˜ ìœ„ì¹˜ì™€ í¬ê¸°ë¥¼ ì„ì‹œ ìŠ¬ë¡¯ì— ë³µì‚¬í•œë‹¤.
             CopyPlacement(rect, handSlot);
 
-            // Ä«µå°¡ ºüÁ®³ª°¡µµ ´Ù¸¥ Ä«µåµéÀÌ ¹Ğ¸®Áö ¾Êµµ·Ï °ø°£À» À¯ÁöÇÑ´Ù.
+            // ì¹´ë“œê°€ ë¹ ì ¸ë‚˜ê°€ë„ ë‹¤ë¥¸ ì¹´ë“œë“¤ì´ ë°€ë¦¬ì§€ ì•Šë„ë¡ ê³µê°„ì„ ìœ ì§€í•œë‹¤.
             LayoutElement layout = handSlot.gameObject.AddComponent<LayoutElement>();
             LayoutElement source = rect.GetComponent<LayoutElement>();
 
@@ -192,194 +193,194 @@ public class CardUI : MonoBehaviour, IPointerClickHandler
             layout.flexibleWidth = LayoutUtility.GetFlexibleWidth(rect);
             layout.flexibleHeight = LayoutUtility.GetFlexibleHeight(rect);
 
-            // ºÎ¸ğ¸¦ º¯°æÇÏ±â Àü ÇöÀç Ä«µåÀÇ À§Ä¡¿Í Å©±â¸¦ ±â¾ïÇÑ´Ù.
+            // ë¶€ëª¨ë¥¼ ë³€ê²½í•˜ê¸° ì „ í˜„ì¬ ì¹´ë“œì˜ ìœ„ì¹˜ì™€ í¬ê¸°ë¥¼ ê¸°ì–µí•œë‹¤.
             Vector3 center = rect.TransformPoint(rect.rect.center);
             Vector2 size = rect.rect.size;
 
-            // ÃÖ»óÀ§ Canvas·Î ÀÌµ¿½ÃÄÑ ´Ù¸¥ UIº¸´Ù ¾Õ¿¡ Ç¥½ÃÇÑ´Ù.
+            // ìµœìƒìœ„ Canvasë¡œ ì´ë™ì‹œì¼œ ë‹¤ë¥¸ UIë³´ë‹¤ ì•ì— í‘œì‹œí•œë‹¤.
             rect.SetParent(rootCanvasRect, true);
 
-            // Ä«µåÀÇ ±âÁØÁ¡À» Áß¾ÓÀ¸·Î ¼³Á¤ÇÑ´Ù.
+            // ì¹´ë“œì˜ ê¸°ì¤€ì ì„ ì¤‘ì•™ìœ¼ë¡œ ì„¤ì •í•œë‹¤.
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
 
             rect.sizeDelta = size;
             rect.position = center;
         }
 
-        // ¼±ÅÃÇÑ Ä«µå¸¦ °¡Àå ¾Õ¿¡ Ç¥½ÃÇÑ´Ù.
+        // ì„ íƒí•œ ì¹´ë“œë¥¼ ê°€ì¥ ì•ì— í‘œì‹œí•œë‹¤.
         rect.SetAsLastSibling();
 
-        // ÇöÀç ¼±ÅÃµÈ Ä«µå¸¦ ±â·ÏÇÑ´Ù.
+        // í˜„ì¬ ì„ íƒëœ ì¹´ë“œë¥¼ ê¸°ë¡í•œë‹¤.
         selectedCard = this;
         isSelected = true;
 
-        // È­¸é Áß¾ÓÀ¸·Î ÀÌµ¿ÇÏ´Â ¾Ö´Ï¸ŞÀÌ¼ÇÀ» ½ÃÀÛÇÑ´Ù.
+        // í™”ë©´ ì¤‘ì•™ìœ¼ë¡œ ì´ë™í•˜ëŠ” ì• ë‹ˆë©”ì´ì…˜ì„ ì‹œì‘í•œë‹¤.
         BeginMotion(selectDuration);
     }
 
-    // È®´ë ÀüÀÇ ¼ÕÆĞ À§Ä¡, ¼ø¼­, Å©±â·Î º¹±¸ÇÑ´Ù.
+    // í™•ëŒ€ ì „ì˜ ì†íŒ¨ ìœ„ì¹˜, ìˆœì„œ, í¬ê¸°ë¡œ ë³µêµ¬í•œë‹¤.
     private void ReturnToHand()
     {
-        // ¼±ÅÃµÈ Ä«µå°¡ ¾Æ´Ï¶ó¸é ½ÇÇàÇÏÁö ¾Ê´Â´Ù.
+        // ì„ íƒëœ ì¹´ë“œê°€ ì•„ë‹ˆë¼ë©´ ì‹¤í–‰í•˜ì§€ ì•ŠëŠ”ë‹¤.
         if (!isSelected)
             return;
 
-        // Ä«µåÀÇ ¼±ÅÃ »óÅÂ¸¦ ÇØÁ¦ÇÑ´Ù.
+        // ì¹´ë“œì˜ ì„ íƒ ìƒíƒœë¥¼ í•´ì œí•œë‹¤.
         isSelected = false;
 
-        // ÇöÀç ¼±ÅÃµÈ Ä«µå Á¤º¸¸¦ ÃÊ±âÈ­ÇÑ´Ù.
+        // í˜„ì¬ ì„ íƒëœ ì¹´ë“œ ì •ë³´ë¥¼ ì´ˆê¸°í™”í•œë‹¤.
         if (selectedCard == this)
             selectedCard = null;
 
-        // ¿ø·¡ ¼ÕÆĞ·Î µ¹¾Æ°¡´Â ¾Ö´Ï¸ŞÀÌ¼ÇÀ» ½ÃÀÛÇÑ´Ù.
+        // ì›ë˜ ì†íŒ¨ë¡œ ëŒì•„ê°€ëŠ” ì• ë‹ˆë©”ì´ì…˜ì„ ì‹œì‘í•œë‹¤.
         BeginMotion(returnDuration);
     }
 
     private void RestoreSlot()
     {
-        // ÀÓ½Ã ½½·ÔÀÇ ¼ø¼­¸¦ °¡Á®¿Â´Ù.
+        // ì„ì‹œ ìŠ¬ë¡¯ì˜ ìˆœì„œë¥¼ ê°€ì ¸ì˜¨ë‹¤.
         int index = handSlot.GetSiblingIndex();
 
-        // Ä«µå¸¦ ¿ø·¡ ºÎ¸ğ ¿ÀºêÁ§Æ® ¾Æ·¡·Î ÀÌµ¿ÇÑ´Ù.
+        // ì¹´ë“œë¥¼ ì›ë˜ ë¶€ëª¨ ì˜¤ë¸Œì íŠ¸ ì•„ë˜ë¡œ ì´ë™í•œë‹¤.
         rect.SetParent(handSlot.parent, false);
 
-        // ±âÁ¸ ¼ÕÆĞ ¼ø¼­·Î º¹±¸ÇÑ´Ù.
+        // ê¸°ì¡´ ì†íŒ¨ ìˆœì„œë¡œ ë³µêµ¬í•œë‹¤.
         rect.SetSiblingIndex(index);
 
-        // ¿ø·¡ À§Ä¡¿Í Å©±â, È¸Àü°ªÀ» º¹±¸ÇÑ´Ù.
+        // ì›ë˜ ìœ„ì¹˜ì™€ í¬ê¸°, íšŒì „ê°’ì„ ë³µêµ¬í•œë‹¤.
         CopyPlacement(handSlot, rect);
 
-        // ÀÓ½Ã ½½·ÔÀ» ºñÈ°¼ºÈ­ÇÏ°í Á¦°ÅÇÑ´Ù.
+        // ì„ì‹œ ìŠ¬ë¡¯ì„ ë¹„í™œì„±í™”í•˜ê³  ì œê±°í•œë‹¤.
         handSlot.gameObject.SetActive(false);
         Destroy(handSlot.gameObject);
 
-        // ÀÓ½Ã ½½·Ô Á¤º¸¸¦ ÃÊ±âÈ­ÇÑ´Ù.
+        // ì„ì‹œ ìŠ¬ë¡¯ ì •ë³´ë¥¼ ì´ˆê¸°í™”í•œë‹¤.
         handSlot = null;
     }
     private void BeginMotion(float seconds)
     {
-        // ÀÌµ¿À» ½ÃÀÛÇÏ´Â ¼ø°£ÀÇ À§Ä¡, Å©±â, È¸ÀüÀ» ÀúÀåÇÑ´Ù.
+        // ì´ë™ì„ ì‹œì‘í•˜ëŠ” ìˆœê°„ì˜ ìœ„ì¹˜, í¬ê¸°, íšŒì „ì„ ì €ì¥í•œë‹¤.
         startPosition = rect.localPosition;
         startScale = rect.localScale;
         startRotation = rect.localRotation;
 
-        // ÀÌµ¿ °æ°ú ½Ã°£À» ÃÊ±âÈ­ÇÑ´Ù.
+        // ì´ë™ ê²½ê³¼ ì‹œê°„ì„ ì´ˆê¸°í™”í•œë‹¤.
         elapsed = 0f;
 
-        // ÀÌµ¿¿¡ »ç¿ëÇÒ ÀüÃ¼ ½Ã°£À» ¼³Á¤ÇÑ´Ù.
+        // ì´ë™ì— ì‚¬ìš©í•  ì „ì²´ ì‹œê°„ì„ ì„¤ì •í•œë‹¤.
         duration = seconds;
 
-        // ÀÌµ¿ »óÅÂ¸¦ È°¼ºÈ­ÇÑ´Ù.
+        // ì´ë™ ìƒíƒœë¥¼ í™œì„±í™”í•œë‹¤.
         moving = true;
 
-        // ÀÌµ¿ ½Ã°£ÀÌ 0ÃÊ¶ó¸é Áï½Ã ¸ñÀûÁö·Î ÀÌµ¿ÇÑ´Ù.
+        // ì´ë™ ì‹œê°„ì´ 0ì´ˆë¼ë©´ ì¦‰ì‹œ ëª©ì ì§€ë¡œ ì´ë™í•œë‹¤.
         if (duration <= 0f)
             UpdateMotion();
     }
 
-    // Ä«µåÀÇ À§Ä¡, Å©±â, È¸ÀüÀ» ¸Å ÇÁ·¹ÀÓ ºÎµå·´°Ô º¯°æÇÑ´Ù.
+    // ì¹´ë“œì˜ ìœ„ì¹˜, í¬ê¸°, íšŒì „ì„ ë§¤ í”„ë ˆì„ ë¶€ë“œëŸ½ê²Œ ë³€ê²½í•œë‹¤.
     private void UpdateMotion()
     {
-        // µ¹¾Æ°¥ ½½·ÔÀÌ ¾ø´Ù¸é ÀÌµ¿À» Áß´ÜÇÑ´Ù.
+        // ëŒì•„ê°ˆ ìŠ¬ë¡¯ì´ ì—†ë‹¤ë©´ ì´ë™ì„ ì¤‘ë‹¨í•œë‹¤.
         if (handSlot == null)
         {
             moving = false;
             return;
         }
 
-        // ¾Ö´Ï¸ŞÀÌ¼ÇÀÇ °æ°ú ½Ã°£À» ´©ÀûÇÑ´Ù.
+        // ì• ë‹ˆë©”ì´ì…˜ì˜ ê²½ê³¼ ì‹œê°„ì„ ëˆ„ì í•œë‹¤.
         elapsed += Time.unscaledDeltaTime;
 
-        // ÇöÀç ÀÌµ¿ ÁøÇà·üÀ» 0~1 »çÀÌ·Î °è»êÇÑ´Ù.
+        // í˜„ì¬ ì´ë™ ì§„í–‰ë¥ ì„ 0~1 ì‚¬ì´ë¡œ ê³„ì‚°í•œë‹¤.
         float progress = duration > 0f
             ? Mathf.Clamp01(elapsed / duration)
             : 1f;
 
-        // Ã³À½¿¡´Â ºü¸£°í µµÂøÇÒ¼ö·Ï ´À·ÁÁö´Â °¨¼Ó È¿°ú¸¦ Àû¿ëÇÑ´Ù.
+        // ì²˜ìŒì—ëŠ” ë¹ ë¥´ê³  ë„ì°©í• ìˆ˜ë¡ ëŠë ¤ì§€ëŠ” ê°ì† íš¨ê³¼ë¥¼ ì ìš©í•œë‹¤.
         float eased = 1f - Mathf.Pow(1f - progress, 3f);
 
-        // Ä«µå°¡ ¼±ÅÃµÇ¾ú´Ù¸é È­¸é Áß¾ÓÀ» ¸ñÀûÁö·Î ¼³Á¤ÇÑ´Ù.
+        // ì¹´ë“œê°€ ì„ íƒë˜ì—ˆë‹¤ë©´ í™”ë©´ ì¤‘ì•™ì„ ëª©ì ì§€ë¡œ ì„¤ì •í•œë‹¤.
         Vector3 targetPosition = Vector3.zero;
 
-        // ¼³Á¤ÇÑ È®´ë ¹èÀ²À» Àû¿ëÇÑ´Ù.
+        // ì„¤ì •í•œ í™•ëŒ€ ë°°ìœ¨ì„ ì ìš©í•œë‹¤.
         Vector3 targetScale = Vector3.one * zoomScale;
 
-        // Ä«µåÀÇ È¸ÀüÀ» Á¤¹æÇâÀ¸·Î ¼³Á¤ÇÑ´Ù.
+        // ì¹´ë“œì˜ íšŒì „ì„ ì •ë°©í–¥ìœ¼ë¡œ ì„¤ì •í•œë‹¤.
         Quaternion targetRotation = Quaternion.identity;
 
-        // ¼±ÅÃÀÌ Ãë¼ÒµÇ¾ú´Ù¸é ¿ø·¡ ¼ÕÆĞ¸¦ ¸ñÀûÁö·Î ¼³Á¤ÇÑ´Ù.
+        // ì„ íƒì´ ì·¨ì†Œë˜ì—ˆë‹¤ë©´ ì›ë˜ ì†íŒ¨ë¥¼ ëª©ì ì§€ë¡œ ì„¤ì •í•œë‹¤.
         if (!isSelected)
         {
-            // ¿ø·¡ ¼ÕÆĞ ½½·ÔÀÇ Áß½É À§Ä¡¸¦ °¡Á®¿Â´Ù.
+            // ì›ë˜ ì†íŒ¨ ìŠ¬ë¡¯ì˜ ì¤‘ì‹¬ ìœ„ì¹˜ë¥¼ ê°€ì ¸ì˜¨ë‹¤.
             Vector3 center = handSlot.TransformPoint(handSlot.rect.center);
 
-            // Canvas ±âÁØ ÁÂÇ¥·Î º¯È¯ÇÑ´Ù.
+            // Canvas ê¸°ì¤€ ì¢Œí‘œë¡œ ë³€í™˜í•œë‹¤.
             targetPosition = rootCanvasRect.InverseTransformPoint(center);
 
-            // ¿ø·¡ ¼ÕÆĞÀÇ Å©±â¸¦ °è»êÇÑ´Ù.
+            // ì›ë˜ ì†íŒ¨ì˜ í¬ê¸°ë¥¼ ê³„ì‚°í•œë‹¤.
             Matrix4x4 relative =
                 rootCanvasRect.worldToLocalMatrix * handSlot.localToWorldMatrix;
 
             targetScale = relative.lossyScale;
 
-            // ¿ø·¡ ¼ÕÆĞÀÇ È¸Àü°ªÀ» °è»êÇÑ´Ù.
+            // ì›ë˜ ì†íŒ¨ì˜ íšŒì „ê°’ì„ ê³„ì‚°í•œë‹¤.
             targetRotation =
                 Quaternion.Inverse(rootCanvasRect.rotation) * handSlot.rotation;
         }
 
-        // Ä«µåÀÇ À§Ä¡¸¦ ºÎµå·´°Ô ÀÌµ¿ÇÑ´Ù.
+        // ì¹´ë“œì˜ ìœ„ì¹˜ë¥¼ ë¶€ë“œëŸ½ê²Œ ì´ë™í•œë‹¤.
         rect.localPosition = Vector3.Lerp(startPosition, targetPosition, eased);
 
-        // Ä«µåÀÇ Å©±â¸¦ ºÎµå·´°Ô È®´ë ¹× Ãà¼ÒÇÑ´Ù.
+        // ì¹´ë“œì˜ í¬ê¸°ë¥¼ ë¶€ë“œëŸ½ê²Œ í™•ëŒ€ ë° ì¶•ì†Œí•œë‹¤.
         rect.localScale = Vector3.Lerp(startScale, targetScale, eased);
 
-        // Ä«µåÀÇ È¸Àü°ªÀ» ºÎµå·´°Ô º¯°æÇÑ´Ù.
+        // ì¹´ë“œì˜ íšŒì „ê°’ì„ ë¶€ë“œëŸ½ê²Œ ë³€ê²½í•œë‹¤.
         rect.localRotation = Quaternion.Slerp(startRotation, targetRotation, eased);
 
-        // ÀÌµ¿ÀÌ ¿Ï·áµÇÁö ¾Ê¾Ò´Ù¸é ´ÙÀ½ ÇÁ·¹ÀÓ±îÁö ±â´Ù¸°´Ù.
+        // ì´ë™ì´ ì™„ë£Œë˜ì§€ ì•Šì•˜ë‹¤ë©´ ë‹¤ìŒ í”„ë ˆì„ê¹Œì§€ ê¸°ë‹¤ë¦°ë‹¤.
         if (progress < 1f)
             return;
 
-        // ÀÌµ¿ÀÌ ¿Ï·áµÇ¸é ¾Ö´Ï¸ŞÀÌ¼ÇÀ» Á¾·áÇÑ´Ù.
+        // ì´ë™ì´ ì™„ë£Œë˜ë©´ ì• ë‹ˆë©”ì´ì…˜ì„ ì¢…ë£Œí•œë‹¤.
         moving = false;
 
-        // ¼ÕÆĞ·Î º¹±ÍÇÏ´Â »óÈ²ÀÌ¶ó¸é ¿ø·¡ À§Ä¡ Á¤º¸¸¦ º¹±¸ÇÑ´Ù.
+        // ì†íŒ¨ë¡œ ë³µê·€í•˜ëŠ” ìƒí™©ì´ë¼ë©´ ì›ë˜ ìœ„ì¹˜ ì •ë³´ë¥¼ ë³µêµ¬í•œë‹¤.
         if (!isSelected)
             RestoreSlot();
     }
 
     private static void CopyPlacement(RectTransform source, RectTransform target)
     {
-        // UIÀÇ ÃÖ¼Ò ¾ŞÄ¿ À§Ä¡¸¦ º¹»çÇÑ´Ù.
+        // UIì˜ ìµœì†Œ ì•µì»¤ ìœ„ì¹˜ë¥¼ ë³µì‚¬í•œë‹¤.
         target.anchorMin = source.anchorMin;
 
-        // UIÀÇ ÃÖ´ë ¾ŞÄ¿ À§Ä¡¸¦ º¹»çÇÑ´Ù.
+        // UIì˜ ìµœëŒ€ ì•µì»¤ ìœ„ì¹˜ë¥¼ ë³µì‚¬í•œë‹¤.
         target.anchorMax = source.anchorMax;
 
-        // UIÀÇ Áß½É ±âÁØÁ¡À» º¹»çÇÑ´Ù.
+        // UIì˜ ì¤‘ì‹¬ ê¸°ì¤€ì ì„ ë³µì‚¬í•œë‹¤.
         target.pivot = source.pivot;
 
-        // UIÀÇ Å©±â¸¦ º¹»çÇÑ´Ù.
+        // UIì˜ í¬ê¸°ë¥¼ ë³µì‚¬í•œë‹¤.
         target.sizeDelta = source.sizeDelta;
 
-        // UIÀÇ À§Ä¡¸¦ º¹»çÇÑ´Ù.
+        // UIì˜ ìœ„ì¹˜ë¥¼ ë³µì‚¬í•œë‹¤.
         target.anchoredPosition3D = source.anchoredPosition3D;
 
-        // UIÀÇ È®´ë ¹× Ãà¼Ò ºñÀ²À» º¹»çÇÑ´Ù.
+        // UIì˜ í™•ëŒ€ ë° ì¶•ì†Œ ë¹„ìœ¨ì„ ë³µì‚¬í•œë‹¤.
         target.localScale = source.localScale;
 
-        // UIÀÇ È¸Àü°ªÀ» º¹»çÇÑ´Ù.
+        // UIì˜ íšŒì „ê°’ì„ ë³µì‚¬í•œë‹¤.
         target.localRotation = source.localRotation;
     }
 
-    // ÅÏ °ü¸®ÀÚ°¡ Ä«µå »ç¿ëÀ» ½ÂÀÎÇßÀ» ¶§¸¸ ¼ÕÆĞ·Î º¹±ÍÇÑ´Ù.
+    // í„´ ê´€ë¦¬ìê°€ ì¹´ë“œ ì‚¬ìš©ì„ ìŠ¹ì¸í–ˆì„ ë•Œë§Œ ì†íŒ¨ë¡œ ë³µê·€í•œë‹¤.
     private void UseSkill()
     {
         BattleTurnManager manager = BattleTurnManager.Instance;
 
         if (manager == null)
         {
-            Debug.LogWarning("¾À¿¡ BattleTurnManager°¡ ¾ø¾î.", this);
+            Debug.LogWarning("ì”¬ì— BattleTurnManagerê°€ ì—†ì–´.", this);
             return;
         }
 
@@ -387,31 +388,31 @@ public class CardUI : MonoBehaviour, IPointerClickHandler
             ReturnToHand();
     }
 
-    // Ä«µå°¡ ºñÈ°¼ºÈ­µÇ¸é ³²¾Æ ÀÖ´Â ¼±ÅÃ »óÅÂ¸¦ Á¤¸®ÇÑ´Ù.
+    // ì¹´ë“œê°€ ë¹„í™œì„±í™”ë˜ë©´ ë‚¨ì•„ ìˆëŠ” ì„ íƒ ìƒíƒœë¥¼ ì •ë¦¬í•œë‹¤.
     private void OnDisable()
     {
-        // Ä«µå°¡ ºñÈ°¼ºÈ­µÇ¸é ¼±ÅÃ »óÅÂ¸¦ ÇØÁ¦ÇÑ´Ù.
+        // ì¹´ë“œê°€ ë¹„í™œì„±í™”ë˜ë©´ ì„ íƒ ìƒíƒœë¥¼ í•´ì œí•œë‹¤.
         isSelected = false;
 
-        // ÀÓ½Ã ½½·ÔÀÌ Á¸ÀçÇÏ¸é ´Ù½Ã È°¼ºÈ­µÇ¾úÀ» ¶§ º¹±ÍÇÏµµ·Ï ¼³Á¤ÇÑ´Ù.
+        // ì„ì‹œ ìŠ¬ë¡¯ì´ ì¡´ì¬í•˜ë©´ ë‹¤ì‹œ í™œì„±í™”ë˜ì—ˆì„ ë•Œ ë³µê·€í•˜ë„ë¡ ì„¤ì •í•œë‹¤.
         moving = handSlot != null;
 
-        // ´Ù½Ã È°¼ºÈ­µÇ´Â Ã¹ ÇÁ·¹ÀÓ¿¡ Áï½Ã º¹±ÍÇÏµµ·Ï ¼³Á¤ÇÑ´Ù.
+        // ë‹¤ì‹œ í™œì„±í™”ë˜ëŠ” ì²« í”„ë ˆì„ì— ì¦‰ì‹œ ë³µê·€í•˜ë„ë¡ ì„¤ì •í•œë‹¤.
         elapsed = duration = 0f;
 
-        // ÇöÀç ¼±ÅÃµÈ Ä«µå Á¤º¸¸¦ ÃÊ±âÈ­ÇÑ´Ù.
+        // í˜„ì¬ ì„ íƒëœ ì¹´ë“œ ì •ë³´ë¥¼ ì´ˆê¸°í™”í•œë‹¤.
         if (selectedCard == this)
             selectedCard = null;
     }
 
     private void OnDestroy()
     {
-        // Ä«µå ±³Ã¼ µîÀ¸·Î Ä«µå°¡ »èÁ¦µÉ °æ¿ì ÀÓ½Ã ½½·Ôµµ ÇÔ²² Á¦°ÅÇÑ´Ù.
+        // ì¹´ë“œ êµì²´ ë“±ìœ¼ë¡œ ì¹´ë“œê°€ ì‚­ì œë  ê²½ìš° ì„ì‹œ ìŠ¬ë¡¯ë„ í•¨ê»˜ ì œê±°í•œë‹¤.
         if (handSlot != null)
             Destroy(handSlot.gameObject);
     }
 
-    // ÇöÀç È®´ëµÈ Ä«µå¸¦ ¼ÕÆĞ·Î µ¹·Áº¸³½´Ù.
+    // í˜„ì¬ í™•ëŒ€ëœ ì¹´ë“œë¥¼ ì†íŒ¨ë¡œ ëŒë ¤ë³´ë‚¸ë‹¤.
     public static void CancelSelection()
     {
         if (selectedCard != null)

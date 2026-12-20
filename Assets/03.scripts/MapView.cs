@@ -86,6 +86,7 @@ public class MapView : MonoBehaviour
         SetMapSize();
         DrawMap();
         RefreshMap();
+        SaveCheckpoint();
     }
 
     // 설정이 빠진 경우 Console에 확인할 위치를 표시한다.
@@ -286,6 +287,7 @@ public class MapView : MonoBehaviour
 
             currentRoom = room;
             RefreshMap();
+            SaveCheckpoint();
 
             Debug.Log($"HP 방 도착. 현재 HP: {player.CurrentHP}/{player.MaxHP}");
             return;
@@ -322,5 +324,130 @@ public class MapView : MonoBehaviour
         loadingRoom = true;
         pendingRoom = room;
          CircleTransition.LoadScene(sceneName);
+    }
+
+    // 완료된 방만 저장한다. 전투와 이벤트 도중에는 마지막 지도 상태를 유지한다.
+    private const string SaveKey = "Chameleon.Run.Map.v1";
+
+    [System.Serializable]
+    private class Checkpoint
+    {
+        public int[] types, edges;
+        public int room, hp, maxHP, swaps, total, best;
+        public string[] cards, items;
+    }
+
+    public static void ClearCheckpoint()
+    {
+        PlayerPrefs.DeleteKey(SaveKey);
+        PlayerPrefs.Save();
+    }
+
+    // 방 순서와 연결을 비트로 보관해 무작위 지도를 그대로 재구성한다.
+    private static void SaveCheckpoint()
+    {
+        if (runRooms == null || currentRoom == null || pendingRoom != null)
+            return;
+
+        var player = PlayerDataManager.GetOrCreate();
+        if (player.IsDead)
+        {
+            ClearCheckpoint();
+            return;
+        }
+
+        var data = new Checkpoint
+        {
+            types = new int[runRooms.Count],
+            edges = new int[runRooms.Count],
+            room = runRooms.IndexOf(currentRoom),
+            hp = player.CurrentHP, maxHP = player.MaxHP,
+            swaps = RunStats.CardSwapCount, total = RunStats.TotalDamage, best = RunStats.MaxDamage,
+            cards = System.Array.ConvertAll(RewardCardManager.Snapshot(), c => c ? c.name : ""),
+            items = System.Array.ConvertAll(InventoryManager.Snapshot(), i => i ? i.name : "")
+        };
+        for (int i = 0; i < runRooms.Count; i++)
+        {
+            data.types[i] = (int)runRooms[i].Type;
+            foreach (var next in runRooms[i].NextRooms)
+                data.edges[i] |= 1 << runRooms.IndexOf(next);
+        }
+        PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(data));
+        PlayerPrefs.Save();
+    }
+
+    // 검증 단계에서는 진행 중인 게임을 건드리지 않는다.
+    public static bool ReadCheckpoint(EnemyCardUI.CardPreview[] catalog, GameObject[] itemPool, bool apply)
+    {
+        if (!PlayerPrefs.HasKey(SaveKey) || catalog == null || itemPool == null)
+            return false;
+        Checkpoint data;
+        try { data = JsonUtility.FromJson<Checkpoint>(PlayerPrefs.GetString(SaveKey)); }
+        catch (System.ArgumentException) { return false; }
+
+        const int count = MapGenerator.MiddleColumnCount * MapGenerator.RowCount + 2;
+        if (data == null || data.types?.Length != count || data.edges?.Length != count ||
+            data.room < 0 || data.room >= count - 1 || data.hp <= 0 || data.hp > data.maxHP ||
+            data.cards?.Length != 4 || data.items?.Length != 4)
+            return false;
+
+        // 복원할 카드와 아이템을 실제 에셋에 연결한다.
+        var cards = new CardData[4];
+        var prefabs = new GameObject[4];
+        var items = new GameObject[4];
+        for (int i = 0; i < 4; i++)
+        {
+            if (!string.IsNullOrEmpty(data.cards[i]))
+            {
+                var entry = System.Array.Find(catalog, x => x != null && x.cardData &&
+                    x.cardData.name == data.cards[i] && x.cardPrefab);
+                if (entry == null) return false;
+                cards[i] = entry.cardData;
+                prefabs[i] = entry.cardPrefab;
+            }
+            if (!string.IsNullOrEmpty(data.items[i]))
+            {
+                items[i] = System.Array.Find(itemPool, x => x && x.name == data.items[i]);
+                if (!items[i]) return false;
+            }
+        }
+
+        // 생성기의 열 우선 순서대로 방을 만들고 다음 열로 이어지는 경로만 허용한다.
+        var rooms = new List<MapRoom>();
+        for (int i = 0; i < count; i++)
+        {
+            var type = (MapRoomType)data.types[i];
+            if (i == 0 && type == MapRoomType.Start)
+                rooms.Add(new MapRoom(0, 1, type));
+            else if (i == count - 1 && type == MapRoomType.Boss)
+                rooms.Add(new MapRoom(MapGenerator.MiddleColumnCount + 1, 1, type));
+            else if (i > 0 && i < count - 1 && data.types[i] >= (int)MapRoomType.Battle &&
+                     data.types[i] <= (int)MapRoomType.HP)
+                rooms.Add(new MapRoom(1 + (i - 1) / MapGenerator.RowCount, (i - 1) % MapGenerator.RowCount, type));
+            else return false;
+        }
+        for (int i = 0; i < count; i++)
+        {
+            for (int j = 0; j < count; j++)
+            {
+                if ((data.edges[i] & (1 << j)) == 0) continue;
+                if (rooms[j].Column != rooms[i].Column + 1) return false;
+                rooms[i].NextRooms.Add(rooms[j]);
+            }
+            if (i < count - 1 && rooms[i].NextRooms.Count == 0) return false;
+        }
+        if (!apply) return true;
+
+        // 모든 참조를 찾은 뒤 한 번에 원정을 복구한다.
+        runRooms = rooms;
+        currentRoom = rooms[data.room];
+        pendingRoom = null;
+        var player = PlayerDataManager.GetOrCreate();
+        player.ResetForNewRun();
+        player.SetEventHealth(data.hp, data.maxHP);
+        RewardCardManager.Restore(cards, prefabs);
+        InventoryManager.Restore(items);
+        RunStats.Restore(data.swaps, data.total, data.best);
+        return true;
     }
 }

@@ -2,12 +2,12 @@ using UnityEngine;
 
 public static class RunStats
 {
-    // ÀÌ¹ø °ÔÀÓ¿¡¼­ È®Á¤ÇÑ Ä«µå ±³Ã¼ È½¼ö, ÃÑ ÇÇÇØ·®, ÇÑ ¹ø¿¡ ÀÔÈù ÃÖ´ë ÇÇÇØ¸¦ ÀúÀåÇÑ´Ù.
+    // ì´ë²ˆ ê²Œì„ì—ì„œ í™•ì •í•œ ì¹´ë“œ êµì²´ íšŸìˆ˜, ì´ í”¼í•´ëŸ‰, í•œ ë²ˆì— ì…íŒ ìµœëŒ€ í”¼í•´ë¥¼ ì €ì¥í•œë‹¤.
     public static int CardSwapCount { get; private set; }
     public static int TotalDamage { get; private set; }
     public static int MaxDamage { get; private set; }
 
-    // »õ °ÔÀÓÀ» ½ÃÀÛÇÏ°Å³ª ¿¡µğÅÍ¿¡¼­ Play¸¦ ´Ù½Ã ´©¸£¸é ¸ğµç ±â·ÏÀ» ÃÊ±âÈ­ÇÑ´Ù.
+    // ìƒˆ ê²Œì„ì„ ì‹œì‘í•˜ê±°ë‚˜ ì—ë””í„°ì—ì„œ Playë¥¼ ë‹¤ì‹œ ëˆ„ë¥´ë©´ ëª¨ë“  ê¸°ë¡ì„ ì´ˆê¸°í™”í•œë‹¤.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     public static void Reset()
     {
@@ -16,18 +16,26 @@ public static class RunStats
         MaxDamage = 0;
     }
 
-    // º¸»ó Ä«µå·Î ¼ÕÆĞ ÇÑ Ä­À» ±³Ã¼ÇßÀ» ¶§ È½¼ö¸¦ ±â·ÏÇÑ´Ù.
+    // ë³´ìƒ ì¹´ë“œë¡œ ì†íŒ¨ í•œ ì¹¸ì„ êµì²´í–ˆì„ ë•Œ íšŸìˆ˜ë¥¼ ê¸°ë¡í•œë‹¤.
     public static void RecordCardSwap()
     {
         CardSwapCount++;
     }
 
-    // ÀÌ¹ø °ø°İÀÇ ½ÇÁ¦ ÇÇÇØ¸¦ ´©ÀûÇÏ°í, ÃÖ°í ±â·ÏÀÌ¸é ÃÖ´ë ÇÇÇØµµ °»½ÅÇÑ´Ù.
+    // ì´ë²ˆ ê³µê²©ì˜ ì‹¤ì œ í”¼í•´ë¥¼ ëˆ„ì í•˜ê³ , ìµœê³  ê¸°ë¡ì´ë©´ ìµœëŒ€ í”¼í•´ë„ ê°±ì‹ í•œë‹¤.
     public static void RecordDamage(int amount)
     {
         int damage = Mathf.Max(0, amount);
 
         TotalDamage += damage;
         MaxDamage = Mathf.Max(MaxDamage, damage);
+    }
+
+    // ì´ì–´í•˜ê¸° ì‹œ ì´ì „ ì „íˆ¬ì˜ í†µê³„ë¥¼ ë˜ì‚´ë¦°ë‹¤.
+    public static void Restore(int swaps, int total, int max)
+    {
+        CardSwapCount = swaps;
+        TotalDamage = total;
+        MaxDamage = max;
     }
 }

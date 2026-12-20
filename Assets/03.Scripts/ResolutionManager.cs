@@ -22,6 +22,11 @@ public class ResolutionManager : MonoBehaviour
     // 설정을 열 때 현재 화면 상태를 표시하고 토글 입력을 연결한다.
     private void OnEnable()
     {
+        if (Application.isMobilePlatform)
+        {
+            SetupMobile();
+            return;
+        }
         selectedSize = new Vector2Int(Screen.width, Screen.height);
         selectedMode = Screen.fullScreenMode;
         int index = System.Array.IndexOf(resolutions, selectedSize);
@@ -41,6 +46,12 @@ public class ResolutionManager : MonoBehaviour
     // 설정을 다시 열었을 때 같은 클릭이 두 번 처리되지 않게 한다.
     private void OnDisable()
     {
+        if (Application.isMobilePlatform)
+        {
+            if (fullscreenToggle) fullscreenToggle.onValueChanged.RemoveListener(SetFastMode);
+            if (windowedToggle) windowedToggle.onValueChanged.RemoveListener(SetVibration);
+            return;
+        }
         if (fullscreenToggle != null)
             fullscreenToggle.onValueChanged.RemoveListener(SelectFullscreen);
         if (windowedToggle != null)
@@ -50,6 +61,14 @@ public class ResolutionManager : MonoBehaviour
     // 기존 드롭다운 연결을 통해 선택한 해상도를 적용한다.
     public void ChangeResolution(int index)
     {
+        if (Application.isMobilePlatform)
+        {
+            if (index < 0 || index >= QualitySettings.names.Length) return;
+            QualitySettings.SetQualityLevel(index);
+            PlayerPrefs.SetInt("Mobile.Quality", index);
+            PlayerPrefs.Save();
+            return;
+        }
         if (index < 0 || index >= resolutions.Length)
             return;
 
@@ -81,5 +100,55 @@ public class ResolutionManager : MonoBehaviour
     private void ApplyDisplaySettings()
     {
         Screen.SetResolution(selectedSize.x, selectedSize.y, selectedMode);
+    }
+
+    // 모바일에서는 같은 패널을 그래픽 품질, 프레임, 진동 설정으로 사용한다.
+    private void SetupMobile()
+    {
+        var title = transform.parent.Find("VideoTitle");
+        if (title && title.TryGetComponent(out TMP_Text label)) label.text = "Quality";
+        if (TryGetComponent(out TMP_Dropdown dropdown))
+        {
+            dropdown.ClearOptions();
+            dropdown.AddOptions(new System.Collections.Generic.List<string>(QualitySettings.names));
+            dropdown.SetValueWithoutNotify(QualitySettings.GetQualityLevel());
+            dropdown.RefreshShownValue();
+        }
+        ConfigureToggle(fullscreenToggle, "60 FPS", Application.targetFrameRate == 60, SetFastMode);
+        ConfigureToggle(windowedToggle, "Vibration", PlayerPrefs.GetInt("Mobile.Vibrate", 0) == 1, SetVibration);
+    }
+
+    // 두 토글을 독립적으로 선택할 수 있게 기존 그룹 연결을 해제한다.
+    private static void ConfigureToggle(Toggle toggle, string title, bool value,
+        UnityEngine.Events.UnityAction<bool> changed)
+    {
+        if (!toggle) return;
+        toggle.group = null;
+        var label = toggle.GetComponentInChildren<Text>(true);
+        if (label)
+        {
+            label.text = title;
+            label.resizeTextForBestFit = true;
+            label.resizeTextMinSize = 12;
+            label.resizeTextMaxSize = 30;
+            label.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 46);
+        }
+        toggle.SetIsOnWithoutNotify(value);
+        toggle.onValueChanged.AddListener(changed);
+    }
+
+    // 60 FPS를 끄면 전력 소모를 줄이기 위해 30 FPS로 제한한다.
+    private static void SetFastMode(bool fast)
+    {
+        Application.targetFrameRate = fast ? 60 : 30;
+        PlayerPrefs.SetInt("Mobile.FPS", Application.targetFrameRate);
+        PlayerPrefs.Save();
+    }
+
+    private static void SetVibration(bool enabled)
+    {
+        PlayerPrefs.SetInt("Mobile.Vibrate", enabled ? 1 : 0);
+        PlayerPrefs.Save();
+        if (enabled) Handheld.Vibrate();
     }
 }

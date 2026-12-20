@@ -47,6 +47,7 @@ public class BattleResultManager : MonoBehaviour
 
         IsBattleEnded = true;  // 이번 전투가 끝났다고 기록해 이후의 승패 요청을 막는다.
 
+        if (MapView.IsBossBattle) MapView.ClearCheckpoint();
         if (eventVictoryBonus > 0)
             PlayerDataManager.GetOrCreate().GrantVictoryHealth(eventVictoryBonus);
 
@@ -61,6 +62,7 @@ public class BattleResultManager : MonoBehaviour
 
         IsBattleEnded = true;  // 이번 전투가 끝났다고 기록해 이후의 승패 요청을 막는다.
 
+        MapView.ClearCheckpoint();
         ShowPanel(defeatPanel);  // 플레이어가 쓰러지면 패배 패널을 표시한다.
         StartCoroutine(MoveToDefeatScene());  // 패배 패널을 보여준 뒤 패배 씬으로 이동하는 작업을 시작한다.
     }

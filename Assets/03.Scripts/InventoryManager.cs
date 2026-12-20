@@ -191,4 +191,8 @@ public class InventoryManager : MonoBehaviour
         // 모든 아이템이 정상적으로 저장되었음을 반환한다.
         return true;
     }
+
+    // 슬롯의 빈칸을 보존하면서 저장 및 복원한다.
+    public static GameObject[] Snapshot() => (GameObject[])savedItemPrefabs.Clone();
+    public static void Restore(GameObject[] items) => savedItemPrefabs = items;
 }

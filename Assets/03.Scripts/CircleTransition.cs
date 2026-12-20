@@ -5,79 +5,80 @@ using UnityEngine.SceneManagement;
 
 public class CircleTransition : MaskableGraphic
 {
-    // °ÔÀÓ ÀüÃ¼¿¡¼­ ÇÏ³ªÀÇ È­¸é ÀüÈ¯ ¿ÀºêÁ§Æ®¸¸ »ç¿ëÇÑ´Ù.
+    // ê²Œì„ ì „ì²´ì—ì„œ í•˜ë‚˜ì˜ í™”ë©´ ì „í™˜ ì˜¤ë¸Œì íŠ¸ë§Œ ì‚¬ìš©í•œë‹¤.
     private static CircleTransition instance;
 
-    // È­¸éÀÌ ´İÈ÷°í ¿­¸®´Â ½Ã°£À» ¼³Á¤ÇÑ´Ù.
+    // í™”ë©´ì´ ë‹«íˆê³  ì—´ë¦¬ëŠ” ì‹œê°„ì„ ì„¤ì •í•œë‹¤.
     private const float fadeOutTime = 0.45f;
     private const float fadeInTime = 0.7f;
 
-    // È­¸éÀÌ ¿ÏÀüÈ÷ °Ë°Ô º¯ÇÑ µÚ À¯ÁöÇÒ ½Ã°£ÀÌ´Ù.
+    // í™”ë©´ì´ ì™„ì „íˆ ê²€ê²Œ ë³€í•œ ë’¤ ìœ ì§€í•  ì‹œê°„ì´ë‹¤.
     private const float blackScreenTime = 0.25f;
 
-    // ¿øÀÇ ºÎµå·¯¿òÀ» °áÁ¤ÇÏ´Â ²ÀÁşÁ¡ °³¼öÀÌ´Ù.
+    // ì›ì˜ ë¶€ë“œëŸ¬ì›€ì„ ê²°ì •í•˜ëŠ” ê¼­ì§“ì  ê°œìˆ˜ì´ë‹¤.
     private const int segments = 128;
 
-    // ¿øÀÇ ÇöÀç Å©±â¸¦ °ü¸®ÇÑ´Ù.
-    // 1ÀÌ¸é È­¸é ÀüÃ¼°¡ º¸ÀÌ°í 0ÀÌ¸é °ËÀº È­¸éÀÌ µÈ´Ù.
+    // ì›ì˜ í˜„ì¬ í¬ê¸°ë¥¼ ê´€ë¦¬í•œë‹¤.
+    // 1ì´ë©´ í™”ë©´ ì „ì²´ê°€ ë³´ì´ê³  0ì´ë©´ ê²€ì€ í™”ë©´ì´ ëœë‹¤.
     private float circleSize = 1f;
 
-    // ÇöÀç ¾À ÀüÈ¯ÀÌ ÁøÇà ÁßÀÎÁö È®ÀÎÇÑ´Ù.
+    // í˜„ì¬ ì”¬ ì „í™˜ì´ ì§„í–‰ ì¤‘ì¸ì§€ í™•ì¸í•œë‹¤.
     private bool isTransitioning;
+    public static bool Busy => instance != null && instance.isTransitioning;
 
-    // ´Ù¸¥ ½ºÅ©¸³Æ®¿¡¼­ ¾À ÀüÈ¯À» ¿äÃ»ÇÒ ¶§ »ç¿ëÇÏ´Â ¸Ş¼­µåÀÌ´Ù.
+    // ë‹¤ë¥¸ ìŠ¤í¬ë¦½íŠ¸ì—ì„œ ì”¬ ì „í™˜ì„ ìš”ì²­í•  ë•Œ ì‚¬ìš©í•˜ëŠ” ë©”ì„œë“œì´ë‹¤.
     public static void LoadScene(string sceneName)
     {
-        // ¾ÀÀÌ ºôµå ¸ñ·Ï¿¡ µî·ÏµÇ¾î ÀÖ´ÂÁö È®ÀÎÇÑ´Ù.
+        // ì”¬ì´ ë¹Œë“œ ëª©ë¡ì— ë“±ë¡ë˜ì–´ ìˆëŠ”ì§€ í™•ì¸í•œë‹¤.
         if (!Application.CanStreamedLevelBeLoaded(sceneName))
         {
-            Debug.LogError("¾ÀÀ» ºÒ·¯¿Ã ¼ö ¾ø½À´Ï´Ù: " + sceneName);
+            Debug.LogError("ì”¬ì„ ë¶ˆëŸ¬ì˜¬ ìˆ˜ ì—†ìŠµë‹ˆë‹¤: " + sceneName);
             return;
         }
 
-        // È­¸é ÀüÈ¯ ¿ÀºêÁ§Æ®°¡ ¾ø´Ù¸é ÀÚµ¿À¸·Î »ı¼ºÇÑ´Ù.
+        // í™”ë©´ ì „í™˜ ì˜¤ë¸Œì íŠ¸ê°€ ì—†ë‹¤ë©´ ìë™ìœ¼ë¡œ ìƒì„±í•œë‹¤.
         if (instance == null)
             CreateTransition();
 
-        // ÀÌ¹Ì ÀüÈ¯ ÁßÀÌ¶ó¸é Áßº¹ ¿äÃ»À» ¹æÁöÇÑ´Ù.
+        // ì´ë¯¸ ì „í™˜ ì¤‘ì´ë¼ë©´ ì¤‘ë³µ ìš”ì²­ì„ ë°©ì§€í•œë‹¤.
         if (instance.isTransitioning)
             return;
 
-        // ¿øÇü È­¸é ÀüÈ¯À» ½ÃÀÛÇÑ´Ù.
+        // ì›í˜• í™”ë©´ ì „í™˜ì„ ì‹œì‘í•œë‹¤.
         instance.StartCoroutine(instance.TransitionRoutine(sceneName));
     }
 
-    // È­¸é ÀüÈ¯¿¡ »ç¿ëÇÒ Canvas¿Í ¿øÇü UI¸¦ ÀÚµ¿À¸·Î »ı¼ºÇÑ´Ù.
+    // í™”ë©´ ì „í™˜ì— ì‚¬ìš©í•  Canvasì™€ ì›í˜• UIë¥¼ ìë™ìœ¼ë¡œ ìƒì„±í•œë‹¤.
     private static void CreateTransition()
     {
-        // È­¸é ÀüÈ¯ Àü¿ë Canvas¸¦ »ı¼ºÇÑ´Ù.
+        // í™”ë©´ ì „í™˜ ì „ìš© Canvasë¥¼ ìƒì„±í•œë‹¤.
         GameObject canvasObject = new GameObject("TransitionCanvas");
 
         Canvas canvas = canvasObject.AddComponent<Canvas>();
 
-        // È­¸é ÀüÃ¼¿¡ UI¸¦ Ç¥½ÃÇÏµµ·Ï ¼³Á¤ÇÑ´Ù.
+        // í™”ë©´ ì „ì²´ì— UIë¥¼ í‘œì‹œí•˜ë„ë¡ ì„¤ì •í•œë‹¤.
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
 
-        // ´Ù¸¥ UIº¸´Ù ¾Õ¿¡ Ç¥½ÃÇÑ´Ù.
+        // ë‹¤ë¥¸ UIë³´ë‹¤ ì•ì— í‘œì‹œí•œë‹¤.
         canvas.sortingOrder = 32767;
 
-        // È­¸é ÀüÈ¯ Áß UI Å¬¸¯À» Â÷´ÜÇÒ ¼ö ÀÖµµ·Ï ¼³Á¤ÇÑ´Ù.
+        // í™”ë©´ ì „í™˜ ì¤‘ UI í´ë¦­ì„ ì°¨ë‹¨í•  ìˆ˜ ìˆë„ë¡ ì„¤ì •í•œë‹¤.
         canvasObject.AddComponent<GraphicRaycaster>();
 
-        // ¾ÀÀ» ÀÌµ¿ÇØµµ È­¸é ÀüÈ¯ ¿ÀºêÁ§Æ®°¡ À¯ÁöµÇµµ·Ï ÇÑ´Ù.
+        // ì”¬ì„ ì´ë™í•´ë„ í™”ë©´ ì „í™˜ ì˜¤ë¸Œì íŠ¸ê°€ ìœ ì§€ë˜ë„ë¡ í•œë‹¤.
         DontDestroyOnLoad(canvasObject);
 
-        // ¿øÇü ÀüÈ¯ È¿°ú¸¦ ±×¸± UI ¿ÀºêÁ§Æ®¸¦ »ı¼ºÇÑ´Ù.
+        // ì›í˜• ì „í™˜ íš¨ê³¼ë¥¼ ê·¸ë¦´ UI ì˜¤ë¸Œì íŠ¸ë¥¼ ìƒì„±í•œë‹¤.
         GameObject circleObject = new GameObject(
             "CircleTransition",
             typeof(RectTransform),
             typeof(CanvasRenderer)
         );
 
-        // »ı¼ºÇÑ ¿ÀºêÁ§Æ®¸¦ Canvas ¾Æ·¡¿¡ ¹èÄ¡ÇÑ´Ù.
+        // ìƒì„±í•œ ì˜¤ë¸Œì íŠ¸ë¥¼ Canvas ì•„ë˜ì— ë°°ì¹˜í•œë‹¤.
         circleObject.transform.SetParent(canvasObject.transform, false);
 
-        // È­¸é ÀüÃ¼ Å©±â¿¡ ¸Â°Ô RectTransformÀ» ¼³Á¤ÇÑ´Ù.
+        // í™”ë©´ ì „ì²´ í¬ê¸°ì— ë§ê²Œ RectTransformì„ ì„¤ì •í•œë‹¤.
         RectTransform rect = circleObject.GetComponent<RectTransform>();
 
         rect.anchorMin = Vector2.zero;
@@ -86,118 +87,118 @@ public class CircleTransition : MaskableGraphic
         rect.offsetMax = Vector2.zero;
         rect.pivot = new Vector2(0.5f, 0.5f);
 
-        // ¿øÇü ÀüÈ¯ È¿°ú¸¦ ´ã´çÇÏ´Â ½ºÅ©¸³Æ®¸¦ Ãß°¡ÇÑ´Ù.
+        // ì›í˜• ì „í™˜ íš¨ê³¼ë¥¼ ë‹´ë‹¹í•˜ëŠ” ìŠ¤í¬ë¦½íŠ¸ë¥¼ ì¶”ê°€í•œë‹¤.
         instance = circleObject.AddComponent<CircleTransition>();
 
-        // È­¸éÀ» µ¤À» »ö»óÀ» °ËÀº»öÀ¸·Î ¼³Á¤ÇÑ´Ù.
+        // í™”ë©´ì„ ë®ì„ ìƒ‰ìƒì„ ê²€ì€ìƒ‰ìœ¼ë¡œ ì„¤ì •í•œë‹¤.
         instance.color = Color.black;
 
-        // Æò¼Ò¿¡´Â Å¬¸¯À» ¹æÇØÇÏÁö ¾Êµµ·Ï ÇÑ´Ù.
+        // í‰ì†Œì—ëŠ” í´ë¦­ì„ ë°©í•´í•˜ì§€ ì•Šë„ë¡ í•œë‹¤.
         instance.raycastTarget = false;
     }
 
-    // ÆäÀÌµå¾Æ¿ô, ¾À ·Îµù, ÆäÀÌµåÀÎÀ» ¼ø¼­´ë·Î ½ÇÇàÇÑ´Ù.
+    // í˜ì´ë“œì•„ì›ƒ, ì”¬ ë¡œë”©, í˜ì´ë“œì¸ì„ ìˆœì„œëŒ€ë¡œ ì‹¤í–‰í•œë‹¤.
     private IEnumerator TransitionRoutine(string sceneName)
     {
-        // ¾À ÀüÈ¯ ÁßÀÌ¶ó´Â »óÅÂ¸¦ ±â·ÏÇÑ´Ù.
+        // ì”¬ ì „í™˜ ì¤‘ì´ë¼ëŠ” ìƒíƒœë¥¼ ê¸°ë¡í•œë‹¤.
         isTransitioning = true;
 
-        // ÀüÈ¯ Áß µÚ¿¡ ÀÖ´Â UI°¡ Å¬¸¯µÇ´Â °ÍÀ» ¹æÁöÇÑ´Ù.
+        // ì „í™˜ ì¤‘ ë’¤ì— ìˆëŠ” UIê°€ í´ë¦­ë˜ëŠ” ê²ƒì„ ë°©ì§€í•œë‹¤.
         raycastTarget = true;
 
-        // È­¸é °¡ÀåÀÚ¸®ºÎÅÍ Áß¾ÓÀ¸·Î ¿øÀ» Ãà¼ÒÇÑ´Ù.
+        // í™”ë©´ ê°€ì¥ìë¦¬ë¶€í„° ì¤‘ì•™ìœ¼ë¡œ ì›ì„ ì¶•ì†Œí•œë‹¤.
         yield return StartCoroutine(FadeCircle(1f, 0f, fadeOutTime));
 
-        // È­¸éÀÌ ¿ÏÀüÈ÷ °Ë°Ô µ¤ÀÎ »óÅÂ¸¦ Àá½Ã À¯ÁöÇÑ´Ù.
+        // í™”ë©´ì´ ì™„ì „íˆ ê²€ê²Œ ë®ì¸ ìƒíƒœë¥¼ ì ì‹œ ìœ ì§€í•œë‹¤.
         yield return new WaitForSecondsRealtime(blackScreenTime);
 
-        // ´ÙÀ½ ¾ÀÀ» ºñµ¿±â ¹æ½ÄÀ¸·Î ºÒ·¯¿Â´Ù.
+        // ë‹¤ìŒ ì”¬ì„ ë¹„ë™ê¸° ë°©ì‹ìœ¼ë¡œ ë¶ˆëŸ¬ì˜¨ë‹¤.
         AsyncOperation operation = SceneManager.LoadSceneAsync(sceneName);
 
-        // ´ÙÀ½ ¾ÀÀÇ ·ÎµùÀÌ ¿Ï·áµÉ ¶§±îÁö ±â´Ù¸°´Ù.
+        // ë‹¤ìŒ ì”¬ì˜ ë¡œë”©ì´ ì™„ë£Œë  ë•Œê¹Œì§€ ê¸°ë‹¤ë¦°ë‹¤.
         if (operation != null)
             yield return operation;
 
-        // »õ ¾ÀÀÇ ÃÊ±â UI°¡ ÁØºñµÉ ½Ã°£À» ÇÑ ÇÁ·¹ÀÓ È®º¸ÇÑ´Ù.
+        // ìƒˆ ì”¬ì˜ ì´ˆê¸° UIê°€ ì¤€ë¹„ë  ì‹œê°„ì„ í•œ í”„ë ˆì„ í™•ë³´í•œë‹¤.
         yield return null;
 
-        // È­¸é Áß¾Ó¿¡¼­ ¹Ù±ùÂÊÀ¸·Î ¿øÀ» È®´ëÇÑ´Ù.
+        // í™”ë©´ ì¤‘ì•™ì—ì„œ ë°”ê¹¥ìª½ìœ¼ë¡œ ì›ì„ í™•ëŒ€í•œë‹¤.
         yield return StartCoroutine(FadeCircle(0f, 1f, fadeInTime));
 
-        // È­¸é ÀüÈ¯ÀÌ ³¡³µÀ¸¹Ç·Î UI Å¬¸¯À» ´Ù½Ã Çã¿ëÇÑ´Ù.
+        // í™”ë©´ ì „í™˜ì´ ëë‚¬ìœ¼ë¯€ë¡œ UI í´ë¦­ì„ ë‹¤ì‹œ í—ˆìš©í•œë‹¤.
         raycastTarget = false;
 
-        // ´ÙÀ½ ¾À ÀüÈ¯À» ¿äÃ»ÇÒ ¼ö ÀÖµµ·Ï ÇÑ´Ù.
+        // ë‹¤ìŒ ì”¬ ì „í™˜ì„ ìš”ì²­í•  ìˆ˜ ìˆë„ë¡ í•œë‹¤.
         isTransitioning = false;
     }
 
-    // ¿øÀÇ Å©±â¸¦ ÀÏÁ¤ ½Ã°£ µ¿¾È ºÎµå·´°Ô º¯°æÇÑ´Ù.
+    // ì›ì˜ í¬ê¸°ë¥¼ ì¼ì • ì‹œê°„ ë™ì•ˆ ë¶€ë“œëŸ½ê²Œ ë³€ê²½í•œë‹¤.
     private IEnumerator FadeCircle(float start, float end, float duration)
     {
-        // ¾Ö´Ï¸ŞÀÌ¼ÇÀÇ °æ°ú ½Ã°£À» ÃÊ±âÈ­ÇÑ´Ù.
+        // ì• ë‹ˆë©”ì´ì…˜ì˜ ê²½ê³¼ ì‹œê°„ì„ ì´ˆê¸°í™”í•œë‹¤.
         float elapsed = 0f;
 
         while (elapsed < duration)
         {
-            // °ÔÀÓÀÌ ÀÏ½ÃÁ¤ÁöµÇ¾î ÀÖ¾îµµ ¾Ö´Ï¸ŞÀÌ¼ÇÀ» ÁøÇàÇÑ´Ù.
+            // ê²Œì„ì´ ì¼ì‹œì •ì§€ë˜ì–´ ìˆì–´ë„ ì• ë‹ˆë©”ì´ì…˜ì„ ì§„í–‰í•œë‹¤.
             elapsed += Time.unscaledDeltaTime;
 
-            // ÇöÀç ¾Ö´Ï¸ŞÀÌ¼ÇÀÇ ÁøÇà·üÀ» °è»êÇÑ´Ù.
+            // í˜„ì¬ ì• ë‹ˆë©”ì´ì…˜ì˜ ì§„í–‰ë¥ ì„ ê³„ì‚°í•œë‹¤.
             float progress = Mathf.Clamp01(elapsed / duration);
 
-            // ½ÃÀÛ°ú ³¡ºÎºĞÀÌ ºÎµå·´°Ô ¿òÁ÷ÀÌµµ·Ï º¸Á¤ÇÑ´Ù.
+            // ì‹œì‘ê³¼ ëë¶€ë¶„ì´ ë¶€ë“œëŸ½ê²Œ ì›€ì§ì´ë„ë¡ ë³´ì •í•œë‹¤.
             float smooth = Mathf.SmoothStep(0f, 1f, progress);
 
-            // ¿øÀÇ Å©±â¸¦ º¯°æÇÑ´Ù.
+            // ì›ì˜ í¬ê¸°ë¥¼ ë³€ê²½í•œë‹¤.
             circleSize = Mathf.Lerp(start, end, smooth);
 
-            // º¯°æµÈ ¿øÀÇ Å©±â¿¡ ¸Â°Ô UI¸¦ ´Ù½Ã ±×¸°´Ù.
+            // ë³€ê²½ëœ ì›ì˜ í¬ê¸°ì— ë§ê²Œ UIë¥¼ ë‹¤ì‹œ ê·¸ë¦°ë‹¤.
             SetVerticesDirty();
 
             yield return null;
         }
 
-        // ¾Ö´Ï¸ŞÀÌ¼ÇÀÌ ³¡³ª¸é Á¤È®ÇÑ ÃÖÁ¾ Å©±â¸¦ Àû¿ëÇÑ´Ù.
+        // ì• ë‹ˆë©”ì´ì…˜ì´ ëë‚˜ë©´ ì •í™•í•œ ìµœì¢… í¬ê¸°ë¥¼ ì ìš©í•œë‹¤.
         circleSize = end;
         SetVerticesDirty();
     }
 
-    // Áß¾Ó¿¡ ¿øÇü ±¸¸ÛÀÌ ¶Õ¸° °ËÀº»ö UI¸¦ ±×¸°´Ù.
+    // ì¤‘ì•™ì— ì›í˜• êµ¬ë©ì´ ëš«ë¦° ê²€ì€ìƒ‰ UIë¥¼ ê·¸ë¦°ë‹¤.
     protected override void OnPopulateMesh(VertexHelper vh)
     {
-        // ÀÌÀü¿¡ ±×·ÁÁø µµÇüÀ» ÃÊ±âÈ­ÇÑ´Ù.
+        // ì´ì „ì— ê·¸ë ¤ì§„ ë„í˜•ì„ ì´ˆê¸°í™”í•œë‹¤.
         vh.Clear();
 
-        // È­¸éÀÌ ¿ÏÀüÈ÷ ¿­¸° »óÅÂ¿¡¼­´Â µµÇüÀ» ±×¸®Áö ¾Ê´Â´Ù.
+        // í™”ë©´ì´ ì™„ì „íˆ ì—´ë¦° ìƒíƒœì—ì„œëŠ” ë„í˜•ì„ ê·¸ë¦¬ì§€ ì•ŠëŠ”ë‹¤.
         if (circleSize >= 1f)
             return;
 
-        // ÇöÀç È­¸éÀÇ Å©±â¿Í Áß½É À§Ä¡¸¦ °¡Á®¿Â´Ù.
+        // í˜„ì¬ í™”ë©´ì˜ í¬ê¸°ì™€ ì¤‘ì‹¬ ìœ„ì¹˜ë¥¼ ê°€ì ¸ì˜¨ë‹¤.
         Rect rect = rectTransform.rect;
         Vector2 center = rect.center;
 
-        // ÇØ»óµµ¿Í °ü°è¾øÀÌ È­¸é ¸ğ¼­¸®±îÁö µ¤À» ¼ö ÀÖ´Â ¹İÁö¸§À» °è»êÇÑ´Ù.
+        // í•´ìƒë„ì™€ ê´€ê³„ì—†ì´ í™”ë©´ ëª¨ì„œë¦¬ê¹Œì§€ ë®ì„ ìˆ˜ ìˆëŠ” ë°˜ì§€ë¦„ì„ ê³„ì‚°í•œë‹¤.
         float maxRadius = rect.size.magnitude * 0.51f;
 
-        // Áß¾Ó¿¡ ¶Õ·Á ÀÖ´Â ¿øÀÇ ¹İÁö¸§À» °è»êÇÑ´Ù.
+        // ì¤‘ì•™ì— ëš«ë ¤ ìˆëŠ” ì›ì˜ ë°˜ì§€ë¦„ì„ ê³„ì‚°í•œë‹¤.
         float innerRadius = maxRadius * circleSize;
 
-        // È­¸é ÀüÃ¼¸¦ ÃæºĞÈ÷ µ¤À» ¹Ù±ùÂÊ ¹İÁö¸§À» ¼³Á¤ÇÑ´Ù.
+        // í™”ë©´ ì „ì²´ë¥¼ ì¶©ë¶„íˆ ë®ì„ ë°”ê¹¥ìª½ ë°˜ì§€ë¦„ì„ ì„¤ì •í•œë‹¤.
         float outerRadius = maxRadius * 1.1f;
 
-        // ¿øÀ» ±¸¼ºÇÏ´Â ²ÀÁşÁ¡À» »ı¼ºÇÑ´Ù.
+        // ì›ì„ êµ¬ì„±í•˜ëŠ” ê¼­ì§“ì ì„ ìƒì„±í•œë‹¤.
         for (int i = 0; i < segments; i++)
         {
-            // ÇöÀç ²ÀÁşÁ¡ÀÇ °¢µµ¸¦ °è»êÇÑ´Ù.
+            // í˜„ì¬ ê¼­ì§“ì ì˜ ê°ë„ë¥¼ ê³„ì‚°í•œë‹¤.
             float angle = i * Mathf.PI * 2f / segments;
 
-            // ÇØ´ç °¢µµÀÇ ¹æÇâÀ» °è»êÇÑ´Ù.
+            // í•´ë‹¹ ê°ë„ì˜ ë°©í–¥ì„ ê³„ì‚°í•œë‹¤.
             Vector2 direction = new Vector2(
                 Mathf.Cos(angle),
                 Mathf.Sin(angle)
             );
 
-            // ¾ÈÂÊ ¿ø°ú ¹Ù±ùÂÊ ¿øÀÇ ²ÀÁşÁ¡À» »ı¼ºÇÑ´Ù.
+            // ì•ˆìª½ ì›ê³¼ ë°”ê¹¥ìª½ ì›ì˜ ê¼­ì§“ì ì„ ìƒì„±í•œë‹¤.
             Vector2 innerPoint = center + direction * innerRadius;
             Vector2 outerPoint = center + direction * outerRadius;
 
@@ -205,7 +206,7 @@ public class CircleTransition : MaskableGraphic
             vh.AddVert(outerPoint, color, Vector2.zero);
         }
 
-        // »ı¼ºÇÑ ²ÀÁşÁ¡µéÀ» »ï°¢ÇüÀ¸·Î ¿¬°áÇÏ¿© °ËÀº»ö ¿µ¿ªÀ» ¸¸µç´Ù.
+        // ìƒì„±í•œ ê¼­ì§“ì ë“¤ì„ ì‚¼ê°í˜•ìœ¼ë¡œ ì—°ê²°í•˜ì—¬ ê²€ì€ìƒ‰ ì˜ì—­ì„ ë§Œë“ ë‹¤.
         for (int i = 0; i < segments; i++)
         {
             int current = i * 2;

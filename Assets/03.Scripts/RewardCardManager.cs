@@ -270,4 +270,12 @@ public class RewardCardManager : MonoBehaviour
         if (Instance == this)
             Instance = null;
     }
+
+    // 기본 카드는 빈칸으로 기록하고 교체한 카드만 덮어쓴다.
+    public static CardData[] Snapshot() => (CardData[])savedCards.Clone();
+    public static void Restore(CardData[] cards, GameObject[] prefabs)
+    {
+        savedCards = cards;
+        savedPrefabs = prefabs;
+    }
 }
