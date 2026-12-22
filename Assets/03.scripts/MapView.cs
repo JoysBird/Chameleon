@@ -34,6 +34,19 @@ public class MapView : MonoBehaviour
     private static List<MapRoom> runRooms;
     private static MapRoom currentRoom;
     private static MapRoom pendingRoom;
+
+    // 현재 방과 실제로 지나온 순서를 따로 관리한다.
+    private static readonly List<MapRoom> route = new List<MapRoom>();
+    private readonly List<(MapRoom from, MapRoom to, Image image)> paths =
+        new List<(MapRoom, MapRoom, Image)>();
+    private readonly Dictionary<MapRoom, GameObject> checks = new Dictionary<MapRoom, GameObject>();
+
+    [Header("현재 위치 표시")]
+    [SerializeField] private Color routeColor = new Color32(255, 195, 58, 255);
+    [SerializeField] private Sprite playerMarker;
+    private RectTransform marker;
+    private Outline highlight;
+    private Vector2 markerHome;
     // 전투 씬에서 마지막으로 선택한 노드가 보스 방인지 확인한다.
     public static bool IsBossBattle
     {
@@ -55,6 +68,7 @@ public class MapView : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     public static void ResetMap()
     {
+        route.Clear();
         runRooms = null;
         currentRoom = null;
         pendingRoom = null;
@@ -151,7 +165,7 @@ public class MapView : MonoBehaviour
         {
             foreach (MapRoom nextRoom in room.NextRooms)
             {
-                DrawLine(GetRoomPosition(room), GetRoomPosition(nextRoom));
+                paths.Add((room, nextRoom, DrawLine(GetRoomPosition(room), GetRoomPosition(nextRoom))));
             }
         }
 
@@ -176,7 +190,7 @@ public class MapView : MonoBehaviour
     }
 
     // 두 방의 중간에 가느다란 Image를 놓고 통로 방향으로 회전시킨다.
-    private void DrawLine(Vector2 from, Vector2 to)
+    private Image DrawLine(Vector2 from, Vector2 to)
     {
         GameObject lineObject = new GameObject(
             "Line",
@@ -203,6 +217,7 @@ public class MapView : MonoBehaviour
         Image lineImage = lineObject.GetComponent<Image>();
         lineImage.color = lineColor;
         lineImage.raycastTarget = false;
+        return lineImage;
     }
 
     // 해당 방의 프리팹을 생성하고 클릭하면 그 방을 선택하도록 연결한다.
@@ -252,10 +267,15 @@ public class MapView : MonoBehaviour
     // 현재 방에서 선으로 연결된 다음 방만 누를 수 있도록 갱신한다.
     private void RefreshMap()
     {
-        foreach (KeyValuePair<MapRoom, Button> entry in roomButtons)
-        {
-            entry.Value.interactable = currentRoom.NextRooms.Contains(entry.Key);
-        }
+        // 맵에 복귀한 방과 즉시 처리되는 회복 방을 같은 방식으로 기록한다.
+        if (route.Count == 0 || route[route.Count - 1] != currentRoom)
+            route.Add(currentRoom);
+
+        foreach (var entry in roomButtons)
+            UpdateRoom(entry.Key, entry.Value);
+
+        UpdatePaths();
+        MoveMarker();
 
         // 지도에 복귀하면 현재 방이 보이도록 가로 스크롤을 맞춘다.
         Canvas.ForceUpdateCanvases();
@@ -323,7 +343,7 @@ public class MapView : MonoBehaviour
 
         loadingRoom = true;
         pendingRoom = room;
-         CircleTransition.LoadScene(sceneName);
+        CircleTransition.LoadScene(sceneName);
     }
 
     // 완료된 방만 저장한다. 전투와 이벤트 도중에는 마지막 지도 상태를 유지한다.
@@ -332,7 +352,7 @@ public class MapView : MonoBehaviour
     [System.Serializable]
     private class Checkpoint
     {
-        public int[] types, edges;
+        public int[] types, edges, visited;
         public int room, hp, maxHP, swaps, total, best;
         public string[] cards, items;
     }
@@ -360,9 +380,13 @@ public class MapView : MonoBehaviour
         {
             types = new int[runRooms.Count],
             edges = new int[runRooms.Count],
+            visited = route.ConvertAll(room => runRooms.IndexOf(room)).ToArray(),
             room = runRooms.IndexOf(currentRoom),
-            hp = player.CurrentHP, maxHP = player.MaxHP,
-            swaps = RunStats.CardSwapCount, total = RunStats.TotalDamage, best = RunStats.MaxDamage,
+            hp = player.CurrentHP,
+            maxHP = player.MaxHP,
+            swaps = RunStats.CardSwapCount,
+            total = RunStats.TotalDamage,
+            best = RunStats.MaxDamage,
             cards = System.Array.ConvertAll(RewardCardManager.Snapshot(), c => c ? c.name : ""),
             items = System.Array.ConvertAll(InventoryManager.Snapshot(), i => i ? i.name : "")
         };
@@ -439,6 +463,24 @@ public class MapView : MonoBehaviour
         if (!apply) return true;
 
         // 모든 참조를 찾은 뒤 한 번에 원정을 복구한다.
+        // 예전 저장에는 경로가 없다. 검증되지 않은 과거 이동은 추측하지 않는다.
+        route.Clear();
+        if (data.visited != null && data.visited.Length <= count)
+        {
+            foreach (int index in data.visited)
+            {
+                if (index < 0 || index >= count ||
+                    (route.Count > 0 && !route[route.Count - 1].NextRooms.Contains(rooms[index])))
+                {
+                    route.Clear();
+                    break;
+                }
+                route.Add(rooms[index]);
+            }
+        }
+        if (route.Count > 0 && route[route.Count - 1] != rooms[data.room])
+            route.Clear();
+
         runRooms = rooms;
         currentRoom = rooms[data.room];
         pendingRoom = null;
@@ -449,5 +491,114 @@ public class MapView : MonoBehaviour
         InventoryManager.Restore(items);
         RunStats.Restore(data.swaps, data.total, data.best);
         return true;
+    }
+
+    // 방문 표시와 위치 화살표는 UI 이벤트를 가로채지 않는다.
+    private Image AddSymbol(Transform parent, string label, Vector2 position, Vector2 size, float angle)
+    {
+        var obj = new GameObject(label, typeof(RectTransform), typeof(Image));
+        var image = obj.GetComponent<Image>();
+        image.raycastTarget = false;
+        image.color = routeColor;
+        var rect = image.rectTransform;
+        rect.SetParent(parent, false);
+        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = position;
+        rect.sizeDelta = size;
+        rect.localRotation = Quaternion.Euler(0, 0, angle);
+        return image;
+    }
+
+    // 현재 방은 금색 외곽선, 지나온 방은 체크, 선택 가능한 방은 밝은 원색으로 표시한다.
+    private void UpdateRoom(MapRoom room, Button button)
+    {
+        bool here = room == currentRoom;
+        bool next = currentRoom.NextRooms.Contains(room);
+        bool visited = !here && route.Contains(room);
+        var colors = button.colors;
+        colors.fadeDuration = 0f;
+        colors.disabledColor = here ? Color.white : (visited
+            ? new Color(0.82f, 0.82f, 0.82f, 0.93f)
+            : new Color(0.62f, 0.62f, 0.62f, 0.55f));
+        button.colors = colors;
+        button.interactable = next;
+        button.transform.localScale = Vector3.one * (here ? 1.12f : 1f);
+
+        if (visited && !checks.ContainsKey(room))
+        {
+            var badge = AddSymbol(button.transform, "Visited", new Vector2(0.33f, -0.33f) * nodeSize,
+                Vector2.one * (nodeSize * 0.31f), 0);
+            badge.color = new Color(0.09f, 0.065f, 0.04f, 0.97f);
+            AddSymbol(badge.transform, "Short", new Vector2(-0.052f, -0.022f) * nodeSize,
+                new Vector2(0.1f, 0.035f) * nodeSize, -45);
+            AddSymbol(badge.transform, "Long", new Vector2(0.033f, 0.002f) * nodeSize,
+                new Vector2(0.18f, 0.035f) * nodeSize, 48);
+            checks.Add(room, badge.gameObject);
+        }
+        if (checks.TryGetValue(room, out var check)) check.SetActive(visited);
+    }
+
+    // 두 방이 실제 방문 순서상 연속할 때만 금색으로 연결한다.
+    private void UpdatePaths()
+    {
+        foreach (var path in paths)
+        {
+            int i = route.IndexOf(path.from);
+            bool walked = i >= 0 && i + 1 < route.Count && route[i + 1] == path.to;
+            bool next = path.from == currentRoom;
+            path.image.color = walked ? routeColor : next ? lineColor :
+                new Color(lineColor.r, lineColor.g, lineColor.b, lineColor.a * 0.23f);
+            var rect = path.image.rectTransform;
+            rect.sizeDelta = new Vector2(rect.sizeDelta.x, lineWidth * (walked ? 2.5f : next ? 1.6f : 1f));
+        }
+    }
+
+    // 별도 이미지 없이도 V자 마커를 만든다. 스프라이트가 있으면 대신 표시한다.
+    private void MoveMarker()
+    {
+        if (highlight != null) highlight.enabled = false;
+        var button = roomButtons[currentRoom];
+        if (button.targetGraphic != null)
+        {
+            highlight = button.targetGraphic.GetComponent<Outline>();
+            if (!highlight) highlight = button.targetGraphic.gameObject.AddComponent<Outline>();
+            highlight.effectColor = routeColor;
+            highlight.effectDistance = new Vector2(4, -4);
+            highlight.enabled = true;
+        }
+        if (!marker)
+        {
+            marker = new GameObject("CurrentRoomMarker", typeof(RectTransform)).GetComponent<RectTransform>();
+            marker.SetParent(mapRoot, false);
+            marker.anchorMin = marker.anchorMax = marker.pivot = Vector2.one * 0.5f;
+            marker.sizeDelta = Vector2.one * nodeSize * 0.36f;
+            if (playerMarker)
+            {
+                var icon = AddSymbol(marker, "Portrait", Vector2.zero, marker.sizeDelta, 0);
+                icon.sprite = playerMarker;
+                icon.preserveAspect = true;
+                icon.color = Color.white;
+            }
+            else
+            {
+                foreach (int sign in new[] { -1, 1 })
+                    AddSymbol(marker, "Arrow", Vector2.right * (sign * nodeSize * 0.075f),
+                        new Vector2(0.24f, 0.065f) * nodeSize, sign * 42);
+            }
+        }
+        // 顶부가 잘릴 수 있는 좁은 행에서는 마커를 방 오른쪽에 놓는다.
+        Vector2 pos = GetRoomPosition(currentRoom);
+        bool above = mapRoot.rect.yMax - pos.y >= nodeSize * 0.97f;
+        markerHome = pos + (above ? Vector2.up : Vector2.right) * (nodeSize * 0.75f);
+        marker.localRotation = !above && !playerMarker ? Quaternion.Euler(0, 0, -90) : Quaternion.identity;
+        marker.anchoredPosition = markerHome;
+    }
+
+    // 일시 정지 중에도 위치 표시만 부드럽게 움직인다.
+    private void Update()
+    {
+        if (marker)
+            marker.anchoredPosition = markerHome + Vector2.up *
+                (nodeSize * 0.035f * Mathf.Sin(Time.unscaledTime * 3.6f));
     }
 }

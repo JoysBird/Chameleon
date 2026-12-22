@@ -11,6 +11,14 @@ public class BattleTurnManager : MonoBehaviour
     public PlayerHP player;
     public float enemyActionDelay = 0.7f;
 
+    // 연출 강도는 기존 전투 관리자에서 조절한다.
+    [Header("타격 연출")]
+    [Min(1)] public int heavyDamage = 10;
+    [Range(0f, 1.5f)] public float lungeDistance = 0.72f;
+    [Range(0f, 0.2f)] public float cameraKick = 0.07f;
+    [Range(0f, 1f)] public float impactVolume = 0.48f;
+    private BattleImpact impact;
+
     // 내 행동을 입력할 수 있는 차례인지 나타낸다.
     // 기절 중에도 턴 넘기기 버튼은 사용할 수 있어야 한다.
     public bool CanPlayCard { get; private set; } = true;
@@ -41,6 +49,7 @@ public class BattleTurnManager : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+        impact = gameObject.AddComponent<BattleImpact>();
     }
 
     // 플레이어 카드의 남은 쿨타임을 조회한다.
@@ -96,8 +105,7 @@ public class BattleTurnManager : MonoBehaviour
             readyAtTurn[card] = completedTurns + card.cooldownTurns;
 
         // 플레이어 카드의 효과를 실행하고 기존 적 행동으로 이어간다.
-        ResolveCard(card, enemy, true);
-        StartCoroutine(EnemyTurn(enemy, skills));
+        StartCoroutine(PlayerAction(card, enemy, skills));
         return true;
     }
 
@@ -115,6 +123,40 @@ public class BattleTurnManager : MonoBehaviour
 
         StartCoroutine(EnemyTurn(enemy, skills));
         return true;
+    }
+
+    // 전진과 복귀가 끝날 때까지 입력 잠금을 유지한다.
+    private IEnumerator PlayerAction(CardData card, EnemyHealth enemy, EnemyCard skills)
+    {
+        yield return Perform(card, enemy, true);
+        yield return EnemyTurn(enemy, skills);
+    }
+
+    // 공격은 전진이 끝나는 프레임에 한 번만 판정한다. 방어와 강화는 제자리에서 처리한다.
+    private IEnumerator Perform(CardData card, EnemyHealth enemy, bool mine)
+    {
+        Transform actor = mine ? player.transform : enemy.transform;
+        Transform target = mine ? enemy.transform : player.transform;
+        bool attack = card.damage > 0;
+        if (attack)
+            yield return impact.Approach(actor, target, lungeDistance, impactVolume);
+
+        if (!player || !enemy || player.IsDead || enemy.CurrentHP <= 0 ||
+            (BattleResultManager.Instance && BattleResultManager.Instance.IsBattleEnded))
+        {
+            impact.ResetPose();
+            yield break;
+        }
+
+        int before = mine ? enemy.CurrentHP : player.CurrentHP;
+        ResolveCard(card, enemy, mine);
+        int after = mine ? enemy.CurrentHP : player.CurrentHP;
+        int dealt = Mathf.Max(0, before - after);
+        bool heavy = dealt > 0 && (dealt >= heavyDamage || after == 0);
+
+        // 방어로 전부 흡수한 공격에는 붉은 타격 효과를 표시하지 않는다.
+        yield return impact.React(attack ? target : actor, mine, dealt, heavy,
+            !attack && card.block <= 0, cameraKick, impactVolume);
     }
 
     // 플레이어와 적 모두 같은 규칙으로 카드 효과를 적용한다.
@@ -227,14 +269,14 @@ public class BattleTurnManager : MonoBehaviour
         }
         else if (skills != null && skills.NextCard != null)
         {
-            ResolveCard(skills.NextCard, enemy, false);
+            yield return Perform(skills.NextCard, enemy, false);
         }
         else
         {
             Debug.LogWarning("적에게 등록된 기술이 없어 턴을 넘겨.", enemy);
         }
 
-        if (player.IsDead)
+        if (!player || player.IsDead || !enemy || enemy.CurrentHP <= 0)
             yield break;
 
         // 다음 행동이 기절로 취소될 예정이면 적 카드 예고도 숨긴다.

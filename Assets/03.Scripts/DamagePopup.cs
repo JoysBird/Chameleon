@@ -5,8 +5,8 @@ using UnityEngine;
 [RequireComponent(typeof(TextMeshProUGUI))]
 public class DamagePopup : MonoBehaviour
 {
-    // ¼ıÀÚ°¡ º¸ÀÌ´Â ½Ã°£°ú À§·Î ¶°¿À¸£´Â °Å¸®¸¦ Á¶ÀıÇÑ´Ù.
-    [Header("ÇÇÇØ ¼ıÀÚ ¿¬Ãâ")]
+    // ìˆ«ìê°€ ë³´ì´ëŠ” ì‹œê°„ê³¼ ìœ„ë¡œ ë– ì˜¤ë¥´ëŠ” ê±°ë¦¬ë¥¼ ì¡°ì ˆí•œë‹¤.
+    [Header("í”¼í•´ ìˆ«ì ì—°ì¶œ")]
     [SerializeField, Min(0.1f)] private float duration = 0.65f;
     [SerializeField, Min(0f)] private float riseDistance = 45f;
 
@@ -14,15 +14,19 @@ public class DamagePopup : MonoBehaviour
     private RectTransform rect;
     private Vector2 startPosition;
     private Coroutine animationRoutine;
+    private Vector3 baseScale;
+    private Color baseColor;
 
     private void Awake()
     {
-        // Inspector¿¡¼­ ¹èÄ¡ÇÑ À§Ä¡¸¦ ¼ıÀÚÀÇ Ãâ¹ßÁ¡À¸·Î ±â¾ïÇÑ´Ù.
+        // Inspectorì—ì„œ ë°°ì¹˜í•œ ìœ„ì¹˜ë¥¼ ìˆ«ìì˜ ì¶œë°œì ìœ¼ë¡œ ê¸°ì–µí•œë‹¤.
         label = GetComponent<TextMeshProUGUI>();
         rect = label.rectTransform;
         startPosition = rect.anchoredPosition;
+        baseScale = rect.localScale;
+        baseColor = label.color;
 
-        // ÇÇÇØ¸¦ ¹Ş±â Àü¿¡´Â ±ÛÀÚ¸¦ ¼û±â°í ¸¶¿ì½º Å¬¸¯À» Åë°ú½ÃÅ²´Ù.
+        // í”¼í•´ë¥¼ ë°›ê¸° ì „ì—ëŠ” ê¸€ìë¥¼ ìˆ¨ê¸°ê³  ë§ˆìš°ìŠ¤ í´ë¦­ì„ í†µê³¼ì‹œí‚¨ë‹¤.
         label.raycastTarget = false;
         label.enabled = false;
     }
@@ -32,29 +36,36 @@ public class DamagePopup : MonoBehaviour
         if (amount <= 0)
             return;
 
-        // ¼ıÀÚ°¡ ¶° ÀÖ´Â µµÁß ´Ù½Ã ¸ÂÀ¸¸é »õ ÇÇÇØ¸¦ ½ÃÀÛ À§Ä¡¿¡¼­ Ç¥½ÃÇÑ´Ù.
+        // ìˆ«ìê°€ ë–  ìˆëŠ” ë„ì¤‘ ë‹¤ì‹œ ë§ìœ¼ë©´ ìƒˆ í”¼í•´ë¥¼ ì‹œì‘ ìœ„ì¹˜ì—ì„œ í‘œì‹œí•œë‹¤.
         if (animationRoutine != null)
             StopCoroutine(animationRoutine);
 
         rect.anchoredPosition = startPosition;
         label.text = $"-{amount}";
+        // ê°•í•œ í”¼í•´ì—ëŠ” ë”°ëœ»í•œ ê¸ˆìƒ‰ê³¼ ë” í° ìˆ«ìë¥¼ ì‚¬ìš©í•œë‹¤.
+        var battle = BattleTurnManager.Instance;
+        bool heavy = amount >= (battle ? battle.heavyDamage : 10);
+        label.color = heavy ? new Color32(255, 195, 69, 255) : new Color32(255, 245, 231, 255);
         label.alpha = 1f;
         label.enabled = true;
 
-        animationRoutine = StartCoroutine(Animate());
+        animationRoutine = StartCoroutine(Animate(heavy));
     }
 
-    private IEnumerator Animate()
+    private IEnumerator Animate(bool heavy)
     {
         float elapsed = 0f;
 
-        // ¼ıÀÚ¸¦ À§·Î ÀÌµ¿½ÃÅ°°í ÈÄ¹İºÎ¿¡ ¼­¼­È÷ Åõ¸íÇÏ°Ô ¸¸µç´Ù.
+        // ìˆ«ìë¥¼ ìœ„ë¡œ ì´ë™ì‹œí‚¤ê³  í›„ë°˜ë¶€ì— ì„œì„œíˆ íˆ¬ëª…í•˜ê²Œ ë§Œë“ ë‹¤.
         while (elapsed < duration)
         {
             float progress = elapsed / duration;
 
-            rect.anchoredPosition =
-                startPosition + Vector2.up * (riseDistance * progress);
+            // ì²˜ìŒì— í¬ê²Œ íŠ€ì–´ ì˜¤ë¥¸ ë’¤ í¬ê¸°ë¥¼ ì¤„ì´ê³  ìœ„ìª½ìœ¼ë¡œ ê°ì† ì´ë™í•œë‹¤.
+            float pulse = 1f - Mathf.SmoothStep(0f, 1f, progress / 0.29f);
+            rect.localScale = baseScale * ((heavy ? 1.25f : 1.04f) + (heavy ? 0.72f : 0.49f) * pulse);
+            float travel = 1f - (1f - progress) * (1f - progress);
+            rect.anchoredPosition = startPosition + Vector2.up * (riseDistance * travel);
 
             label.alpha = 1f - Mathf.InverseLerp(0.5f, 1f, progress);
 
@@ -62,8 +73,22 @@ public class DamagePopup : MonoBehaviour
             elapsed += Time.deltaTime;
         }
 
-        // ´ÙÀ½ ÇÇÇØ¸¦ Ç¥½ÃÇÒ ¼ö ÀÖµµ·Ï Ã³À½ »óÅÂ·Î µ¹¸°´Ù.
+        // ë‹¤ìŒ í”¼í•´ë¥¼ í‘œì‹œí•  ìˆ˜ ìˆë„ë¡ ì²˜ìŒ ìƒíƒœë¡œ ëŒë¦°ë‹¤.
+        ResetLabel();
+    }
+
+    // ì „íˆ¬ê°€ ì¤‘ê°„ì— ë‹«í˜€ë„ ìˆ«ìì™€ í™•ëŒ€ ìƒíƒœê°€ ë‚¨ì§€ ì•Šê²Œ í•œë‹¤.
+    private void OnDisable()
+    {
+        if (animationRoutine != null) StopCoroutine(animationRoutine);
+        if (label) ResetLabel();
+    }
+
+    private void ResetLabel()
+    {
         label.enabled = false;
+        label.color = baseColor;
+        rect.localScale = baseScale;
         rect.anchoredPosition = startPosition;
         animationRoutine = null;
     }
