@@ -1991,7 +1991,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BattleTurnManager
   player: {fileID: 197097733}
   enemyActionDelay: 0.7
-  heavyDamage: 10
+  heavyDamage: 8
   lungeDistance: 1.269
   cameraKick: 0.171
   impactVolume: 0.48
