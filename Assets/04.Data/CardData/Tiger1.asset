@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b248118b74f4d647874a1db741ef755, type: 3}
+  m_Name: Tiger1
+  m_EditorClassIdentifier: Assembly-CSharp::CardData
+  damage: 5
+  block: 2
+  cooldownTurns: 4
+  lifeStealPercent: 0
+  otherCooldownReduction: 0
+  targetStunTurns: 1
+  nextAttackBonus: 0
+  description: 
+  displayPrefab: {fileID: 1163429530496730714, guid: b4e8b644c71cc9a4f971550997e4653b, type: 3}
+  artwork: {fileID: 4341762509307862398, guid: 631b190576cd6ac478f32e14b693d8a0, type: 3}
+  titleKo: "\uB85C\uC6B0 \uD0A5"
+  titleEn: Low Kick
+  descriptionEn: 
