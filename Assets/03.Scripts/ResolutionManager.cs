@@ -106,11 +106,11 @@ public class ResolutionManager : MonoBehaviour
     private void SetupMobile()
     {
         var title = transform.parent.Find("VideoTitle");
-        if (title && title.TryGetComponent(out TMP_Text label)) label.text = "Quality";
+        if (title && title.TryGetComponent(out TMP_Text label)) label.text = WarriorLanguage.Local("Quality");
         if (TryGetComponent(out TMP_Dropdown dropdown))
         {
             dropdown.ClearOptions();
-            dropdown.AddOptions(new System.Collections.Generic.List<string>(QualitySettings.names));
+            dropdown.AddOptions(new System.Collections.Generic.List<string>(System.Array.ConvertAll(QualitySettings.names, WarriorLanguage.Local)));
             dropdown.SetValueWithoutNotify(QualitySettings.GetQualityLevel());
             dropdown.RefreshShownValue();
         }
@@ -127,7 +127,7 @@ public class ResolutionManager : MonoBehaviour
         var label = toggle.GetComponentInChildren<Text>(true);
         if (label)
         {
-            label.text = title;
+            label.text = WarriorLanguage.Local(title);
             label.resizeTextForBestFit = true;
             label.resizeTextMinSize = 12;
             label.resizeTextMaxSize = 30;
