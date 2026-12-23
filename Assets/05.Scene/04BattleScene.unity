@@ -761,6 +761,10 @@ MonoBehaviour:
     cardPrefab: {fileID: 7005880369797226615, guid: c63f6087ad54004499923f067d775e9c, type: 3}
   - cardData: {fileID: 11400000, guid: 242407ef4ece8bb4ba78b6491604caeb, type: 2}
     cardPrefab: {fileID: 7005880369797226615, guid: d6b3cb8e303f17445b7b6cd7612d4aef, type: 3}
+  - cardData: {fileID: 11400000, guid: 242407ef4ece8bb4ba78b6491604caeb, type: 2}
+    cardPrefab: {fileID: 7005880369797226615, guid: d6b3cb8e303f17445b7b6cd7612d4aef, type: 3}
+  - cardData: {fileID: 11400000, guid: 242407ef4ece8bb4ba78b6491604caeb, type: 2}
+    cardPrefab: {fileID: 7005880369797226615, guid: d6b3cb8e303f17445b7b6cd7612d4aef, type: 3}
   cardScale: 1
 --- !u!1 &197097730
 GameObject:
@@ -957,6 +961,7 @@ MonoBehaviour:
   - enemyPrefab: {fileID: 5682131900534975027, guid: 8fe08c4e219134a46ae6f728a0d95324, type: 3}
   - enemyPrefab: {fileID: 5682131900534975027, guid: d6e2ac91b32e572459865d817d68440d, type: 3}
   - enemyPrefab: {fileID: 5682131900534975027, guid: 0069b6a5f404af04294d93d4458fe390, type: 3}
+  - enemyPrefab: {fileID: 5682131900534975027, guid: 2777e4197f7f5ae6ad5a74342c671fef, type: 3}
   bossPrefab: {fileID: 8001672184828860368, guid: 09590f795baa1784b90c83c948acaba3, type: 3}
 --- !u!1001 &311662520
 PrefabInstance:
