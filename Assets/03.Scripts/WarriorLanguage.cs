@@ -171,8 +171,10 @@ public sealed class WarriorLanguage : MonoBehaviour
         if (shown.TryGetValue(label, out string last) && last == input)
             input = original[label];
         string result = WarriorWords.Translate(input, english);
-        // 드롭다운이 이미 번역한 한글에도 필요한 글꼴을 적용한다.
-        if (!english && korean && label.font && label.font != korean && Regex.IsMatch(result, "[가-힣]") &&
+        // 승패 결과는 씬에 지정한 한글 폰트를 유지한다. 번역과 수치 갱신은 계속 처리한다.
+        bool isRunResult = label.name == "ResultText" &&
+            (label.TryGetComponent<VictoryResult>(out _) || label.TryGetComponent<DefeatResult>(out _));
+        if (!isRunResult && !english && korean && label.font && label.font != korean && Regex.IsMatch(result, "[가-힣]") &&
             !label.font.HasCharacter('가'))
             label.font = korean;
         if (result == input && !original.ContainsKey(label)) return;
