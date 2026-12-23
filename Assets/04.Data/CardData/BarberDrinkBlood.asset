@@ -19,4 +19,10 @@ MonoBehaviour:
   otherCooldownReduction: 0
   selfStunTurns: 0
   nextAttackBonus: 0
-  description: "\uC2A4\uD0AC '\uD761\uD608'"
+  description: "피해를 3 준다.\n준 피해만큼 회복한다."
+  displayPrefab: {fileID: 7005880369797226615, guid: 975c3f53ab3870645852f75147435c65, type: 3}
+  artwork: {fileID: -8578974567342562396, guid: b0a00e6e55a0ac34db1da3bcd724ed0d, type: 3}
+  titleKo: "흡혈"
+  titleEn: "Drain"
+  descriptionEn: "Deal 3 damage.\nHeal for damage dealt."
+  manualDescription: 0

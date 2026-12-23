@@ -19,4 +19,10 @@ MonoBehaviour:
   otherCooldownReduction: 0
   targetStunTurns: 0
   nextAttackBonus: 0
-  description: "\uC2A4\uD0AC '\uC554\uC2B5'"
+  description: "피해를 5 준다."
+  displayPrefab: {fileID: 7005880369797226615, guid: d6b3cb8e303f17445b7b6cd7612d4aef, type: 3}
+  artwork: {fileID: 416308138445242830, guid: 4a048febb5df97346993cf7cf0972278, type: 3}
+  titleKo: "암습"
+  titleEn: "Ambush"
+  descriptionEn: "Deal 5 damage."
+  manualDescription: 0

@@ -19,4 +19,10 @@ MonoBehaviour:
   otherCooldownReduction: 1
   selfStunTurns: 0
   nextAttackBonus: 0
-  description: "\uC2A4\uD0AC '\uC601\uC6C5\uC801 \uAE30\uC0C1'"
+  description: "피해를 12 준다.\n다른 카드의 쿨타임을\n1턴 줄인다."
+  displayPrefab: {fileID: 7005880369797226615, guid: 2cf4fb9ace72dce4488df05a7ea47327, type: 3}
+  artwork: {fileID: 2103746835847997104, guid: 79477c5c3e59ddf41a480d88a8b03e65, type: 3}
+  titleKo: "기사도"
+  titleEn: "Chivalry"
+  descriptionEn: "Deal 12 damage.\nReduce other cooldowns\nby 1 turn."
+  manualDescription: 0

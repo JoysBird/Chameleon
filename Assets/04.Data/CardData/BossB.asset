@@ -19,4 +19,10 @@ MonoBehaviour:
   otherCooldownReduction: 0
   selfStunTurns: 0
   nextAttackBonus: 3
-  description: "\uC2A4\uD0AC '\uC554\uD751\uD654\uC0B4'"
+  description: "피해를 9 준다.\n다음 공격의 피해가\n3 증가한다."
+  displayPrefab: {fileID: 7005880369797226615, guid: c734e8969910a31498318fa6d7c9f7f8, type: 3}
+  artwork: {fileID: -3673770847455833387, guid: cdb620af0ab21884a9c8e5a99df40122, type: 3}
+  titleKo: "어둠의 화살"
+  titleEn: "Dark Arrow"
+  descriptionEn: "Deal 9 damage.\nNext attack deals\n3 extra damage."
+  manualDescription: 0

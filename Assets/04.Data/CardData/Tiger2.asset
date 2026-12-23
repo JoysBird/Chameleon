@@ -19,9 +19,10 @@ MonoBehaviour:
   otherCooldownReduction: 0
   targetStunTurns: 0
   nextAttackBonus: 3
-  description: 
+  description: "피해를 6 준다.\n방어도를 6 얻는다.\n다음 공격의 피해가\n3 증가한다."
   displayPrefab: {fileID: 5869394247525860036, guid: e63d3e5d014f2bd489fed6a66e2e65d4, type: 3}
   artwork: {fileID: 7584416324970478159, guid: 07e1cbe408684164a9bdf87b703e56c1, type: 3}
-  titleKo: "\uC5D8\uBCF4"
-  titleEn: Elbow
-  descriptionEn: 
+  titleKo: "엘보"
+  titleEn: "Elbow"
+  descriptionEn: "Deal 6 damage.\nGain 6 Block.\nNext attack deals\n3 extra damage."
+  manualDescription: 0

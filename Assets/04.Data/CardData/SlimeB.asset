@@ -19,4 +19,10 @@ MonoBehaviour:
   otherCooldownReduction: 0
   targetStunTurns: 0
   nextAttackBonus: 0
-  description: "\uC2A4\uD0AC '\uD654\uC5FC\uBD84\uC0AC'"
+  description: "피해를 6 준다."
+  displayPrefab: {fileID: 7005880369797226615, guid: 92271e1460a95974ea59f0b46516ae23, type: 3}
+  artwork: {fileID: 3050354542222016406, guid: fd1eb53690825404abdbfe4915730ff8, type: 3}
+  titleKo: "화염분사"
+  titleEn: "Flame Jet"
+  descriptionEn: "Deal 6 damage."
+  manualDescription: 0

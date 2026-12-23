@@ -19,4 +19,10 @@ MonoBehaviour:
   otherCooldownReduction: 0
   selfStunTurns: 1
   nextAttackBonus: 0
-  description: "\uC2A4\uD0AC '\uAD11\uC2E0\uB3C4'"
+  description: "피해를 11 준다.\n적을 1턴 기절시킨다."
+  displayPrefab: {fileID: 7005880369797226615, guid: 979b29960ceecbb479438953181d2d6c, type: 3}
+  artwork: {fileID: -8287024579847709365, guid: 99e65f963dd6c3b43ac14b7d96659541, type: 3}
+  titleKo: "광신도"
+  titleEn: "Zealot"
+  descriptionEn: "Deal 11 damage.\nStun for 1 turn."
+  manualDescription: 0

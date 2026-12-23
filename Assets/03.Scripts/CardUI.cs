@@ -66,10 +66,13 @@ public class CardUI : MonoBehaviour, IPointerClickHandler
     private bool displayedWaiting;
 
     // 저장된 표시 정보가 있으면 손패와 적 예고, 보상에 같은 내용을 그린다.
-    // 예전 프리팹마다 설명과 숫자 순서가 달라 첫 옵션 영역을 공통으로 쓴다.
+    public bool IsEnemyPreview { get; set; }
+
+    // 손패, 보상, 적 예고의 설명 영역을 같은 위치에 맞춘다.
     public void ApplyCardFace()
     {
         if (!cardData || string.IsNullOrEmpty(cardData.titleKo)) return;
+        if (cooldownText) cooldownText.text = cardData.cooldownTurns.ToString();
         var art = transform.Find("CardIllust");
         if (art && cardData.artwork && art.TryGetComponent(out Image image))
         {
@@ -88,25 +91,26 @@ public class CardUI : MonoBehaviour, IPointerClickHandler
             {
                 var rect = label.rectTransform;
                 rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one * 0.5f;
-                rect.anchoredPosition = new Vector2(0, -109);
-                rect.sizeDelta = new Vector2(212, 120);
+                rect.anchoredPosition = new Vector2(0, -102.5f);
+                rect.sizeDelta = new Vector2(204, 116);
+                label.textWrappingMode = TextWrappingModes.Normal;
+                label.overflowMode = TextOverflowModes.Ellipsis;
+                label.raycastTarget = false;
             }
             label.alignment = TextAlignmentOptions.Center;
             label.enableAutoSizing = true;
-            label.fontSizeMin = title ? 17 : 13;
-            label.fontSizeMax = title ? 34 : 23;
+            label.fontSizeMin = title ? 17 : 12;
+            label.fontSizeMax = title ? 34 : 19;
             label.text = FaceText(title, Application.isPlaying && WarriorLanguage.IsEnglish);
         }
     }
 
-    // 공격과 방어 수치는 전투 데이터를 직접 읽어 설명과 별도로 표시한다.
+    // 선택한 언어로 이름 또는 전체 효과 문장을 표시한다.
     public string FaceText(bool title, bool english)
     {
         var data = cardData;
         if (title) return english && !string.IsNullOrWhiteSpace(data.titleEn) ? data.titleEn : data.titleKo;
-        string body = english && !string.IsNullOrWhiteSpace(data.descriptionEn) ? data.descriptionEn : data.description;
-        string stats = english ? $"ATK {data.damage}   DEF {data.block}" : $"공격 {data.damage}   방어 {data.block}";
-        return string.IsNullOrWhiteSpace(body) ? stats : stats + "\n" + body;
+        return data.EffectText(english, IsEnemyPreview);
     }
 
     // 카드 클릭과 확대에 필요한 컴포넌트를 찾는다.

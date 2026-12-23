@@ -19,9 +19,10 @@ MonoBehaviour:
   otherCooldownReduction: 0
   targetStunTurns: 1
   nextAttackBonus: 0
-  description: 
+  description: "피해를 5 준다.\n방어도를 2 얻는다.\n적을 1턴 기절시킨다."
   displayPrefab: {fileID: 1163429530496730714, guid: b4e8b644c71cc9a4f971550997e4653b, type: 3}
   artwork: {fileID: 4341762509307862398, guid: 631b190576cd6ac478f32e14b693d8a0, type: 3}
-  titleKo: "\uB85C\uC6B0 \uD0A5"
-  titleEn: Low Kick
-  descriptionEn: 
+  titleKo: "로우 킥"
+  titleEn: "Low Kick"
+  descriptionEn: "Deal 5 damage.\nGain 2 Block.\nStun for 1 turn."
+  manualDescription: 0

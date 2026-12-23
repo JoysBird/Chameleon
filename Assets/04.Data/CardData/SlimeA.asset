@@ -19,4 +19,10 @@ MonoBehaviour:
   otherCooldownReduction: 0
   targetStunTurns: 0
   nextAttackBonus: 0
-  description: "\uC2A4\uD0AC '\uD654\uC5FC\uBC29\uBCBD'"
+  description: "방어도를 10 얻는다."
+  displayPrefab: {fileID: 7005880369797226615, guid: e41be4be16e2cf34dbc7874e2a618d09, type: 3}
+  artwork: {fileID: -4457353148785743730, guid: 79bf30ffa2d6a30418ff393606bb6f02, type: 3}
+  titleKo: "화염방벽"
+  titleEn: "Flame Wall"
+  descriptionEn: "Gain 10 Block."
+  manualDescription: 0

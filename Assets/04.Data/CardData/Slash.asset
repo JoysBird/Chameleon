@@ -15,4 +15,10 @@ MonoBehaviour:
   damage: 8
   block: 0
   cooldownTurns: 3
-  description: "\uC2A4\uD0AC '\uAC00\uB974\uAE30'"
+  description: "피해를 8 준다."
+  displayPrefab: {fileID: 7005880369797226615, guid: 6da7a066648e5c54ba0057e4ba9b06ce, type: 3}
+  artwork: {fileID: -2085871866016763241, guid: 8cebacac8596dc74c8759c803d29dcd0, type: 3}
+  titleKo: "가르기"
+  titleEn: "Cleave"
+  descriptionEn: "Deal 8 damage."
+  manualDescription: 0

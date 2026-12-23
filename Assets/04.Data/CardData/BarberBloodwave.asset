@@ -19,4 +19,10 @@ MonoBehaviour:
   otherCooldownReduction: 1
   targetStunTurns: 0
   nextAttackBonus: 0
-  description: "\uC2A4\uD0AC '\uD53C\uBCF4\uB77C'"
+  description: "피해를 12 준다.\n준 피해만큼 회복한다.\n다른 카드의 쿨타임을\n1턴 줄인다."
+  displayPrefab: {fileID: 7005880369797226615, guid: e028f72c9bb3cb04bb683a377d5060ac, type: 3}
+  artwork: {fileID: -4452460190558322490, guid: 534aedf6b75302f4a8ed368e11aa4ec7, type: 3}
+  titleKo: "피보라"
+  titleEn: "Blood Spray"
+  descriptionEn: "Deal 12 damage.\nHeal for damage dealt.\nReduce other cooldowns\nby 1 turn."
+  manualDescription: 0

@@ -66,6 +66,9 @@ public class EnemyCardUI : MonoBehaviour
         // 적 예고 카드가 손패 카드처럼 선택되거나 사용되는 것을 막는다.
         foreach (CardUI cardUI in currentCard.GetComponentsInChildren<CardUI>(true))
         {
+            // 예고는 실제 적에게 적용되는 효과만 표시한다.
+            cardUI.cardData = card;
+            cardUI.IsEnemyPreview = true;
             cardUI.enabled = false;
         }
 

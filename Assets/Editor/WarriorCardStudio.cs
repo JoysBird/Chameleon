@@ -140,29 +140,33 @@ public sealed class WarriorCardStudio : EditorWindow
         if (draft.lifeStealPercent > 0 && draft.damage == 0)
             EditorGUILayout.HelpBox("기본 공격력이 0이면 흡혈이 발동하지 않아.", MessageType.Warning);
         EditorGUILayout.Space();
+        // 자동 모드에서는 수치를 바꾸는 즉시 양쪽 언어가 갱신된다.
+        draft.manualDescription = EditorGUILayout.Toggle("설명 직접 작성", draft.manualDescription);
         if (GUILayout.Button("효과 수치로 한·영 설명 다시 쓰기"))
         {
-            draft.description = Describe(false);
-            draft.descriptionEn = Describe(true);
+            RefreshDescription();
             dirty = true;
         }
-        EditorGUILayout.LabelField("한국어 설명");
-        draft.description = EditorGUILayout.TextArea(draft.description ?? "", GUILayout.MinHeight(42));
-        EditorGUILayout.LabelField("English description");
-        draft.descriptionEn = EditorGUILayout.TextArea(draft.descriptionEn ?? "", GUILayout.MinHeight(42));
+        if (draft.manualDescription)
+        {
+            EditorGUILayout.LabelField("한국어 설명");
+            draft.description = EditorGUILayout.TextArea(draft.description ?? "", GUILayout.MinHeight(58));
+            EditorGUILayout.LabelField("English description");
+            draft.descriptionEn = EditorGUILayout.TextArea(draft.descriptionEn ?? "", GUILayout.MinHeight(58));
+        }
+        else
+        {
+            RefreshDescription();
+            EditorGUILayout.HelpBox(draft.description + "\n\n" + draft.descriptionEn, MessageType.None);
+        }
         if (EditorGUI.EndChangeCheck()) dirty = true;
     }
 
-    string Describe(bool en)
+    // 기존 에셋의 설명 필드에도 게임에서 사용하는 문장을 저장한다.
+    void RefreshDescription()
     {
-        var lines = new List<string>();
-        int heal = draft.lifeStealPercent, cd = draft.otherCooldownReduction;
-        int stun = draft.targetStunTurns, bonus = draft.nextAttackBonus;
-        if (heal > 0) lines.Add(en ? $"Lifesteal {heal}%" : $"흡혈 {heal}%");
-        if (cd > 0) lines.Add(en ? $"Other cooldowns -{cd}" : $"다른 카드 쿨타임 -{cd}");
-        if (stun > 0) lines.Add(en ? $"Stun for {stun} turn(s)" : $"상대 기절 {stun}턴");
-        if (bonus > 0) lines.Add(en ? $"Next attack +{bonus}" : $"다음 공격 +{bonus}");
-        return string.Join(" · ", lines);
+        draft.description = draft.DescribeEffects(false);
+        draft.descriptionEn = draft.DescribeEffects(true);
     }
 
     // 미리보기는 내용 확인용이다. 실제 크기와 줄바꿈은 게임 뷰에서 확인한다.
@@ -183,10 +187,11 @@ public sealed class WarriorCardStudio : EditorWindow
                     if (image) GUI.DrawTexture(rect, image, ScaleMode.ScaleToFit);
                     else if (AssetPreview.IsLoadingAssetPreview(draft.artwork.GetInstanceID())) Repaint();
                 }
-                GUILayout.Label(english ? $"ATK {draft.damage}   DEF {draft.block}   CD {draft.cooldownTurns}" :
-                    $"공격 {draft.damage}   방어 {draft.block}   쿨 {draft.cooldownTurns}", center);
-                GUILayout.Label(english && !string.IsNullOrWhiteSpace(draft.descriptionEn) ?
-                    draft.descriptionEn : draft.description ?? "", EditorStyles.wordWrappedLabel, GUILayout.Height(76));
+                var body = new GUIStyle(EditorStyles.wordWrappedLabel)
+                {
+                    alignment = TextAnchor.MiddleCenter
+                };
+                GUILayout.Label(draft.EffectText(english), body, GUILayout.MinHeight(76));
             }
             EditorGUILayout.LabelField("새 파일 이름 (확장자 제외)");
             fileName = EditorGUILayout.TextField(fileName);
@@ -208,11 +213,12 @@ public sealed class WarriorCardStudio : EditorWindow
     {
         try
         {
+            if (!draft.manualDescription) RefreshDescription();
             CardData saved;
             if (create) saved = CreatePair();
             else
             {
-                if (!EditorUtility.DisplayDialog("원본 저장", source.name + "을 사용하는 모든 카드에 적용됩니다. 실행할 때 카드 하단에 공격·방어·설명을 함께 표시합니다.", "저장", "취소")) return;
+                if (!EditorUtility.DisplayDialog("원본 저장", source.name + "을 사용하는 모든 카드에 적용됩니다. 카드 하단의 효과 문장도 함께 변경됩니다.", "저장", "취소")) return;
                 Undo.RecordObject(source, "카드 수정");
                 EditorUtility.CopySerializedManagedFieldsOnly(draft, source);
                 source.displayPrefab = prefab;

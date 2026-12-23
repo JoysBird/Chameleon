@@ -15,4 +15,10 @@ MonoBehaviour:
   damage: 2
   block: 5
   cooldownTurns: 4
-  description: "\uC2A4\uD0AC '\uBB34\uC7A5\uD574\uC81C'"
+  description: "피해를 2 준다.\n방어도를 5 얻는다."
+  displayPrefab: {fileID: 7005880369797226615, guid: d5e39a23ecf3d85499a0b6ec1b6b0e70, type: 3}
+  artwork: {fileID: -676135670133260443, guid: 21f761fee4d28744190491f9507c91dc, type: 3}
+  titleKo: "무장 해제"
+  titleEn: "Disarm"
+  descriptionEn: "Deal 2 damage.\nGain 5 Block."
+  manualDescription: 0

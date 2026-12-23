@@ -44,6 +44,49 @@ public class CardData : ScriptableObject
     public string titleEn;
     [TextArea(2, 5)] public string descriptionEn;
 
+    // 기본값은 전투 수치에서 생성한다. 직접 작성한 설명은 한·영 두 칸을 사용한다.
+    public bool manualDescription;
+
+    public string EffectText(bool english, bool enemyPreview = false)
+    {
+        if (manualDescription)
+        {
+            string custom = english ? descriptionEn : description;
+            if (!string.IsNullOrWhiteSpace(custom)) return custom;
+        }
+        return DescribeEffects(english, enemyPreview);
+    }
+
+    // 각 효과를 문장으로 나누고, 0인 효과와 적이 쓸 수 없는 쿨타임 감소는 생략한다.
+    public string DescribeEffects(bool english, bool enemyPreview = false)
+    {
+        var lines = new System.Collections.Generic.List<string>();
+        if (damage > 0)
+            lines.Add(english ? $"Deal {damage} damage." : $"피해를 {damage} 준다.");
+        if (block > 0)
+            lines.Add(english ? $"Gain {block} Block." : $"방어도를 {block} 얻는다.");
+        if (lifeStealPercent == 100)
+            lines.Add(english ? "Heal for damage dealt." : "준 피해만큼 회복한다.");
+        else if (lifeStealPercent > 0)
+            lines.Add(english ? $"Heal for {lifeStealPercent}% of damage dealt." : $"준 피해의 {lifeStealPercent}%를 회복한다.");
+        if (targetStunTurns > 0)
+        {
+            string turns = targetStunTurns == 1 ? "turn" : "turns";
+            string target = enemyPreview ? "플레이어를" : "적을";
+            lines.Add(english ? $"Stun for {targetStunTurns} {turns}." : $"{target} {targetStunTurns}턴 기절시킨다.");
+        }
+        if (nextAttackBonus > 0)
+            lines.Add(english ? $"Next attack deals\n{nextAttackBonus} extra damage." : $"다음 공격의 피해가\n{nextAttackBonus} 증가한다.");
+        if (!enemyPreview && otherCooldownReduction > 0)
+        {
+            string turns = otherCooldownReduction == 1 ? "turn" : "turns";
+            lines.Add(english ? $"Reduce other cooldowns\nby {otherCooldownReduction} {turns}." :
+                $"다른 카드의 쿨타임을\n{otherCooldownReduction}턴 줄인다.");
+        }
+        if (lines.Count == 0) return english ? "No effect." : "효과가 없다.";
+        return string.Join("\n", lines);
+    }
+
     // 씬의 기존 연결을 우선하고 새 카드는 제작할 때 만든 프리팹을 사용한다.
     public GameObject ResolvePrefab(EnemyCardUI.CardPreview[] previews)
     {

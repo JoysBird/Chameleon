@@ -19,4 +19,10 @@ MonoBehaviour:
   otherCooldownReduction: 0
   targetStunTurns: 0
   nextAttackBonus: 0
-  description: "\uC2A4\uD0AC '\uC131\uC804\uC0AC\uC758 \uAE43\uBC1C'"
+  description: "피해를 3 준다.\n방어도를 1 얻는다."
+  displayPrefab: {fileID: 7005880369797226615, guid: 2998779ac5e546c479f2e6c3ea196ecc, type: 3}
+  artwork: {fileID: -2502118900114303553, guid: 0211004b48fd4ab4cb549c5ea0f1d1c7, type: 3}
+  titleKo: "승리의 깃발"
+  titleEn: "Victory Banner"
+  descriptionEn: "Deal 3 damage.\nGain 1 Block."
+  manualDescription: 0

@@ -19,4 +19,10 @@ MonoBehaviour:
   otherCooldownReduction: 1
   selfStunTurns: 0
   nextAttackBonus: 0
-  description: "\uC2A4\uD0AC '\uB3C4\uC57D'"
+  description: "피해를 9 준다.\n다른 카드의 쿨타임을\n1턴 줄인다."
+  displayPrefab: {fileID: 7005880369797226615, guid: 14d017cee62ab844089c273cd9f898f4, type: 3}
+  artwork: {fileID: -6426621441013148457, guid: 437ed8f66a5dc7a48beb24bd70e25dda, type: 3}
+  titleKo: "도약"
+  titleEn: "Leap"
+  descriptionEn: "Deal 9 damage.\nReduce other cooldowns\nby 1 turn."
+  manualDescription: 0
