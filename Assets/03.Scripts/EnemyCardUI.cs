@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 public class EnemyCardUI : MonoBehaviour
 {
-    // Ä«µå µ¥ÀÌÅÍ¿Í ¿À¸¥ÂÊ¿¡ Ç¥½ÃÇÒ ÇÁ¸®ÆÕÀ» ÇÑ ½ÖÀ¸·Î ¿¬°áÇÑ´Ù.
+    // ì¹´ë“œ ë°ì´í„°ì™€ ì˜¤ë¥¸ìª½ì— í‘œì‹œí•  í”„ë¦¬íŒ¹ì„ í•œ ìŒìœ¼ë¡œ ì—°ê²°í•œë‹¤.
     [Serializable]
     public class CardPreview
     {
@@ -12,23 +12,23 @@ public class EnemyCardUI : MonoBehaviour
         public GameObject cardPrefab;
     }
 
-    // Inspector¿¡¼­ Àû ¿¹°í Ä«µå¸¦ Ç¥½ÃÇÒ À§Ä¡¸¦ ¿¬°áÇÑ´Ù.
-    [Header("Ä«µå¸¦ Ç¥½ÃÇÒ À§Ä¡")]
+    // Inspectorì—ì„œ ì  ì˜ˆê³  ì¹´ë“œë¥¼ í‘œì‹œí•  ìœ„ì¹˜ë¥¼ ì—°ê²°í•œë‹¤.
+    [Header("ì¹´ë“œë¥¼ í‘œì‹œí•  ìœ„ì¹˜")]
     public RectTransform cardParent;
 
-    // °¢ Ä«µå µ¥ÀÌÅÍ¿¡ ´ëÀÀÇÏ´Â ÇÁ¸®ÆÕÀ» µî·ÏÇÑ´Ù.
-    [Header("µ¥ÀÌÅÍ¿Í Ä«µå ÇÁ¸®ÆÕ ¿¬°á")]
+    // ê° ì¹´ë“œ ë°ì´í„°ì— ëŒ€ì‘í•˜ëŠ” í”„ë¦¬íŒ¹ì„ ë“±ë¡í•œë‹¤.
+    [Header("ë°ì´í„°ì™€ ì¹´ë“œ í”„ë¦¬íŒ¹ ì—°ê²°")]
     public CardPreview[] cardPreviews;
 
-    // ¿¹°í Ä«µåÀÇ Å©±â¸¦ ¼³Á¤ÇÑ´Ù.
-    [Header("Ç¥½Ã Å©±â")]
+    // ì˜ˆê³  ì¹´ë“œì˜ í¬ê¸°ë¥¼ ì„¤ì •í•œë‹¤.
+    [Header("í‘œì‹œ í¬ê¸°")]
     public float cardScale = 1f;
 
-    // ÇöÀç Ç¥½Ã ÁßÀÎ Ä«µå º¹»çº»°ú Ç¥½Ã ¿µ¿ªÀ» ±â¾ïÇÑ´Ù.
+    // í˜„ì¬ í‘œì‹œ ì¤‘ì¸ ì¹´ë“œ ë³µì‚¬ë³¸ê³¼ í‘œì‹œ ì˜ì—­ì„ ê¸°ì–µí•œë‹¤.
     private GameObject currentCard;
     private RectTransform previewRoot;
 
-    // ÀûÀÌ ´ÙÀ½¿¡ »ç¿ëÇÒ Ä«µå¸¦ ¿À¸¥ÂÊ¿¡ Ç¥½ÃÇÑ´Ù.
+    // ì ì´ ë‹¤ìŒì— ì‚¬ìš©í•  ì¹´ë“œë¥¼ ì˜¤ë¥¸ìª½ì— í‘œì‹œí•œë‹¤.
     public void ShowCard(CardData card)
     {
         ClearCard();
@@ -38,7 +38,7 @@ public class EnemyCardUI : MonoBehaviour
 
         if (cardParent == null)
         {
-            Debug.LogWarning("Card Parent¸¦ ¿¬°áÇØÁà.", this);
+            Debug.LogWarning("Card Parentë¥¼ ì—°ê²°í•´ì¤˜.", this);
             return;
         }
 
@@ -46,24 +46,24 @@ public class EnemyCardUI : MonoBehaviour
 
         if (prefab == null)
         {
-            Debug.LogWarning($"{card.name}¿¡ ¿¬°áµÈ Ä«µå ÇÁ¸®ÆÕÀÌ ¾ø¾î.", this);
+            Debug.LogWarning($"{card.name}ì— ì—°ê²°ëœ ì¹´ë“œ í”„ë¦¬íŒ¹ì´ ì—†ì–´.", this);
             return;
         }
 
-        // º¹»çº» ¼³Á¤À» ³¡³½ µÚ È­¸é¿¡ Ç¥½ÃÇÑ´Ù.
+        // ë³µì‚¬ë³¸ ì„¤ì •ì„ ëë‚¸ ë’¤ í™”ë©´ì— í‘œì‹œí•œë‹¤.
         CreatePreviewRoot();
         previewRoot.gameObject.SetActive(false);
         currentCard = Instantiate(prefab, previewRoot, false);
 
-        // º¹»çº» ¾È¿¡¼­ ¿ª»ï°¢ÇüÀ» Ã£¾Æ ÀÚ½ÄÀÎ ÄğÅ¸ÀÓ ¼ıÀÚ¿Í ÇÔ²² ¼û±ä´Ù.
-        // ¾ÆÀÌÄÜÀÌ Ä«µå ·çÆ® ¹Ù·Î ¾Æ·¡¿¡ ÀÖ°Å³ª ´Ù¸¥ UI ¾È¿¡ ÀÖ¾îµµ Ã£À» ¼ö ÀÖ´Ù.
+        // ë³µì‚¬ë³¸ ì•ˆì—ì„œ ì—­ì‚¼ê°í˜•ì„ ì°¾ì•„ ìì‹ì¸ ì¿¨íƒ€ì„ ìˆ«ìì™€ í•¨ê»˜ ìˆ¨ê¸´ë‹¤.
+        // ì•„ì´ì½˜ì´ ì¹´ë“œ ë£¨íŠ¸ ë°”ë¡œ ì•„ë˜ì— ìˆê±°ë‚˜ ë‹¤ë¥¸ UI ì•ˆì— ìˆì–´ë„ ì°¾ì„ ìˆ˜ ìˆë‹¤.
         foreach (RectTransform child in currentCard.GetComponentsInChildren<RectTransform>(true))
         {
             if (child.name == "CooldownIcon" || child.name == "CooldownText")
                 child.gameObject.SetActive(false);
         }
 
-        // Àû ¿¹°í Ä«µå°¡ ¼ÕÆĞ Ä«µåÃ³·³ ¼±ÅÃµÇ°Å³ª »ç¿ëµÇ´Â °ÍÀ» ¸·´Â´Ù.
+        // ì  ì˜ˆê³  ì¹´ë“œê°€ ì†íŒ¨ ì¹´ë“œì²˜ëŸ¼ ì„ íƒë˜ê±°ë‚˜ ì‚¬ìš©ë˜ëŠ” ê²ƒì„ ë§‰ëŠ”ë‹¤.
         foreach (CardUI cardUI in currentCard.GetComponentsInChildren<CardUI>(true))
         {
             cardUI.enabled = false;
@@ -75,7 +75,7 @@ public class EnemyCardUI : MonoBehaviour
             button.interactable = false;
         }
 
-        // Ä«µå¸¦ Ç¥½Ã ¿µ¿ª Áß¾Ó¿¡ ³õ°í ¼³Á¤ÇÑ Å©±â¸¦ Àû¿ëÇÑ´Ù.
+        // ì¹´ë“œë¥¼ í‘œì‹œ ì˜ì—­ ì¤‘ì•™ì— ë†“ê³  ì„¤ì •í•œ í¬ê¸°ë¥¼ ì ìš©í•œë‹¤.
         RectTransform rect = currentCard.GetComponent<RectTransform>();
         rect.anchorMin = new Vector2(0.5f, 0.5f);
         rect.anchorMax = new Vector2(0.5f, 0.5f);
@@ -88,22 +88,13 @@ public class EnemyCardUI : MonoBehaviour
         previewRoot.gameObject.SetActive(true);
     }
 
-    // ÀûÀÌ ¼±ÅÃÇÑ Ä«µå µ¥ÀÌÅÍ¿Í ÀÏÄ¡ÇÏ´Â ÇÁ¸®ÆÕÀ» Ã£´Â´Ù.
+    // ì ì´ ì„ íƒí•œ ì¹´ë“œ ë°ì´í„°ì™€ ì¼ì¹˜í•˜ëŠ” í”„ë¦¬íŒ¹ì„ ì°¾ëŠ”ë‹¤.
     private GameObject FindCardPrefab(CardData card)
     {
-        if (cardPreviews == null)
-            return null;
-
-        foreach (CardPreview preview in cardPreviews)
-        {
-            if (preview != null && preview.cardData == card)
-                return preview.cardPrefab;
-        }
-
-        return null;
+        return card ? card.ResolvePrefab(cardPreviews) : null;
     }
 
-    // ¿¹°í Ä«µå°¡ µé¾î°¥ Ç¥½Ã ¿µ¿ªÀ» ÇÑ ¹ø¸¸ »ı¼ºÇÑ´Ù.
+    // ì˜ˆê³  ì¹´ë“œê°€ ë“¤ì–´ê°ˆ í‘œì‹œ ì˜ì—­ì„ í•œ ë²ˆë§Œ ìƒì„±í•œë‹¤.
     private void CreatePreviewRoot()
     {
         if (previewRoot != null)
@@ -121,13 +112,13 @@ public class EnemyCardUI : MonoBehaviour
         previewRoot.offsetMin = Vector2.zero;
         previewRoot.offsetMax = Vector2.zero;
 
-        // ¿¹°í Ä«µå µÚ¿¡ ÀÖ´Â UIµµ Å¬¸¯ÇÒ ¼ö ÀÖ°Ô ÇÑ´Ù.
+        // ì˜ˆê³  ì¹´ë“œ ë’¤ì— ìˆëŠ” UIë„ í´ë¦­í•  ìˆ˜ ìˆê²Œ í•œë‹¤.
         CanvasGroup group = root.GetComponent<CanvasGroup>();
         group.interactable = false;
         group.blocksRaycasts = false;
     }
 
-    // ÀÌÀü ¿¹°í Ä«µåÀÇ º¹»çº»À» Á¤¸®ÇÑ´Ù.
+    // ì´ì „ ì˜ˆê³  ì¹´ë“œì˜ ë³µì‚¬ë³¸ì„ ì •ë¦¬í•œë‹¤.
     private void ClearCard()
     {
         if (currentCard == null)

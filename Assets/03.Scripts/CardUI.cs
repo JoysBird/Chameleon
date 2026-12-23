@@ -65,9 +65,54 @@ public class CardUI : MonoBehaviour, IPointerClickHandler
     private int displayedNumber = -1;
     private bool displayedWaiting;
 
+    // 저장된 표시 정보가 있으면 손패와 적 예고, 보상에 같은 내용을 그린다.
+    // 예전 프리팹마다 설명과 숫자 순서가 달라 첫 옵션 영역을 공통으로 쓴다.
+    public void ApplyCardFace()
+    {
+        if (!cardData || string.IsNullOrEmpty(cardData.titleKo)) return;
+        var art = transform.Find("CardIllust");
+        if (art && cardData.artwork && art.TryGetComponent(out Image image))
+        {
+            image.sprite = cardData.artwork;
+            foreach (var renderer in art.GetComponentsInChildren<SpriteRenderer>(true))
+                renderer.sprite = cardData.artwork;
+        }
+        foreach (Transform child in transform)
+        {
+            if (child.name.StartsWith("CardIllust (") || child.name.StartsWith("CardOption ("))
+                child.gameObject.SetActive(false);
+            if (child.name != "CardName" && child.name != "CardOption") continue;
+            if (!child.TryGetComponent(out TMP_Text label)) continue;
+            bool title = child.name == "CardName";
+            if (!title)
+            {
+                var rect = label.rectTransform;
+                rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one * 0.5f;
+                rect.anchoredPosition = new Vector2(0, -109);
+                rect.sizeDelta = new Vector2(212, 120);
+            }
+            label.alignment = TextAlignmentOptions.Center;
+            label.enableAutoSizing = true;
+            label.fontSizeMin = title ? 17 : 13;
+            label.fontSizeMax = title ? 34 : 23;
+            label.text = FaceText(title, Application.isPlaying && WarriorLanguage.IsEnglish);
+        }
+    }
+
+    // 공격과 방어 수치는 전투 데이터를 직접 읽어 설명과 별도로 표시한다.
+    public string FaceText(bool title, bool english)
+    {
+        var data = cardData;
+        if (title) return english && !string.IsNullOrWhiteSpace(data.titleEn) ? data.titleEn : data.titleKo;
+        string body = english && !string.IsNullOrWhiteSpace(data.descriptionEn) ? data.descriptionEn : data.description;
+        string stats = english ? $"ATK {data.damage}   DEF {data.block}" : $"공격 {data.damage}   방어 {data.block}";
+        return string.IsNullOrWhiteSpace(body) ? stats : stats + "\n" + body;
+    }
+
     // 카드 클릭과 확대에 필요한 컴포넌트를 찾는다.
     private void Awake()
     {
+        ApplyCardFace();
         rect = GetComponent<RectTransform>();
         button = GetComponent<Button>();
 

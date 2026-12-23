@@ -179,16 +179,7 @@ public class RewardCardManager : MonoBehaviour
 
     private GameObject FindPrefab(CardData data)
     {
-        if (enemyCardUI.cardPreviews == null)
-            return null;
-
-        foreach (EnemyCardUI.CardPreview preview in enemyCardUI.cardPreviews)
-        {
-            if (preview != null && preview.cardData == data)
-                return preview.cardPrefab;
-        }
-
-        return null;
+        return data ? data.ResolvePrefab(enemyCardUI.cardPreviews) : null;
     }
 
     // 클릭한 손패의 미리보기만 갱신하고 확정 전까지 실제 카드를 유지한다.

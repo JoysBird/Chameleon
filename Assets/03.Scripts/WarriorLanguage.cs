@@ -11,6 +11,7 @@ public sealed class WarriorLanguage : MonoBehaviour
     private const string Key = "Chameleon.Language";
     private static WarriorLanguage active;
     private bool english;
+    public static bool IsEnglish => active && active.english;
     private TMP_FontAsset korean;
     private readonly HashSet<TMP_Text> pending = new HashSet<TMP_Text>();
     private readonly Dictionary<TMP_Text, string> original = new Dictionary<TMP_Text, string>();
@@ -155,6 +156,15 @@ public sealed class WarriorLanguage : MonoBehaviour
     private void Apply(TMP_Text label)
     {
         if (label.name == "LanguageLabel" || string.IsNullOrEmpty(label.text)) return;
+        // 제작한 카드의 번역은 같은 이름의 다른 카드와 섞이지 않게 개별 데이터를 읽는다.
+        if ((label.name == "CardName" || label.name == "CardOption") &&
+            label.transform.parent && label.transform.parent.TryGetComponent(out CardUI owner) &&
+            owner.cardData && !string.IsNullOrEmpty(owner.cardData.titleKo))
+        {
+            string face = owner.FaceText(label.name == "CardName", english);
+            if (label.text != face) label.text = face;
+            return;
+        }
         // 피해량, 쿨타임 및 체력 숫자는 번역 대상에서 제외한다.
         if (char.IsDigit(label.text[0]) || label.text[0] == '-') return;
         string input = label.text;

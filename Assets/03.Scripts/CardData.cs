@@ -4,35 +4,53 @@ using UnityEngine.Serialization;
 [CreateAssetMenu(fileName = "CardData", menuName = "Game/Card Data")]
 public class CardData : ScriptableObject
 {
-    // »ó´ë¿¡°Ô ÁÖ´Â ±âº» ÇÇÇØ¿Í »ç¿ëÀÚ°¡ ¾ò´Â ¹æ¾î´Ù.
-    [Header("±âº» È¿°ú")]
+    // ìƒëŒ€ì—ê²Œ ì£¼ëŠ” ê¸°ë³¸ í”¼í•´ì™€ ì‚¬ìš©ìê°€ ì–»ëŠ” ë°©ì–´ë‹¤.
+    [Header("ê¸°ë³¸ íš¨ê³¼")]
     [Min(0)] public int damage;
     [Min(0)] public int block;
 
-    // Ä«µå »ç¿ë ÈÄ ´Ù½Ã »ç¿ëÇÒ ¼ö ÀÖÀ» ¶§±îÁöÀÇ ÅÏ ¼ö´Ù.
-    [Header("Ä«µå ÄğÅ¸ÀÓ")]
+    // ì¹´ë“œ ì‚¬ìš© í›„ ë‹¤ì‹œ ì‚¬ìš©í•  ìˆ˜ ìˆì„ ë•Œê¹Œì§€ì˜ í„´ ìˆ˜ë‹¤.
+    [Header("ì¹´ë“œ ì¿¨íƒ€ì„")]
     [Min(0)] public int cooldownTurns;
 
-    // »ó´ë°¡ ½ÇÁ¦·Î ÀÒÀº HPÀÇ ÀÏÁ¤ ºñÀ²¸¸Å­ »ç¿ëÀÚ°¡ È¸º¹ÇÑ´Ù.
-    [Header("ÈíÇ÷")]
+    // ìƒëŒ€ê°€ ì‹¤ì œë¡œ ìƒì€ HPì˜ ì¼ì • ë¹„ìœ¨ë§Œí¼ ì‚¬ìš©ìê°€ íšŒë³µí•œë‹¤.
+    [Header("í¡í˜ˆ")]
     [Range(0, 100)] public int lifeStealPercent;
 
-    // »ç¿ëÇÑ Ä«µå¸¦ Á¦¿ÜÇÑ ÇÃ·¹ÀÌ¾î Ä«µåµéÀÇ ³²Àº ÄğÅ¸ÀÓÀ» ÁÙÀÎ´Ù.
-    [Header("´Ù¸¥ Ä«µå ÄğÅ¸ÀÓ °¨¼Ò")]
+    // ì‚¬ìš©í•œ ì¹´ë“œë¥¼ ì œì™¸í•œ í”Œë ˆì´ì–´ ì¹´ë“œë“¤ì˜ ë‚¨ì€ ì¿¨íƒ€ì„ì„ ì¤„ì¸ë‹¤.
+    [Header("ë‹¤ë¥¸ ì¹´ë“œ ì¿¨íƒ€ì„ ê°ì†Œ")]
     [Min(0)] public int otherCooldownReduction;
 
-    // »ó´ë°¡ ¾ÕÀ¸·Î ¸î ¹øÀÇ Çàµ¿À» ½¬´ÂÁö ¼³Á¤ÇÑ´Ù.
-    [Header("»ó´ë ±âÀı")]
-    [Tooltip("1ÀÌ¸é »ó´ëÀÇ ´ÙÀ½ Çàµ¿À» ÇÑ ¹ø ¸·´Â´Ù.")]
+    // ìƒëŒ€ê°€ ì•ìœ¼ë¡œ ëª‡ ë²ˆì˜ í–‰ë™ì„ ì‰¬ëŠ”ì§€ ì„¤ì •í•œë‹¤.
+    [Header("ìƒëŒ€ ê¸°ì ˆ")]
+    [Tooltip("1ì´ë©´ ìƒëŒ€ì˜ ë‹¤ìŒ í–‰ë™ì„ í•œ ë²ˆ ë§‰ëŠ”ë‹¤.")]
     [FormerlySerializedAs("selfStunTurns")]
     [Min(0)] public int targetStunTurns;
 
-    // »ç¿ëÀÚÀÇ ´ÙÀ½ °ø°İ Ä«µå¿¡ Ãß°¡ÇÒ ÇÇÇØ´Ù.
-    [Header("´ÙÀ½ °ø°İ °­È­")]
+    // ì‚¬ìš©ìì˜ ë‹¤ìŒ ê³µê²© ì¹´ë“œì— ì¶”ê°€í•  í”¼í•´ë‹¤.
+    [Header("ë‹¤ìŒ ê³µê²© ê°•í™”")]
     [Min(0)] public int nextAttackBonus;
 
-    // Ä«µå¿¡ Ç¥½ÃÇÒ ¼³¸íÀÌ´Ù.
-    [Header("Ä«µå ¼³¸í")]
+    // ì¹´ë“œì— í‘œì‹œí•  ì„¤ëª…ì´ë‹¤.
+    [Header("ì¹´ë“œ ì„¤ëª…")]
     [TextArea(2, 5)]
     public string description;
+
+    // ì œì‘ ë„êµ¬ë¡œ ì €ì¥í•œ ì¹´ë“œë§Œ ì´ í‘œì‹œ ì •ë³´ë¥¼ ì‚¬ìš©í•œë‹¤.
+    [Header("ì¹´ë“œ ì œì‘ ë„êµ¬")]
+    public GameObject displayPrefab;
+    public Sprite artwork;
+    public string titleKo;
+    public string titleEn;
+    [TextArea(2, 5)] public string descriptionEn;
+
+    // ì”¬ì˜ ê¸°ì¡´ ì—°ê²°ì„ ìš°ì„ í•˜ê³  ìƒˆ ì¹´ë“œëŠ” ì œì‘í•  ë•Œ ë§Œë“  í”„ë¦¬íŒ¹ì„ ì‚¬ìš©í•œë‹¤.
+    public GameObject ResolvePrefab(EnemyCardUI.CardPreview[] previews)
+    {
+        if (previews != null)
+            foreach (var entry in previews)
+                if (entry != null && entry.cardData == this && entry.cardPrefab)
+                    return entry.cardPrefab;
+        return displayPrefab;
+    }
 }
