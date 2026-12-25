@@ -259,7 +259,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 849.31116, y: -165.11946}
+  m_AnchoredPosition: {x: 849.3109, y: -165.11942}
   m_SizeDelta: {x: 3869.817, y: 1327.9119}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &189768872
@@ -1319,8 +1319,8 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1210158094}
   m_HandleRect: {fileID: 1210158093}
   m_Direction: 0
-  m_Value: -0.0000002874574
-  m_Size: 0.5610571
+  m_Value: -0.00000014372871
+  m_Size: 0.5606973
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
@@ -1446,7 +1446,7 @@ MonoBehaviour:
   m_HandleRect: {fileID: 1811939032}
   m_Direction: 2
   m_Value: 1.0000007
-  m_Size: 0.75130737
+  m_Size: 0.7508257
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
@@ -1762,11 +1762,11 @@ PrefabInstance:
     - target: {fileID: 8604331931060627042, guid: 06b5f0f375d904d4b85806a84d0eac2b, type: 3}
       propertyPath: m_fontAsset
       value: 
-      objectReference: {fileID: 11400000, guid: 3a8860784c995ef4e9e1be230f4e5e39, type: 2}
+      objectReference: {fileID: 11400000, guid: dd708e57ce771d747acd7bd50158eb45, type: 2}
     - target: {fileID: 8604331931060627042, guid: 06b5f0f375d904d4b85806a84d0eac2b, type: 3}
       propertyPath: m_sharedMaterial
       value: 
-      objectReference: {fileID: 3565097470493503363, guid: 3a8860784c995ef4e9e1be230f4e5e39, type: 2}
+      objectReference: {fileID: 4323583476424349253, guid: dd708e57ce771d747acd7bd50158eb45, type: 2}
     - target: {fileID: 8604331931060627042, guid: 06b5f0f375d904d4b85806a84d0eac2b, type: 3}
       propertyPath: m_hasFontAssetChanged
       value: 0
