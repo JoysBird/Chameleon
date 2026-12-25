@@ -59,45 +59,15 @@ public sealed class WarriorLanguage : MonoBehaviour
                 if (label.font && (label.name == "VideoTitle" || (!korean && (label.font.HasCharacter('가') || label.text == "Start"))))
                     korean = label.font;
 
-            foreach (var manager in root.GetComponentsInChildren<ResolutionManager>(true))
+            // 비활성 상태인 설정 패널도 찾아서 프리팹의 버튼에 클릭 동작만 연결한다.
+            foreach (var button in root.GetComponentsInChildren<Button>(true))
             {
-                var panel = manager.transform.parent;
-                if (panel && !panel.Find("LanguageSwitch")) AddSwitch(panel);
+                if (button.name != "LanguageSwitch" || switches.Contains(button)) continue;
+                button.onClick.AddListener(SwitchLanguage);
+                switches.Add(button);
             }
         }
         Refresh();
-    }
-
-    // 기존 VideoPanel 오른쪽의 빈 공간에 언어 전환 버튼을 배치한다.
-    private void AddSwitch(Transform parent)
-    {
-        var obj = new GameObject("LanguageSwitch", typeof(RectTransform), typeof(Image), typeof(Button));
-        var rect = (RectTransform)obj.transform;
-        rect.SetParent(parent, false);
-        rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one * 0.5f;
-        rect.anchoredPosition = new Vector2(190f, -70f);
-        rect.sizeDelta = new Vector2(350f, 88f);
-        var background = obj.GetComponent<Image>();
-        background.color = new Color32(52, 39, 33, 248);
-        var button = obj.GetComponent<Button>();
-        button.targetGraphic = background;
-        button.onClick.AddListener(SwitchLanguage);
-        switches.Add(button);
-
-        var caption = new GameObject("LanguageLabel", typeof(RectTransform), typeof(TextMeshProUGUI))
-            .GetComponent<TextMeshProUGUI>();
-        caption.rectTransform.SetParent(rect, false);
-        caption.rectTransform.anchorMin = Vector2.zero;
-        caption.rectTransform.anchorMax = Vector2.one;
-        caption.rectTransform.offsetMin = Vector2.one * 6;
-        caption.rectTransform.offsetMax = -Vector2.one * 6;
-        var title = parent.Find("VideoTitle");
-        if (title && title.TryGetComponent(out TMP_Text sample) && sample.font) korean = sample.font;
-        if (korean) caption.font = korean;
-        caption.color = new Color32(255, 222, 155, 255);
-        caption.fontSize = 32;
-        caption.alignment = TextAlignmentOptions.Center;
-        caption.raycastTarget = false;
     }
 
     // 저장 키는 원정 데이터와 독립적이다. 언어 변경 시 씬을 다시 불러오지 않는다.
