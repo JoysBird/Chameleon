@@ -66,7 +66,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -676135670133260443, guid: 21f761fee4d28744190491f9507c91dc, type: 3}
+  m_Sprite: {fileID: 3351163851062523218, guid: 6cba3f1dad0dca046b751e4ab6d7aca7, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -141,7 +141,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "피해를 2 준다.\n방어도를 5 얻는다."
+  m_text: "\uD53C\uD574\uB97C 2 \uC900\uB2E4.\n\uBC29\uC5B4\uB3C4\uB97C 5 \uC5BB\uB294\uB2E4."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: dd708e57ce771d747acd7bd50158eb45, type: 2}
   m_sharedMaterial: {fileID: 4323583476424349253, guid: dd708e57ce771d747acd7bd50158eb45, type: 2}
@@ -353,7 +353,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "무장 해제"
+  m_text: "\uBB34\uC7A5 \uD574\uC81C"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: dd708e57ce771d747acd7bd50158eb45, type: 2}
   m_sharedMaterial: {fileID: 4323583476424349253, guid: dd708e57ce771d747acd7bd50158eb45, type: 2}
@@ -490,7 +490,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "4"
+  m_text: 4
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -718,7 +718,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -676135670133260443, guid: 21f761fee4d28744190491f9507c91dc, type: 3}
+  m_Sprite: {fileID: 3351163851062523218, guid: 6cba3f1dad0dca046b751e4ab6d7aca7, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -1011,6 +1011,8 @@ MonoBehaviour:
   cooldownText: {fileID: 3121265891874578456}
   readyColor: {r: 0.33333334, g: 0.6862745, b: 1, a: 1}
   waitingColor: {r: 0.6862745, g: 0.6862745, b: 0.6862745, a: 1}
+  selectDuration: 0.25
+  returnDuration: 0.2
 --- !u!1 &8787842348455061063
 GameObject:
   m_ObjectHideFlags: 0

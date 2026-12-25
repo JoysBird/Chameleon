@@ -65,7 +65,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "피해를 9 준다.\n다른 카드의 쿨타임을\n1턴 줄인다."
+  m_text: "\uD53C\uD574\uB97C 9 \uC900\uB2E4.\n\uB2E4\uB978 \uCE74\uB4DC\uC758 \uCFE8\uD0C0\uC784\uC744\n1\uD134
+    \uC904\uC778\uB2E4."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: dd708e57ce771d747acd7bd50158eb45, type: 2}
   m_sharedMaterial: {fileID: 4323583476424349253, guid: dd708e57ce771d747acd7bd50158eb45, type: 2}
@@ -202,7 +203,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "4"
+  m_text: 4
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -414,7 +415,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "도약"
+  m_text: "\uB3C4\uC57D"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: dd708e57ce771d747acd7bd50158eb45, type: 2}
   m_sharedMaterial: {fileID: 4323583476424349253, guid: dd708e57ce771d747acd7bd50158eb45, type: 2}
@@ -552,7 +553,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -6426621441013148457, guid: 437ed8f66a5dc7a48beb24bd70e25dda, type: 3}
+  m_Sprite: {fileID: -6998194953859155208, guid: 8106483b377042742bdbae80c7d36472, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -788,7 +789,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -6426621441013148457, guid: 437ed8f66a5dc7a48beb24bd70e25dda, type: 3}
+  m_Sprite: {fileID: -6998194953859155208, guid: 8106483b377042742bdbae80c7d36472, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

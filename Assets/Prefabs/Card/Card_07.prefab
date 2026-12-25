@@ -66,7 +66,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -2085871866016763241, guid: 8cebacac8596dc74c8759c803d29dcd0, type: 3}
+  m_Sprite: {fileID: 379369016247362840, guid: 5d7669e1e12fb4e458b0eab0949fe690, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -141,7 +141,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "피해를 8 준다."
+  m_text: "\uD53C\uD574\uB97C 8 \uC900\uB2E4."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: dd708e57ce771d747acd7bd50158eb45, type: 2}
   m_sharedMaterial: {fileID: 4323583476424349253, guid: dd708e57ce771d747acd7bd50158eb45, type: 2}
@@ -278,7 +278,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "가르기"
+  m_text: "\uAC00\uB974\uAE30"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: dd708e57ce771d747acd7bd50158eb45, type: 2}
   m_sharedMaterial: {fileID: 4323583476424349253, guid: dd708e57ce771d747acd7bd50158eb45, type: 2}
@@ -415,7 +415,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "3"
+  m_text: 3
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -643,7 +643,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -2085871866016763241, guid: 8cebacac8596dc74c8759c803d29dcd0, type: 3}
+  m_Sprite: {fileID: 379369016247362840, guid: 5d7669e1e12fb4e458b0eab0949fe690, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -797,6 +797,8 @@ MonoBehaviour:
   cooldownText: {fileID: 9114610498405976111}
   readyColor: {r: 0.33333334, g: 0.6862745, b: 1, a: 1}
   waitingColor: {r: 0.6862745, g: 0.6862745, b: 0.6862745, a: 1}
+  selectDuration: 0.25
+  returnDuration: 0.2
 --- !u!1 &9031538982133127124
 GameObject:
   m_ObjectHideFlags: 0

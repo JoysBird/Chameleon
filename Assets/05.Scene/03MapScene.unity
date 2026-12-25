@@ -241,6 +241,8 @@ MonoBehaviour:
   eventSceneName: 06EventScene
   bossSceneName: 04BattleScene
   healAmount: 5
+  routeColor: {r: 1, g: 0.7647059, b: 0.22745098, a: 1}
+  playerMarker: {fileID: 0}
 --- !u!224 &95703245
 RectTransform:
   m_ObjectHideFlags: 0
@@ -257,7 +259,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 962.6236, y: -108.110115}
+  m_AnchoredPosition: {x: 849.31116, y: -165.11946}
   m_SizeDelta: {x: 3869.817, y: 1327.9119}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &189768872
@@ -1317,8 +1319,8 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1210158094}
   m_HandleRect: {fileID: 1210158093}
   m_Direction: 0
-  m_Value: -0.00000019021509
-  m_Size: 0.4994667
+  m_Value: -0.0000002874574
+  m_Size: 0.5610571
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
@@ -1443,8 +1445,8 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1811939033}
   m_HandleRect: {fileID: 1811939032}
   m_Direction: 2
-  m_Value: 1.0000011
-  m_Size: 0.8321249
+  m_Value: 1.0000007
+  m_Size: 0.75130737
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
@@ -1749,6 +1751,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7066198419151168050, guid: 06b5f0f375d904d4b85806a84d0eac2b, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7066198419151168050, guid: 06b5f0f375d904d4b85806a84d0eac2b, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 2768639228640812060, guid: 6072b3853c7a4c54d9b3209763424d23, type: 3}
     - target: {fileID: 8604331931060627042, guid: 06b5f0f375d904d4b85806a84d0eac2b, type: 3}
       propertyPath: m_fontAsset
       value: 
@@ -1809,7 +1819,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 20.785217, y: -24.34607}
+  m_AnchoredPosition: {x: 20.785156, y: -24.34607}
   m_SizeDelta: {x: 41.5704, y: 48.6921}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1608090193
