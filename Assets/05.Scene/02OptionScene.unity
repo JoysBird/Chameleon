@@ -363,6 +363,26 @@ PrefabInstance:
       propertyPath: m_hasFontAssetChanged
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7239142085019000001, guid: 5f35f729d2cf10b4595818f376333136, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -194
+      objectReference: {fileID: 0}
+    - target: {fileID: 7239142085019000001, guid: 5f35f729d2cf10b4595818f376333136, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -210
+      objectReference: {fileID: 0}
+    - target: {fileID: 7239142085019000003, guid: 5f35f729d2cf10b4595818f376333136, type: 3}
+      propertyPath: m_Color.b
+      value: 0.19607845
+      objectReference: {fileID: 0}
+    - target: {fileID: 7239142085019000003, guid: 5f35f729d2cf10b4595818f376333136, type: 3}
+      propertyPath: m_Color.g
+      value: 0.19607845
+      objectReference: {fileID: 0}
+    - target: {fileID: 7239142085019000003, guid: 5f35f729d2cf10b4595818f376333136, type: 3}
+      propertyPath: m_Color.r
+      value: 0.19607845
+      objectReference: {fileID: 0}
     - target: {fileID: 7674977977283216734, guid: 5f35f729d2cf10b4595818f376333136, type: 3}
       propertyPath: m_Name
       value: SettingsPanel
