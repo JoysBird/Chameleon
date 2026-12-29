@@ -294,7 +294,7 @@ public class MapView : MonoBehaviour
     }
 
     [Header("미니어처 걸음")]
-    [SerializeField, Range(1f, 2f)] private float portraitScale = 1.65f;
+    [SerializeField, Range(1f, 3f)] private float portraitScale = 2f;
     [SerializeField, Range(0.35f, 2f)] private float walkDuration = 0.86f;
     [SerializeField, Range(2, 10)] private int stepCount = 5;
     [SerializeField, Range(0f, 0.18f)] private float hopHeight = 0.075f;
@@ -364,6 +364,12 @@ public class MapView : MonoBehaviour
     private Vector2 GetMarkerHome(MapRoom room, out bool above)
     {
         Vector2 pos = GetRoomPosition(room);
+        if (playerMarker)
+        {
+            above = false;
+            return pos;
+            // 미니어처는 노드 정중앙에 놓고 기본 화살표에만 여백을 둔다.
+        }
         above = mapRoot.rect.yMax - pos.y >= nodeSize * 1.15f;
         Vector2 side = pos.x + nodeSize * 1.1f < mapRoot.rect.xMax ? Vector2.right : Vector2.left;
         return pos + (above ? Vector2.up : side) * (nodeSize * 0.75f);
@@ -690,10 +696,10 @@ public class MapView : MonoBehaviour
         marker.anchoredPosition = markerHome;
     }
 
-    // 일시 정지 중에도 위치 표시만 부드럽게 움직인다.
+    // 대기 중에는 미니어처를 중앙에 고정하고 기본 화살표만 움직인다.
     private void Update()
     {
-        if (marker && !walking && !loadingRoom)
+        if (marker && !playerMarker && !walking && !loadingRoom)
             marker.anchoredPosition = markerHome + Vector2.up *
                 (nodeSize * 0.035f * Mathf.Sin(Time.unscaledTime * 3.6f));
     }
