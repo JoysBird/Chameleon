@@ -293,57 +293,154 @@ public class MapView : MonoBehaviour
         mapScroll.horizontalNormalizedPosition = Mathf.Clamp01(scrollPosition);
     }
 
-    // 선택한 방의 종류에 따라 지도에서 회복하거나 해당 씬으로 이동한다.
+    [Header("미니어처 걸음")]
+    [SerializeField, Range(1f, 2f)] private float portraitScale = 1.65f;
+    [SerializeField, Range(0.35f, 2f)] private float walkDuration = 0.86f;
+    [SerializeField, Range(2, 10)] private int stepCount = 5;
+    [SerializeField, Range(0f, 0.18f)] private float hopHeight = 0.075f;
+    [SerializeField, Range(0f, 22f)] private float stepTilt = 10f;
+    [SerializeField, Range(0.05f, 0.6f)] private float arrivalPause = 0.18f;
+    [SerializeField, Range(0f, 1f)] private float stepVolume = 0.24f;
+    // 이동 시간, 걸음 수, 높이, 기울기, 도착 여운, 발소리 크기를 조절한다.
+
+    private bool walking;
+    private AudioSource feet;
+    private AudioClip tap;
+
+    private void PlayStep(int step)
+    {
+        if (stepVolume <= 0f || AudioSettings.outputSampleRate <= 0) return;
+        if (!feet)
+        {
+            feet = gameObject.AddComponent<AudioSource>();
+            feet.playOnAwake = false;
+            feet.spatialBlend = 0f;
+            const int rate = 24000;
+            float[] samples = new float[2400];
+            var noise = new System.Random(135);
+            for (int i = 0; i < samples.Length; i++)
+            {
+                float t = i / (float)rate;
+                float impact = Mathf.Sin(2f * Mathf.PI * (135f * t + 1.1f * (1f - Mathf.Exp(-75f * t))));
+                float grit = (float)noise.NextDouble() * 2f - 1f;
+                samples[i] = 0.68f * impact * Mathf.Exp(-55f * t) + 0.24f * grit * Mathf.Exp(-165f * t);
+            }
+            tap = AudioClip.Create("MapFootstep", samples.Length, 1, rate, false);
+            tap.SetData(samples, 0);
+            // 짧은 발소리를 한 번만 만들어 좌우 걸음에 번갈아 사용한다.
+        }
+        feet.pitch = step % 2 == 0 ? 0.92f : 1.12f;
+        feet.PlayOneShot(tap, stepVolume);
+    }
+
+    private void OnDestroy()
+    {
+        if (tap) Destroy(tap);
+    }
+
     private void SelectRoom(MapRoom room)
     {
-        if (loadingRoom || !currentRoom.NextRooms.Contains(room))
+        if (loadingRoom || walking || CircleTransition.Busy || !currentRoom.NextRooms.Contains(room)) return;
+        string scene = null;
+        switch (room.Type)
+        {
+            case MapRoomType.HP: break;
+            case MapRoomType.Event: scene = eventSceneName; break;
+            case MapRoomType.Boss: scene = bossSceneName; break;
+            case MapRoomType.Battle: scene = battleSceneName; break;
+            default: return;
+        }
+        if (room.Type != MapRoomType.HP &&
+            (string.IsNullOrEmpty(scene) || !Application.CanStreamedLevelBeLoaded(scene)))
+        {
+            Debug.LogWarning($"Build Profiles의 Scene List를 확인해 주세요. {scene}", this);
             return;
+        }
+        walking = true;
+        StartCoroutine(WalkToRoom(room, scene));
+        // 입력을 먼저 잠그고 목적지에 도착할 때까지 기존 방과 저장 상태를 유지한다.
+    }
 
-        // HP 방은 씬 이동 없이 한 번 회복하고 다음 길을 연다.
+    private Vector2 GetMarkerHome(MapRoom room, out bool above)
+    {
+        Vector2 pos = GetRoomPosition(room);
+        above = mapRoot.rect.yMax - pos.y >= nodeSize * 1.15f;
+        Vector2 side = pos.x + nodeSize * 1.1f < mapRoot.rect.xMax ? Vector2.right : Vector2.left;
+        return pos + (above ? Vector2.up : side) * (nodeSize * 0.75f);
+        // 위쪽 공간이 부족하면 옆으로, 오른쪽 끝에서는 왼쪽으로 표시한다.
+    }
+
+    private System.Collections.IEnumerator WalkToRoom(MapRoom room, string scene)
+    {
+        Vector2 from = marker.anchoredPosition;
+        Vector2 to = GetMarkerHome(room, out bool above);
+        Vector2 target = GetRoomPosition(room);
+        float width = mapScroll.viewport.rect.width;
+        float range = mapRoot.rect.width - width;
+        mapScroll.StopMovement();
+        float scrollStart = Mathf.Clamp01(mapScroll.horizontalNormalizedPosition);
+        float scrollEnd = range > 0f ? Mathf.Clamp01((target.x - mapRoot.rect.xMin - width * 0.5f) / range) : 0f;
+        marker.SetAsLastSibling();
+        int steps = Mathf.Clamp(stepCount, 2, 10);
+        float duration = Mathf.Max(0.35f, walkDuration);
+        float elapsed = 0f;
+        int landed = 0;
+        Quaternion endRotation = !above && !playerMarker ? Quaternion.Euler(0f, 0f, -90f) : Quaternion.identity;
+        Quaternion startRotation = marker.localRotation;
+
+        while (elapsed < duration)
+        {
+            float t = elapsed / duration;
+            float stride = t * steps;
+            float hop = Mathf.Sin(Mathf.PI * (stride - Mathf.Floor(stride)));
+            float sway = Mathf.Sin(Mathf.PI * stride);
+            float progress = Mathf.SmoothStep(0f, 1f, t);
+            marker.anchoredPosition = Vector2.Lerp(from, to, progress) + Vector2.up * (nodeSize * hopHeight * hop);
+            marker.localRotation = Quaternion.Slerp(startRotation, endRotation, progress)
+                * Quaternion.Euler(0f, 0f, stepTilt * sway);
+            float squash = Mathf.Sin(2f * Mathf.PI * stride) * 0.05f;
+            marker.localScale = new Vector3(1f + squash, 1f - squash, 1f);
+            // 한 걸음마다 상하로 튀고 좌우로 번갈아 기울며 착지할 때 살짝 눌린다.
+
+            if (range > 0f)
+            {
+                mapScroll.StopMovement();
+                mapScroll.horizontalNormalizedPosition = Mathf.Lerp(scrollStart, scrollEnd, progress);
+            }
+            if ((int)stride > landed)
+            {
+                landed = (int)stride;
+                PlayStep(landed);
+            }
+            yield return null;
+            elapsed += Time.unscaledDeltaTime;
+        }
+
+        markerHome = to;
+        marker.anchoredPosition = to;
+        marker.localRotation = endRotation;
+        marker.localScale = Vector3.one;
+        mapScroll.StopMovement();
+        if (range > 0f) mapScroll.horizontalNormalizedPosition = scrollEnd;
+        PlayStep(steps);
+        yield return new WaitForSecondsRealtime(Mathf.Max(0.05f, arrivalPause));
+        // 마지막 발이 닿은 모습을 보여준 다음에만 방의 효과나 씬 전환을 실행한다.
+
+        if (CircleTransition.Busy) { walking = false; MoveMarker(); yield break; }
         if (room.Type == MapRoomType.HP)
         {
-            PlayerDataManager player = PlayerDataManager.GetOrCreate();
-            player.Heal(healAmount);
-
+            PlayerDataManager.GetOrCreate().Heal(healAmount);
             currentRoom = room;
             RefreshMap();
             SaveCheckpoint();
-
-            Debug.Log($"HP 방 도착. 현재 HP: {player.CurrentHP}/{player.MaxHP}");
-            return;
+            walking = false;
+            yield break;
         }
-
-        // 클릭한 노드에 연결된 씬 이름을 가져온다.
-        string sceneName;
-
-        switch (room.Type)
-        {
-            case MapRoomType.Battle:
-                sceneName = battleSceneName;
-                break;
-            case MapRoomType.Event:
-                sceneName = eventSceneName;
-                break;
-            case MapRoomType.Boss:
-                sceneName = bossSceneName;
-                break;
-            default:
-                return;
-        }
-
-        // 씬 등록을 확인한 뒤, 복귀할 방을 기억하고 한 번만 이동한다.
-        if (!Application.CanStreamedLevelBeLoaded(sceneName))
-        {
-            Debug.LogWarning(
-                $"{sceneName}을 File → Build Profiles의 Scene List에 등록해줘.",
-                this
-            );
-            return;
-        }
-
+        walking = false;
         loadingRoom = true;
         pendingRoom = room;
-        CircleTransition.LoadScene(sceneName);
+        CircleTransition.LoadScene(scene);
+        // 전투와 이벤트는 기존 복귀 처리에서 방문을 확정한다.
     }
 
     // 완료된 방만 저장한다. 전투와 이벤트 도중에는 마지막 지도 상태를 유지한다.
@@ -578,6 +675,8 @@ public class MapView : MonoBehaviour
                 icon.sprite = playerMarker;
                 icon.preserveAspect = true;
                 icon.color = Color.white;
+                icon.rectTransform.localScale = Vector3.one * portraitScale;
+                // 노드 크기는 유지하고 초상화만 확대한다.
             }
             else
             {
@@ -586,10 +685,7 @@ public class MapView : MonoBehaviour
                         new Vector2(0.24f, 0.065f) * nodeSize, sign * 42);
             }
         }
-        // 顶부가 잘릴 수 있는 좁은 행에서는 마커를 방 오른쪽에 놓는다.
-        Vector2 pos = GetRoomPosition(currentRoom);
-        bool above = mapRoot.rect.yMax - pos.y >= nodeSize * 0.97f;
-        markerHome = pos + (above ? Vector2.up : Vector2.right) * (nodeSize * 0.75f);
+        markerHome = GetMarkerHome(currentRoom, out bool above);
         marker.localRotation = !above && !playerMarker ? Quaternion.Euler(0, 0, -90) : Quaternion.identity;
         marker.anchoredPosition = markerHome;
     }
@@ -597,7 +693,7 @@ public class MapView : MonoBehaviour
     // 일시 정지 중에도 위치 표시만 부드럽게 움직인다.
     private void Update()
     {
-        if (marker)
+        if (marker && !walking && !loadingRoom)
             marker.anchoredPosition = markerHome + Vector2.up *
                 (nodeSize * 0.035f * Mathf.Sin(Time.unscaledTime * 3.6f));
     }

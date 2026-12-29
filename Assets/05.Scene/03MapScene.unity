@@ -242,7 +242,14 @@ MonoBehaviour:
   bossSceneName: 04BattleScene
   healAmount: 5
   routeColor: {r: 1, g: 0.7647059, b: 0.22745098, a: 1}
-  playerMarker: {fileID: 0}
+  playerMarker: {fileID: 21300000, guid: 63be5f1ed3cb44138378459c69ce4d7b, type: 3}
+  portraitScale: 1.65
+  walkDuration: 0.86
+  stepCount: 5
+  hopHeight: 0.075
+  stepTilt: 10
+  arrivalPause: 0.18
+  stepVolume: 0.24
 --- !u!224 &95703245
 RectTransform:
   m_ObjectHideFlags: 0
