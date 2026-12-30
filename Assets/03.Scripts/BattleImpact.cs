@@ -83,23 +83,128 @@ public sealed class BattleImpact : MonoBehaviour
         return clip;
     }
 
-    // 공격 방향으로 짧게 도약하기 전에 살짝 몸을 뒤로 뺀다.
+    // 공격과 피격을 한 컷으로 표시하고 방어에 성공하면 기존 자세를 유지한다. Animator 상태는 건드리지 않는다.
+    private SpriteRenderer striker, defender, backdrop;
+    private Sprite resting, strike, reaction, hurtPose;
+    private Camera lens;
+    private float baseSize, closeSize;
+    private Vector3 pan, focus;
+    private int oldOrder;
+    private bool showing;
+    private Vector3 contact;
+
+    private void LateUpdate()
+    {
+        if (!showing) return;
+        if (striker) striker.sprite = strike;
+        if (defender && reaction) defender.sprite = hurtPose ? hurtPose : reaction;
+    }
+
+    private void FrameCut(float amount)
+    {
+        if (!lens) return;
+        var offset = focus * amount;
+        lens.transform.position += offset - pan;
+        pan = offset;
+        lens.orthographicSize = Mathf.Lerp(baseSize, closeSize, amount);
+        if (!backdrop) return;
+        Vector3 pos = lens.transform.position;
+        pos.z = origin.z;
+        backdrop.transform.position = pos;
+        var size = backdrop.sprite.bounds.size;
+        float h = 2.12f * lens.orthographicSize;
+        backdrop.transform.localScale = new Vector3(h * lens.aspect / size.x, h / size.y, 1);
+        backdrop.color = new Color(1, 1, 1, amount * 0.68f);
+        backdrop.enabled = amount > 0;
+    }
+
+    private void PrepareCut(Transform actor, Transform target, float gap)
+    {
+        string key = actor.name.Replace("(Clone)", "").Trim();
+        strike = Resources.Load<Sprite>("AttackCuts/" + key);
+        if (!strike) return;
+        striker = FindBody(actor);
+        defender = FindBody(target);
+        if (!striker || !defender) { striker = defender = null; return; }
+        resting = striker.sprite;
+        reaction = defender.sprite;
+        oldOrder = striker.sortingOrder;
+
+        // 원본 PNG 왼쪽 위에서 잰 타격점. 프리팹의 음수 X 배율도 반영한다.
+        Vector2 tip;
+        switch (key)
+        {
+            case "Player": tip = new Vector2(1732, 398); break;
+            case "Barber": tip = new Vector2(103, 455); break;
+            case "Slime": tip = new Vector2(115, 605); break;
+            case "Crusader": tip = new Vector2(1490, 824); break;
+            case "Mantis": tip = new Vector2(158, 728); break;
+            case "WhiteTiger": tip = new Vector2(55, 472); break;
+            case "Boss": tip = new Vector2(1510, 324); break;
+            default: tip = new Vector2(strike.rect.width, strike.rect.height * 0.5f); break;
+        }
+        tip.y = strike.rect.height - tip.y;
+        Vector3 offset = striker.transform.TransformVector((tip - strike.pivot) / strike.pixelsPerUnit);
+        float reach = Mathf.Abs(offset.x);
+        float travel = Mathf.Clamp(Mathf.Abs(gap) - reach - 0.36f, 0, Mathf.Abs(gap) * 0.68f);
+        forward = Vector3.right * Mathf.Sign(gap) * travel;
+        contact = striker.transform.position + forward + offset;
+        var cam = Camera.main;
+        if (!cam || !cam.orthographic) return;
+        lens = cam;
+        baseSize = lens.orthographicSize;
+        // 망토, 뒷발과 상대 캐릭터가 모두 구도에 들어오도록 공격 그림의 실제 범위를 사용한다.
+        Bounds shot = defender.bounds;
+        shot.Encapsulate(striker.transform.TransformPoint(strike.bounds.min) + forward);
+        shot.Encapsulate(striker.transform.TransformPoint(strike.bounds.max) + forward);
+        focus = shot.center - lens.transform.position;
+        focus.z = 0;
+        closeSize = Mathf.Max(baseSize * 0.76f, shot.extents.y + 0.22f,
+            (shot.extents.x + 0.3f) / Mathf.Max(0.1f, lens.aspect));
+        if (!backdrop)
+        {
+            var art = Resources.Load<Sprite>("AttackCuts/Backdrop");
+            if (!art) return;
+            backdrop = new GameObject("Attack backdrop").AddComponent<SpriteRenderer>();
+            backdrop.sprite = art;
+            backdrop.enabled = false;
+        }
+        backdrop.gameObject.layer = striker.gameObject.layer;
+        backdrop.sortingLayerID = striker.sortingLayerID;
+        backdrop.sortingOrder = Mathf.Min(oldOrder, defender.sortingOrder) - 1;
+    }
+
     public IEnumerator Approach(Transform actor, Transform target, float distance, float volume)
     {
         attacker = actor;
         origin = actor.position;
         float gap = target.position.x - origin.x;
         forward = Vector3.right * Mathf.Sign(gap) * Mathf.Min(distance, Mathf.Abs(gap) * 0.25f);
+        PrepareCut(actor, target, gap);
         if (swing && volume > 0) source.PlayOneShot(swing, volume);
         for (float t = 0; t < 0.14f; t += Time.deltaTime)
         {
-            if (!actor) yield break;
+            if (!actor) { ResetPose(); yield break; }
             float u = Mathf.Clamp01((t - 0.05f) / 0.09f);
             float offset = t < 0.05f ? -0.2f * t / 0.05f : -0.2f + 1.2f * u * u;
+            if (striker)
+            {
+                // 짧게 힘을 모은 뒤 타격 시점에 구도를 단번에 전환한다.
+                offset = -0.055f * Mathf.Sin(Mathf.PI * t / 0.14f);
+                FrameCut(0.32f * u);
+            }
             actor.position = origin + forward * offset;
             yield return null;
         }
-        if (actor) actor.position = origin + forward;
+        if (!actor) { ResetPose(); yield break; }
+        actor.position = origin + forward;
+        if (striker && defender)
+        {
+            showing = true;
+            striker.sortingOrder = Mathf.Max(oldOrder, defender.sortingOrder + 1);
+            FrameCut(1);
+            LateUpdate();
+        }
     }
 
     // 몸통 중심의 주요 스프라이트를 찾아 피격 색과 불꽃 위치를 맞춘다.
@@ -118,14 +223,32 @@ public sealed class BattleImpact : MonoBehaviour
     {
         if (!target) { ResetPose(); yield break; }
         bool landed = damage > 0;
+        if (showing && landed && defender)
+        {
+            string victim = target.name.Replace("(Clone)", "").Trim();
+            hurtPose = Resources.Load<Sprite>("HurtCuts/" + victim);
+            if (hurtPose)
+            {
+                defender.sprite = hurtPose;
+                // 피격 자세에서 뒤로 뻗은 장비도 화면 안에 넣는다.
+                if (lens)
+                {
+                    var delta = defender.bounds.center - lens.transform.position;
+                    var extent = defender.bounds.extents;
+                    closeSize = Mathf.Max(closeSize, Mathf.Abs(delta.y) + extent.y + 0.16f,
+                        (Mathf.Abs(delta.x) + extent.x + 0.16f) / Mathf.Max(lens.aspect, 0.1f));
+                }
+            }
+        }
         Color tint = landed ? new Color(1f, 0.28f, 0.16f) :
             buff ? new Color(0.48f, 1f, 0.6f) : new Color(0.28f, 0.83f, 1f);
         var clip = !landed ? guard : heavy ? smash : hit;
         if (clip && volume > 0) source.PlayOneShot(clip, volume);
         body = FindBody(target);
         if (body) original = body.color;
-        Vector3 center = body ? body.bounds.center : target.position;
+        Vector3 center = showing ? contact : body ? body.bounds.center : target.position;
         float size = body ? Mathf.Clamp(body.bounds.size.y * 0.44f, 0.7f, 2f) : 1.25f;
+        if (showing) size *= 0.55f;
         if (heavy) size *= 1.28f;
         var cam = Camera.main;
         cameraRoot = cam && cam.orthographic && landed ? cam.transform : null;
@@ -139,12 +262,19 @@ public sealed class BattleImpact : MonoBehaviour
         }
 
         // 30 FPS에서도 충돌 프레임을 먼저 보여준 다음 원위치로 돌아온다.
-        float hold = heavy ? 0.085f : 0.05f;
-        float duration = heavy ? 0.32f : 0.25f;
+        float hold = showing ? (heavy ? 0.38f : 0.26f) : (heavy ? 0.085f : 0.05f);
+        float duration = showing ? hold + 0.16f : (heavy ? 0.32f : 0.25f);
         for (float t = 0; t < duration; t += Time.deltaTime)
         {
-            float u = t / duration;
+            float u = Mathf.Clamp01(t / (striker ? 0.22f : duration));
             float fade = (1 - u) * (1 - u);
+            if (showing && t >= hold)
+            {
+                showing = false;
+                if (striker) striker.sprite = resting;
+                if (defender) defender.sprite = reaction;
+            }
+            if (lens) FrameCut(1f - Mathf.SmoothStep(0, 1, (t - hold) / 0.15f));
             if (attacker)
                 attacker.position = origin + forward * (1f - Mathf.SmoothStep(0, 1, (t - hold) / 0.15f));
             if (body)
@@ -183,6 +313,19 @@ public sealed class BattleImpact : MonoBehaviour
     // 씬 전환이나 비활성화 시에도 좌표와 색이 남지 않도록 복구한다.
     public void ResetPose()
     {
+        if (lens) FrameCut(0);
+        if (backdrop) backdrop.enabled = false;
+        if (striker)
+        {
+            if (showing) striker.sprite = resting;
+            striker.sortingOrder = oldOrder;
+        }
+        if (showing && defender) defender.sprite = reaction;
+        showing = false;
+        pan = Vector3.zero;
+        lens = null;
+        striker = defender = null;
+        resting = reaction = strike = hurtPose = null;
         if (attacker) attacker.position = origin;
         if (body) body.color = original;
         if (cameraRoot) cameraRoot.position -= kick;
@@ -197,8 +340,14 @@ public sealed class BattleImpact : MonoBehaviour
     // 실행 중 만든 리소스를 전투 종료와 함께 정리한다.
     private void OnDestroy()
     {
+        if (backdrop) Destroy(backdrop.gameObject);
         if (shard) Destroy(shard);
         if (texture) Destroy(texture);
         foreach (var clip in new[] { swing, hit, smash, guard }) if (clip) Destroy(clip);
     }
 }
+
+
+
+
+
