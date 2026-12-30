@@ -17,59 +17,27 @@ public class EnemyCard : MonoBehaviour
 
     public void PrepareNextCard(CardData played = null)  // 다음 적 턴의 카드를 정하고 미리보기에 같은 카드를 표시한다.
     {
-        // 보상 추첨과 분리해 적의 행동에만 연속 사용 제한을 적용한다.
-        bool recovering = IsSpecial(played);
-        NextCard = Draw(recovering);
-        if (!NextCard && recovering)
-            NextCard = BasicAttack();
+        // 직전에 기절 기술을 썼다면 다른 기술을 우선한다.
+        NextCard = Draw(played && played.targetStunTurns > 0);
+        if (!NextCard) NextCard = ChooseCard();
 
         if (cardUI != null)
             cardUI.ShowCard(NextCard);
     }
 
-    private CardData basicAttack;
-
-    private static bool IsSpecial(CardData card) =>
-        card && (card.targetStunTurns > 0 || card.lifeStealPercent > 0);
-
-    // 바버처럼 모든 기술에 흡혈이 있으면 가장 약한 공격의 피해만 사용한다.
-    // 예고와 판정은 같은 복사본을 사용하고 보상 원본은 변경하지 않는다.
-    private CardData BasicAttack()
-    {
-        if (basicAttack) return basicAttack;
-        CardData weak = null;
-        if (cards == null) return null;
-        foreach (var card in cards)
-            if (card && card.damage > 0 && (!weak || card.damage < weak.damage))
-                weak = card;
-        if (!weak) return null;
-        basicAttack = ScriptableObject.CreateInstance<CardData>();
-        basicAttack.damage = weak.damage;
-        basicAttack.artwork = weak.artwork;
-        basicAttack.displayPrefab = weak.displayPrefab;
-        basicAttack.titleKo = "견제";
-        basicAttack.titleEn = "Quick Strike";
-        return basicAttack;
-    }
-
     public CardData ChooseCard() => Draw(false);
 
-    private CardData Draw(bool excludeSpecial)
+    private CardData Draw(bool excludeStun)
     {
         if (cards == null) return null;
         int count = 0;
         foreach (var card in cards)
-            if (card && (!excludeSpecial || !IsSpecial(card))) count++;
+            if (card && (!excludeStun || card.targetStunTurns <= 0)) count++;
         if (count == 0) return null;
         int index = Random.Range(0, count);
         foreach (var card in cards)
-            if (card && (!excludeSpecial || !IsSpecial(card)) && index-- == 0)
+            if (card && (!excludeStun || card.targetStunTurns <= 0) && index-- == 0)
                 return card;
         return null;
-    }
-
-    private void OnDestroy()
-    {
-        if (basicAttack) Destroy(basicAttack);
     }
 }
