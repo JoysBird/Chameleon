@@ -72,8 +72,7 @@ public class CardData : ScriptableObject
         if (targetStunTurns > 0)
         {
             string turns = targetStunTurns == 1 ? "turn" : "turns";
-            string target = enemyPreview ? "플레이어를" : "적을";
-            lines.Add(english ? $"Stun for {targetStunTurns} {turns}." : $"{target} {targetStunTurns}턴 기절시킨다.");
+            lines.Add(english ? $"Stun for {targetStunTurns} {turns}." : $"적을 {targetStunTurns}턴 기절시킨다.");
         }
         if (nextAttackBonus > 0)
             lines.Add(english ? $"Next attack deals\n{nextAttackBonus} extra damage." : $"다음 공격의 피해가\n{nextAttackBonus} 증가한다.");
