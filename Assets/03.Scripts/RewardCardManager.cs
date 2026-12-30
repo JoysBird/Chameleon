@@ -217,12 +217,17 @@ public class RewardCardManager : MonoBehaviour
 
         ReplaceCard(index, rewardPrefab, rewardCard);
 
-        savedCards[index] = rewardCard;
-        savedPrefabs[index] = rewardPrefab;
+        SaveReplacement(index, rewardCard, rewardPrefab);
 
         // 교체가 확정된 뒤 한 번만 기록하고 지도로 돌아간다.
+        CircleTransition.LoadScene("03MapScene");
+    }
+
+    public static void SaveReplacement(int index, CardData card, GameObject prefab)
+    {
+        savedCards[index] = card;
+        savedPrefabs[index] = prefab;
         RunStats.RecordCardSwap();
-         CircleTransition.LoadScene("03MapScene");
     }
 
     private void ReplaceCard(int index, GameObject prefab, CardData data)

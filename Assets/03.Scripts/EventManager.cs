@@ -38,6 +38,69 @@ public class EventManager : MonoBehaviour
     // 현재 등장한 이벤트와 이벤트 종료 여부를 저장한다.
     private EventData currentEvent;
     private bool eventFinished;
+    private CardData[] offers;
+    private int offerIndex, slot;
+    private bool shownEnglish;
+    private string destination;
+
+    private static string CardName(CardData card, bool english) =>
+        english && !string.IsNullOrEmpty(card.titleEn) ? card.titleEn : card.titleKo;
+
+    // 기존 선택지 세 칸을 교체, 다음 슬롯, 건너뛰기로 전환한다.
+    private void ShowOffer()
+    {
+        bool en = shownEnglish = WarriorLanguage.IsEnglish;
+        CardData reward = offers[offerIndex];
+        CardData current = effectManager.CurrentCard(slot);
+        eventImage.enabled = reward.artwork;
+        eventImage.sprite = reward.artwork;
+        eventImage.preserveAspect = true;
+        eventDescription.enableAutoSizing = true;
+        eventDescription.fontSizeMin = 14;
+        eventDescription.fontSizeMax = 46;
+        eventDescription.text = CardName(reward, en) + (en ? "  /  Cooldown " : "  /  쿨타임 ") +
+            reward.cooldownTurns + "\n" + reward.EffectText(en);
+        string[] labels = {
+            (en ? "Replace " : "교체하기 ") + (slot + 1) + "/4\n" + CardName(current, en),
+            en ? "Next hand slot" : "다음 손패 보기",
+            en ? "Keep hand (no refund)" : "교체 안 함 (비용 반환 없음)"
+        };
+        for (int i = 0; i < choiceButtons.Length; i++)
+        {
+            var button = choiceButtons[i];
+            if (!button) continue;
+            button.gameObject.SetActive(i < labels.Length);
+            if (i >= labels.Length) continue;
+            button.interactable = true;
+            var text = button.GetComponentInChildren<TMP_Text>(true);
+            text.enableAutoSizing = true;
+            text.fontSizeMin = 14;
+            text.fontSizeMax = 40;
+            text.text = labels[i];
+        }
+    }
+
+    private void ResolveOffer(int index)
+    {
+        if (index == 1)
+        {
+            slot = (slot + 1) % 4;
+            ShowOffer();
+            return;
+        }
+        if (index != 0 && index != 2) return;
+        CardData card = offers[offerIndex++];
+        if (index == 0)
+            RewardCardManager.SaveReplacement(slot, card, card.displayPrefab);
+        if (offerIndex < offers.Length)
+        {
+            slot = (slot + 1) % 4;
+            ShowOffer();
+            return;
+        }
+        offers = null;
+        CircleTransition.LoadScene(destination);
+    }
 
     // EventScene에 진입하면 버튼 기능을 연결하고 랜덤 이벤트를 불러온다.
     private void Start()
@@ -156,6 +219,7 @@ public class EventManager : MonoBehaviour
     // 아이템 사용 등으로 조건이 바뀐 프레임에만 버튼을 다시 그린다.
     private void LateUpdate()
     {
+        if (offers != null && shownEnglish != WarriorLanguage.IsEnglish) ShowOffer();
         if (!eventFinished && currentEvent != null &&
             (shownHP != player.CurrentHP || shownMaxHP != player.MaxHP ||
              shownFreeSlots != InventoryManager.FreeSlotCount))
@@ -200,7 +264,13 @@ public class EventManager : MonoBehaviour
     // 이동할 씬부터 검사하고, 클릭한 선택지의 효과를 한 번만 지불한다.
     public void SelectChoice(int choiceIndex)
     {
-        if (eventFinished || choiceIndex < 0)
+        if (CircleTransition.Busy || choiceIndex < 0) return;
+        if (offers != null)
+        {
+            ResolveOffer(choiceIndex);
+            return;
+        }
+        if (eventFinished)
             return;
 
         EventChoice choice = null;
@@ -216,15 +286,23 @@ public class EventManager : MonoBehaviour
         }
 
         bool startsBattle = choice != null && choice.startEncounter;
-        string destination = startsBattle ? battleSceneName : mapSceneName;
+        destination = startsBattle ? battleSceneName : mapSceneName;
         if (!Application.CanStreamedLevelBeLoaded(destination))
         {
             Debug.LogWarning($"Build Profiles에서 {destination} 씬을 확인해줘.", this);
             return;
         }
 
+        if (choice?.effects != null && System.Array.Exists(choice.effects,
+            e => e != null && e.effectType == EventEffectType.GetRandomCard && e.value > 0))
+        {
+            if (choiceButtons.Length < 3) return;
+            for (int i = 0; i < 3; i++)
+                if (!choiceButtons[i] || !choiceButtons[i].GetComponentInChildren<TMP_Text>(true)) return;
+        }
         eventFinished = true;
-        if (choice != null && !effectManager.ApplyEffects(choice.effects))
+        CardData[] drawn = null;
+        if (choice != null && !effectManager.ApplyEffects(choice.effects, out drawn))
         {
             eventFinished = false;
             UpdateEventUI();
@@ -234,6 +312,12 @@ public class EventManager : MonoBehaviour
         if (startsBattle)
             player.QueueEncounterBonus(choice.victoryBonusMaxHP);
 
-         CircleTransition.LoadScene(destination);
+        if (drawn != null && drawn.Length > 0)
+        {
+            offers = drawn;
+            ShowOffer();
+            return;
+        }
+        CircleTransition.LoadScene(destination);
     }
 }

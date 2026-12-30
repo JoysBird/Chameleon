@@ -1559,6 +1559,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b7dec815808281447b6ea92c394aeb8d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EventEffectManager
+  cardPool:
+  - {fileID: 11400000, guid: 2c8b6da6a1a54e14c9973d8b66e68361, type: 2}
+  - {fileID: 11400000, guid: b21c219a70d31f04193278b97cd08081, type: 2}
+  - {fileID: 11400000, guid: 819f1f790806ea845a18063cebd1ef5e, type: 2}
+  - {fileID: 11400000, guid: 36162e3f8397a634696e161f7fa170f0, type: 2}
+  - {fileID: 11400000, guid: 52ed488e0414980479557074e47dfba2, type: 2}
+  - {fileID: 11400000, guid: f3731209f5edc904192c8584bab8c23e, type: 2}
+  - {fileID: 11400000, guid: b5984bf29f2228049846870769569b10, type: 2}
+  - {fileID: 11400000, guid: 242407ef4ece8bb4ba78b6491604caeb, type: 2}
+  - {fileID: 11400000, guid: 0dc0dc6ef51e4474aa8560fd2331cd10, type: 2}
+  - {fileID: 11400000, guid: 7e3ce9a9e5ced9d45839bda05b4c00c1, type: 2}
+  startingHand:
+  - {fileID: 11400000, guid: a55db0bab9004404b861deeb27c4e5b3, type: 2}
+  - {fileID: 11400000, guid: 1496b5d8a8dbb0e4d96ea1ba2386266f, type: 2}
+  - {fileID: 11400000, guid: 01b2c47bd532cb74583b4abb7b777bca, type: 2}
+  - {fileID: 11400000, guid: 4549bfdc83b5a0c41a10794ff5f49c40, type: 2}
   itemPrefabs:
   - {fileID: 1591909413599883455, guid: af3b489bc4963a64eb233e1aa409bf99, type: 3}
 --- !u!1001 &805069328

@@ -263,13 +263,15 @@ public class BattleTurnManager : MonoBehaviour
             yield break;
 
         // 기절한 적은 이번 행동을 쉬고, 나머지 경우에는 예고한 카드를 사용한다.
+        CardData played = null;
         if (enemyState.stunTurns > 0)
         {
             enemyState.stunTurns--;
         }
         else if (skills != null && skills.NextCard != null)
         {
-            yield return Perform(skills.NextCard, enemy, false);
+            played = skills.NextCard;
+            yield return Perform(played, enemy, false);
         }
         else
         {
@@ -283,7 +285,7 @@ public class BattleTurnManager : MonoBehaviour
         if (enemyState.stunTurns > 0)
             ClearEnemyPreview();
         else if (skills != null)
-            skills.PrepareNextCard();
+            skills.PrepareNextCard(played);
 
         // 내 행동과 적 행동이 끝난 시점에 자연 쿨타임 감소를 한 번 적용한다.
         completedTurns++;

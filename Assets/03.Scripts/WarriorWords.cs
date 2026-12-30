@@ -70,7 +70,9 @@ public static class WarriorWords
         Pair("지불 후 HP가 1 이상이어야 합니다", "You must keep at least 1 HP");
         Pair("최대 HP가 1 이상 남아야 합니다", "Max HP must stay above 0");
         Pair("인벤토리 공간 부족", "Not enough inventory space");
-        Pair("카드 획득 기능 미연결", "Card reward unavailable");
+        Pair("교체할 카드가 없습니다", "No cards available");
+        Pair("적의 기술을 관찰한다", "Study enemy techniques");
+        Pair("HP 3을 내고 무작위 기술 1장을 확인한다. 교체하지 않아도 HP는 소모된다.", "Spend 3 HP to view a random skill. No refund if skipped.");
         Pair("알 수 없는 효과", "Unknown effect");
         Pair("아이템 목록이 비어 있습니다", "No items available");
         Pair("턴", "Turn");

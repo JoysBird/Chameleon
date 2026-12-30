@@ -15,44 +15,61 @@ public class EnemyCard : MonoBehaviour
         PrepareNextCard();
     }
 
-    public void PrepareNextCard()  // 다음 적 턴의 카드를 정하고 미리보기에 같은 카드를 표시한다.
+    public void PrepareNextCard(CardData played = null)  // 다음 적 턴의 카드를 정하고 미리보기에 같은 카드를 표시한다.
     {
-        NextCard = ChooseCard();  // 지금 뽑은 결과를 보관해 실제 반격에서도 같은 카드를 사용한다.
+        // 보상 추첨과 분리해 적의 행동에만 연속 사용 제한을 적용한다.
+        bool recovering = IsSpecial(played);
+        NextCard = Draw(recovering);
+        if (!NextCard && recovering)
+            NextCard = BasicAttack();
 
         if (cardUI != null)
             cardUI.ShowCard(NextCard);
     }
 
-    public CardData ChooseCard()  // 적의 카드 목록에서 비어 있는 항목을 제외하고 무작위 한 장을 반환한다.
+    private CardData basicAttack;
+
+    private static bool IsSpecial(CardData card) =>
+        card && (card.targetStunTurns > 0 || card.lifeStealPercent > 0);
+
+    // 바버처럼 모든 기술에 흡혈이 있으면 가장 약한 공격의 피해만 사용한다.
+    // 예고와 판정은 같은 복사본을 사용하고 보상 원본은 변경하지 않는다.
+    private CardData BasicAttack()
     {
-        if (cards == null || cards.Length == 0)
-            return null;
+        if (basicAttack) return basicAttack;
+        CardData weak = null;
+        if (cards == null) return null;
+        foreach (var card in cards)
+            if (card && card.damage > 0 && (!weak || card.damage < weak.damage))
+                weak = card;
+        if (!weak) return null;
+        basicAttack = ScriptableObject.CreateInstance<CardData>();
+        basicAttack.damage = weak.damage;
+        basicAttack.artwork = weak.artwork;
+        basicAttack.displayPrefab = weak.displayPrefab;
+        basicAttack.titleKo = "견제";
+        basicAttack.titleEn = "Quick Strike";
+        return basicAttack;
+    }
 
-        // 비어 있는 칸은 제외하고 무작위 선택
-        int validCount = 0;
+    public CardData ChooseCard() => Draw(false);
 
-        foreach (CardData card in cards)
-        {
-            if (card != null)
-                validCount++;
-        }
-
-        if (validCount == 0)
-            return null;
-
-        int selectedIndex = Random.Range(0, validCount);  // 유효한 카드 수를 기준으로 0부터 개수 미만까지의 번호를 뽑는다.
-
-        foreach (CardData card in cards)
-        {
-            if (card == null)
-                continue;
-
-            if (selectedIndex == 0)
+    private CardData Draw(bool excludeSpecial)
+    {
+        if (cards == null) return null;
+        int count = 0;
+        foreach (var card in cards)
+            if (card && (!excludeSpecial || !IsSpecial(card))) count++;
+        if (count == 0) return null;
+        int index = Random.Range(0, count);
+        foreach (var card in cards)
+            if (card && (!excludeSpecial || !IsSpecial(card)) && index-- == 0)
                 return card;
-
-            selectedIndex--;  // 빈 항목을 제외하고 한 장씩 지나가며 뽑은 순번을 찾는다.
-        }
-
         return null;
+    }
+
+    private void OnDestroy()
+    {
+        if (basicAttack) Destroy(basicAttack);
     }
 }

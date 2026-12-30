@@ -6,20 +6,51 @@ public class EventEffectManager : MonoBehaviour
     [Header("획득 가능한 아이템")]
     public GameObject[] itemPrefabs;
 
+    [Header("일반 적 기술과 전투 시작 손패 순서")]
+    public CardData[] cardPool;
+    public CardData[] startingHand;
+
+    public CardData CurrentCard(int slot)
+    {
+        var saved = RewardCardManager.Snapshot()[slot];
+        return saved ? saved : startingHand[slot];
+    }
+
+    private List<CardData> AvailableCards()
+    {
+        var pool = new List<CardData>();
+        if (cardPool == null || startingHand == null || startingHand.Length != 4 ||
+            System.Array.Exists(startingHand, c => !c)) return pool;
+        var held = RewardCardManager.Snapshot();
+        foreach (var card in cardPool)
+        {
+            if (!card || !card.displayPrefab || pool.Contains(card) ||
+                !card.displayPrefab.GetComponent<CardUI>() ||
+                !card.displayPrefab.GetComponent<UnityEngine.UI.Button>() ||
+                !card.displayPrefab.GetComponent<RectTransform>()) continue;
+            bool owned = false;
+            for (int i = 0; i < held.Length; i++)
+                if ((held[i] ? held[i] : startingHand[i]) == card) owned = true;
+            if (!owned) pool.Add(card);
+        }
+        return pool;
+    }
+
     // 버튼 상태를 계산할 때는 아이템을 추첨하거나 플레이어 데이터를 바꾸지 않는다.
     public bool CanApply(EventEffect[] effects, out string reason)
     {
-        return TryPreview(effects, out _, out _, out _, out reason);
+        return TryPreview(effects, out _, out _, out _, out _, out reason);
     }
 
     // 효과 목록 순서대로 HP를 계산하고, 아이템 지급까지 가능할 때만 반영한다.
     private bool TryPreview(EventEffect[] effects, out int hp, out int maxHP,
-        out int itemCount, out string reason)
+        out int itemCount, out int cardCount, out string reason)
     {
         PlayerDataManager player = PlayerDataManager.GetOrCreate();
         hp = player.CurrentHP;
         maxHP = player.MaxHP;
         itemCount = 0;
+        cardCount = 0;
         reason = "";
 
         if (player.IsDead)
@@ -73,12 +104,23 @@ public class EventEffectManager : MonoBehaviour
                     itemCount += amount;
                     break;
                 case EventEffectType.GetRandomCard:
-                    reason = "카드 획득 기능 미연결";
-                    return false;
+                    if (amount > 4 - cardCount)
+                    {
+                        reason = "효과 설정을 확인해 주세요";
+                        return false;
+                    }
+                    cardCount += amount;
+                    break;
                 default:
                     reason = "알 수 없는 효과";
                     return false;
             }
+        }
+
+        if (cardCount > 0 && AvailableCards().Count < cardCount)
+        {
+            reason = "교체할 카드가 없습니다";
+            return false;
         }
 
         // 빈 아이템 풀 때문에 실패할 선택지도 미리 표시한다.
@@ -91,9 +133,10 @@ public class EventEffectManager : MonoBehaviour
     }
 
     // 전체 선택지를 다시 검증한 뒤 인벤토리와 체력을 한 번만 변경한다.
-    public bool ApplyEffects(EventEffect[] effects)
+    public bool ApplyEffects(EventEffect[] effects, out CardData[] offers)
     {
-        if (!TryPreview(effects, out int hp, out int maxHP, out int itemCount, out _))
+        offers = System.Array.Empty<CardData>();
+        if (!TryPreview(effects, out int hp, out int maxHP, out int itemCount, out int cardCount, out _))
             return false;
 
         if (itemCount > 0)
@@ -113,6 +156,17 @@ public class EventEffectManager : MonoBehaviour
                 return false;
         }
 
+        if (cardCount > 0)
+        {
+            var pool = AvailableCards();
+            offers = new CardData[cardCount];
+            for (int i = 0; i < offers.Length; i++)
+            {
+                int pick = Random.Range(0, pool.Count);
+                offers[i] = pool[pick];
+                pool.RemoveAt(pick);
+            }
+        }
         PlayerDataManager player = PlayerDataManager.GetOrCreate();
         if (hp != player.CurrentHP || maxHP != player.MaxHP)
             player.SetEventHealth(hp, maxHP);
