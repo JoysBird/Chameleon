@@ -208,7 +208,7 @@ public sealed class BattleImpact : MonoBehaviour
     }
 
     // 몸통 중심의 주요 스프라이트를 찾아 피격 색과 불꽃 위치를 맞춘다.
-    private static SpriteRenderer FindBody(Transform target)
+    internal static SpriteRenderer FindBody(Transform target)
     {
         SpriteRenderer best = null;
         foreach (var part in target.GetComponentsInChildren<SpriteRenderer>())
@@ -219,7 +219,7 @@ public sealed class BattleImpact : MonoBehaviour
 
     // 타격 순간 공격자만 잠깐 멈추고 타격선과 파편은 계속 움직인다.
     public IEnumerator React(Transform target, bool mine, int damage, bool heavy,
-        bool buff, float strength, float volume)
+        bool buff, float strength, float volume, bool explosion = false)
     {
         if (!target) { ResetPose(); yield break; }
         bool landed = damage > 0;
@@ -293,15 +293,16 @@ public sealed class BattleImpact : MonoBehaviour
             // 중앙의 긴 참격과 바깥으로 튀는 불꽃은 피격 방향에 맞춰 반전한다.
             for (int i = 0; i < count; i++)
             {
-                bool slash = i == 0;
-                float angle = slash ? (landed ? (mine ? 38 : 142) : 90) : i * 360f / (count - 1) + 11;
+                bool slash = !explosion && i == 0;
+                float angle = explosion ? i * 360f / count : slash ? (landed ? (mine ? 38 : 142) : 90) : i * 360f / (count - 1) + 11;
                 var rotation = Quaternion.Euler(0, 0, angle);
                 var part = sparks[i];
                 float radius = slash ? 0 : size * (0.13f + (1 - fade) * (0.55f + 0.16f * (i % 4)));
                 part.transform.SetPositionAndRotation(center + rotation * Vector3.right * radius, rotation);
                 part.transform.localScale = new Vector3(size * (slash ? 2.2f : 0.63f) * (1 - u),
                     size * (slash ? 1.45f : 0.48f) * fade, 1);
-                Color light = Color.Lerp(Color.white, tint, Mathf.Clamp01(4 * u + (slash ? 0 : 0.3f)));
+                Color sparkTint = explosion ? (i % 2 == 0 ? new Color(1f, 0.36f, 0.04f) : new Color(1f, 0.79f, 0.16f)) : tint;
+                Color light = Color.Lerp(Color.white, sparkTint, Mathf.Clamp01(4 * u + (slash ? 0 : 0.3f)));
                 light.a = 1f - u;
                 part.color = light;
             }

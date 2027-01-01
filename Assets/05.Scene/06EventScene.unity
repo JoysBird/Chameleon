@@ -1561,6 +1561,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EventEffectManager
   itemPrefabs:
   - {fileID: 1591909413599883455, guid: af3b489bc4963a64eb233e1aa409bf99, type: 3}
+  - {fileID: 1591909413599883455, guid: 67e303121b0112bf29b84da3fc4a15cc, type: 3}
+  - {fileID: 1591909413599883455, guid: 884d4e4cd5b9073ab888df0ab153ad29, type: 3}
+  - {fileID: 1591909413599883455, guid: 0e16d34eeaa2f70e132ed5625e313f80, type: 3}
   cardPool:
   - {fileID: 11400000, guid: 2c8b6da6a1a54e14c9973d8b66e68361, type: 2}
   - {fileID: 11400000, guid: b21c219a70d31f04193278b97cd08081, type: 2}

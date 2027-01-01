@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 7a738866dd5940cc825f107906b9c1f2
+guid: 4330c76ba07e4af3bb2948935129a749
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -47,8 +47,8 @@ TextureImporter:
   spriteExtrude: 1
   spriteMeshType: 0
   alignment: 9
-  spritePivot: {x: 0.367838541666667, y: 0.56640625}
-  spritePixelsToUnits: 75
+  spritePivot: {x: 0.4231771, y: 0.62549806}
+  spritePixelsToUnits: 101.031
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -127,4 +127,4 @@ TextureImporter:
   pSDRemoveMatte: 0
   userData: 
   assetBundleName: 
-  assetBundleVariant:
+  assetBundleVariant: 

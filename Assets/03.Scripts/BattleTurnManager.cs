@@ -88,6 +88,87 @@ public class BattleTurnManager : MonoBehaviour
         return true;
     }
 
+    // 전투 소모품은 플레이어의 입력 시간에만 사용하고 턴을 넘기지 않는다.
+    private bool ironGuardActive;
+    private SpriteRenderer ironGuard;
+
+    public bool TryUseItem(ItemData item)
+    {
+        if (!isActiveAndEnabled || !item || playerState.stunTurns > 0 ||
+            !TryGetOpponent(out EnemyHealth enemy, out _)) return false;
+
+        switch (item.effectType)
+        {
+            case ItemEffectType.ExplosiveFlask:
+                if (!item.icon || item.effectValue <= 0) return false;
+                CanPlayCard = false;
+                StartCoroutine(ThrowFlask(enemy, item));
+                return true;
+            case ItemEffectType.TimePotion:
+                var hand = RewardCardManager.Instance;
+                if (!hand) return false;
+                var waiting = new List<CardData>(4);
+                foreach (var slot in hand.HandCards)
+                    if (slot && GetRemainingCooldown(slot.cardData) > 0 && !waiting.Contains(slot.cardData))
+                        waiting.Add(slot.cardData);
+                if (waiting.Count == 0) return false;
+                readyAtTurn.Remove(waiting[Random.Range(0, waiting.Count)]);
+                return true;
+            case ItemEffectType.IronBlood:
+                if (ironGuardActive || !item.icon) return false;
+                ironGuardActive = true;
+                ironGuard = BattleIcon(player.transform, item.icon, 0.21f);
+                var body = BattleImpact.FindBody(player.transform);
+                if (body)
+                    ironGuard.transform.position = body.bounds.center + Vector3.left * body.bounds.extents.x * 0.85f;
+                ironGuard.transform.SetParent(player.transform, true);
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    // 전투 캐릭터의 크기와 정렬 레이어에 맞춰 병을 표시한다.
+    private SpriteRenderer BattleIcon(Transform owner, Sprite icon, float ratio)
+    {
+        var body = BattleImpact.FindBody(owner);
+        var image = new GameObject("Battle item").AddComponent<SpriteRenderer>();
+        image.sprite = icon;
+        image.gameObject.layer = body ? body.gameObject.layer : owner.gameObject.layer;
+        image.sortingLayerID = body ? body.sortingLayerID : 0;
+        image.sortingOrder = body ? body.sortingOrder + 10 : 100;
+        image.transform.position = body ? body.bounds.center : owner.position;
+        image.transform.localScale = Vector3.one * ((body ? body.bounds.size.y : 4f) * ratio / icon.bounds.size.y);
+        image.transform.SetParent(transform, true);
+        return image;
+    }
+
+    private IEnumerator ThrowFlask(EnemyHealth enemy, ItemData item)
+    {
+        var bottle = BattleIcon(player.transform, item.icon, 0.26f);
+        var body = BattleImpact.FindBody(enemy.transform);
+        Vector3 start = bottle.transform.position;
+        Vector3 end = body ? body.bounds.center : enemy.transform.position;
+        float height = Vector3.Distance(start, end) * 0.23f;
+        for (float t = 0; t < 1f; t += Time.deltaTime / 0.42f)
+        {
+            bottle.transform.position = Vector3.Lerp(start, end, t) + Vector3.up * (4f * height * t * (1f - t));
+            bottle.transform.rotation = Quaternion.Euler(0, 0, -450f * t);
+            yield return null;
+        }
+        Destroy(bottle.gameObject);
+        if (!enemy || enemy.CurrentHP <= 0 || !player || player.IsDead) yield break;
+
+        // 고정 피해는 카드의 공격력 보너스와 적 방어도를 소모하지 않는다.
+        int before = enemy.CurrentHP;
+        enemy.TakeDamage(item.effectValue);
+        int dealt = before - enemy.CurrentHP;
+        RunStats.RecordDamage(dealt);
+        if (enemy.CurrentHP == 0) ClearEnemyPreview();
+        yield return impact.React(enemy.transform, true, dealt, true, false, cameraKick, impactVolume, explosion: true);
+        CanPlayCard = enemy && enemy.CurrentHP > 0 && player && !player.IsDead;
+    }
+
     // 플레이어가 기절하지 않았고 카드가 준비되었으면 효과를 실행한다.
     public bool TryUsePlayerCard(CardData card)
     {
@@ -149,10 +230,10 @@ public class BattleTurnManager : MonoBehaviour
         }
 
         int before = mine ? enemy.CurrentHP : player.CurrentHP;
-        ResolveCard(card, enemy, mine);
+        bool critical = ResolveCard(card, enemy, mine);
         int after = mine ? enemy.CurrentHP : player.CurrentHP;
         int dealt = Mathf.Max(0, before - after);
-        bool heavy = dealt > 0 && (dealt >= heavyDamage || after == 0);
+        bool heavy = dealt > 0 && (critical || dealt >= heavyDamage || after == 0);
 
         // 방어로 전부 흡수한 공격에는 붉은 타격 효과를 표시하지 않는다.
         yield return impact.React(attack ? target : actor, mine, dealt, heavy,
@@ -160,7 +241,7 @@ public class BattleTurnManager : MonoBehaviour
     }
 
     // 플레이어와 적 모두 같은 규칙으로 카드 효과를 적용한다.
-    private void ResolveCard(CardData card, EnemyHealth enemy, bool usedByPlayer)
+    private bool ResolveCard(CardData card, EnemyHealth enemy, bool usedByPlayer)
     {
         // 플레이어가 쓰면 대상은 적이고, 적이 쓰면 대상은 플레이어다.
         FighterState user = usedByPlayer ? playerState : enemyState;
@@ -168,23 +249,34 @@ public class BattleTurnManager : MonoBehaviour
 
         // 기본 피해가 있는 카드에만 저장된 다음 공격 보너스를 사용한다.
         int damage = card.damage;
+        bool critical = false;
 
         if (damage > 0)
         {
-            damage += user.attackBonus;
+            // 양쪽 모두 공격 카드마다 한 번만 판정하고 방어도 차감 전에 더한다.
+            critical = Random.Range(0, 100) < 10;
+            damage += user.attackBonus + (critical ? 5 : 0);
             user.attackBonus = 0;
         }
 
         // 대상의 방어를 먼저 적용한 뒤 실제로 줄어든 HP를 확인한다.
-        damage = ApplyBlock(damage, target);
+        bool guarded = !usedByPlayer && damage > 0 && ironGuardActive;
+        if (guarded)
+        {
+            ironGuardActive = false;
+            if (ironGuard) Destroy(ironGuard.gameObject);
+            ironGuard = null;
+            damage = 0;
+        }
+        else damage = ApplyBlock(damage, target);
         int hpBefore = usedByPlayer ? enemy.CurrentHP : player.CurrentHP;
 
         if (damage > 0)
         {
             if (usedByPlayer)
-                enemy.TakeDamage(damage);
+                enemy.TakeDamage(damage, critical);
             else
-                player.TakeDamage(damage);
+                player.TakeDamage(damage, critical);
         }
 
         int hpAfter = usedByPlayer ? enemy.CurrentHP : player.CurrentHP;
@@ -210,11 +302,13 @@ public class BattleTurnManager : MonoBehaviour
         user.attackBonus += card.nextAttackBonus;
 
         // 기절은 상대에게 적용한다. 기본 피해가 0인 기절 전용 카드도 동작한다.
-        target.stunTurns += card.targetStunTurns;
+        if (!guarded) target.stunTurns += card.targetStunTurns;
 
         // 다른 카드 쿨타임 감소는 플레이어가 사용했을 때만 적용한다.
         if (usedByPlayer && card.otherCooldownReduction > 0)
             ReduceOtherCooldowns(card, card.otherCooldownReduction);
+
+        return critical && actualDamage > 0;
     }
 
     // 피해가 있는 공격을 받으면 저장된 방어를 한 번 사용한다.

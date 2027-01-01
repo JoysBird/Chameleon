@@ -1276,6 +1276,9 @@ MonoBehaviour:
     cardPrefab: {fileID: 7005880369797226615, guid: c734e8969910a31498318fa6d7c9f7f8, type: 3}
   itemCatalog:
   - {fileID: 1591909413599883455, guid: af3b489bc4963a64eb233e1aa409bf99, type: 3}
+  - {fileID: 1591909413599883455, guid: 67e303121b0112bf29b84da3fc4a15cc, type: 3}
+  - {fileID: 1591909413599883455, guid: 884d4e4cd5b9073ab888df0ab153ad29, type: 3}
+  - {fileID: 1591909413599883455, guid: 0e16d34eeaa2f70e132ed5625e313f80, type: 3}
 --- !u!4 &1575578247
 Transform:
   m_ObjectHideFlags: 0

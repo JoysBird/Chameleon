@@ -31,7 +31,9 @@ public class DamagePopup : MonoBehaviour
         label.enabled = false;
     }
 
-    public void ShowDamage(int amount)
+    public void ShowDamage(int amount) => ShowDamage(amount, false);
+
+    public void ShowDamage(int amount, bool critical)
     {
         if (amount <= 0)
             return;
@@ -41,10 +43,10 @@ public class DamagePopup : MonoBehaviour
             StopCoroutine(animationRoutine);
 
         rect.anchoredPosition = startPosition;
-        label.text = $"-{amount}";
+        label.text = critical ? $"-{amount}!" : $"-{amount}";
         // 강한 피해에는 따뜻한 금색과 더 큰 숫자를 사용한다.
         var battle = BattleTurnManager.Instance;
-        bool heavy = amount >= (battle ? battle.heavyDamage : 10);
+        bool heavy = critical || amount >= (battle ? battle.heavyDamage : 10);
         label.color = heavy ? new Color32(255, 195, 69, 255) : new Color32(255, 245, 231, 255);
         label.alpha = 1f;
         label.enabled = true;

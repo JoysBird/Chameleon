@@ -22,27 +22,24 @@ public class ItemUseButton : MonoBehaviour
         if (TryGetComponent(out ItemTooltipTrigger trigger) && trigger.SuppressUse)
             return;
 
-        if (itemData == null)
-            return;
-
-        PlayerHP player = FindFirstObjectByType<PlayerHP>();
-        InventoryManager inventory = GetComponentInParent<InventoryManager>();
-
-        if (player == null || inventory == null)
-            return;
-
-        if (BattleResultManager.Instance != null &&
-            BattleResultManager.Instance.IsBattleEnded)
+        if (!itemData || !button.interactable || CircleTransition.Busy) return;
+        var inventory = GetComponentInParent<InventoryManager>();
+        if (!inventory || (BattleResultManager.Instance && BattleResultManager.Instance.IsBattleEnded))
             return;
 
         if (itemData.effectType == ItemEffectType.HealHP)
         {
-            if (!player.Heal(itemData.effectValue))  // 최대 체력 등으로 회복에 실패하면 포션을 그대로 둔다.
-                return;
-
-            button.interactable = false;
-            inventory.RemoveItem(gameObject);  // 회복에 성공했으므로 클릭한 포션을 슬롯과 저장 목록에서 제거한다.
+            var player = FindFirstObjectByType<PlayerHP>();
+            if (!player || !player.Heal(itemData.effectValue)) return;
         }
+        else
+        {
+            var battle = BattleTurnManager.Instance;
+            if (!battle || !battle.TryUseItem(itemData)) return;
+        }
+
+        button.interactable = false;
+        inventory.RemoveItem(gameObject);
     }
 
     private void OnDestroy()  // 이 컴포넌트가 파괴될 때 Unity가 호출하는 정리 함수다.

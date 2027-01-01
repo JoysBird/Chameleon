@@ -31,7 +31,9 @@ public class EnemyHealth : MonoBehaviour
     }
 
     // 적이 피해를 받으면 실제 감소한 HP만큼 피해 숫자를 표시한다.
-    public void TakeDamage(int damage)
+    public void TakeDamage(int damage) => TakeDamage(damage, false);
+
+    public void TakeDamage(int damage, bool critical)
     {
         if (currentHP <= 0 || damage <= 0)
             return;
@@ -42,7 +44,7 @@ public class EnemyHealth : MonoBehaviour
 
         // 적 머리 위에 피해 숫자를 띄우고 피격 흔들림을 재생한다.
         if (damagePopup != null)
-            damagePopup.ShowDamage(actualDamage);
+            damagePopup.ShowDamage(actualDamage, critical);
 
         if (TryGetComponent(out HitShake hitShake))
             hitShake.Play();

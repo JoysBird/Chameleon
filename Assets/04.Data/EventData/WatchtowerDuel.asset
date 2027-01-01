@@ -35,14 +35,3 @@ MonoBehaviour:
     minimumMaxHP: 0
     startEncounter: 0
     victoryBonusMaxHP: 0
-  - choiceText: "적의 기술을 관찰한다"
-    effectDescription: "HP 3을 내고 무작위 기술 1장을 확인한다. 교체하지 않아도 HP는 소모된다."
-    effects:
-    - effectType: 1
-      value: 3
-    - effectType: 3
-      value: 1
-    minimumCurrentHP: 0
-    minimumMaxHP: 0
-    startEncounter: 0
-    victoryBonusMaxHP: 0

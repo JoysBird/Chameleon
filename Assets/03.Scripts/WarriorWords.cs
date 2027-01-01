@@ -17,6 +17,10 @@ public static class WarriorWords
 
     static WarriorWords()
     {
+        Pair("체력 물약\n체력을 7 회복한다.", "Health Potion\nRestore 7 HP.");
+        Pair("폭발병\n적에게 고정 피해 7을 준다.", "Explosive Flask\nDeal 7 damage through armor.");
+        Pair("시간물약\n대기 중인 손패 1장의 쿨타임을 무작위로 초기화한다.", "Time Potion\nReady a random card on cooldown.");
+        Pair("강철혈액물약\n다음 공격의 피해와 기절을 막는다.", "Ironblood Potion\nBlock the next attack and its stun.");
         Pair("게임 시작", "Start");
         Pair("이어하기", "Continue");
         Pair("환경설정", "Option");
@@ -71,8 +75,6 @@ public static class WarriorWords
         Pair("최대 HP가 1 이상 남아야 합니다", "Max HP must stay above 0");
         Pair("인벤토리 공간 부족", "Not enough inventory space");
         Pair("교체할 카드가 없습니다", "No cards available");
-        Pair("적의 기술을 관찰한다", "Study enemy techniques");
-        Pair("HP 3을 내고 무작위 기술 1장을 확인한다. 교체하지 않아도 HP는 소모된다.", "Spend 3 HP to view a random skill. No refund if skipped.");
         Pair("알 수 없는 효과", "Unknown effect");
         Pair("아이템 목록이 비어 있습니다", "No items available");
         Pair("턴", "Turn");

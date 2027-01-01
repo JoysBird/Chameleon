@@ -32,7 +32,9 @@ public class PlayerHP : MonoBehaviour
             hpText.text = $"{CurrentHP}/{playerData.MaxHP}";
     }
 
-    public void TakeDamage(int damage)
+    public void TakeDamage(int damage) => TakeDamage(damage, false);
+
+    public void TakeDamage(int damage, bool critical)
     {
         if (IsDead || damage <= 0)
             return;
@@ -51,7 +53,7 @@ public class PlayerHP : MonoBehaviour
                 Handheld.Vibrate();
 
             if (damagePopup != null)
-                damagePopup.ShowDamage(actualDamage);
+                damagePopup.ShowDamage(actualDamage, critical);
 
             if (TryGetComponent(out HitShake hitShake))
                 hitShake.Play();

@@ -13,6 +13,8 @@ public class RewardCardManager : MonoBehaviour
     [Header("현재 손패를 왼쪽부터 연결")]
     [SerializeField] private CardUI[] handCards = new CardUI[4];
 
+    public System.Collections.Generic.IReadOnlyList<CardUI> HandCards => handCards;
+
     [Header("기존 적 카드 표시 컴포넌트")]
     [SerializeField] private EnemyCardUI enemyCardUI;
 

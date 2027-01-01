@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1527030bfad43684894f0d60c7fd15d0, type: 3}
   m_Name: HP_Potion
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemName: HP_Potion
-  icon: {fileID: 21300000, guid: bcbd97e186505ac4f82bfc180bb87211, type: 3}
-  description: 
+  itemName: "체력 물약"
+  icon: {fileID: 21300000, guid: 5775adfd595f454541b46387bb19f918, type: 3}
+  description: "체력을 7 회복한다."
   effectType: 0
   effectValue: 7

@@ -2,7 +2,10 @@ using UnityEngine;
 
 public enum ItemEffectType
 {
-    HealHP
+    HealHP = 0,
+    ExplosiveFlask = 1,
+    TimePotion = 2,
+    IronBlood = 3
 }
 
 // Project 창의 Create 메뉴에서 포션 등 아이템별 효과와 수치를 담을 에셋을 만든다.
