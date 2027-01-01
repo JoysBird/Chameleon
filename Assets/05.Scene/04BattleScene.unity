@@ -2007,6 +2007,34 @@ MonoBehaviour:
   lungeDistance: 1.269
   cameraKick: 0.171
   impactVolume: 0.48
+  battlePoses:
+  - character: Player
+    attack: {fileID: 21300000, guid: 575ea0d9d8a54158bb7224644af100fa, type: 3}
+    hurt: {fileID: 21300000, guid: 32c697aed25f4254aa42636b6c890f39, type: 3}
+  - character: Barber
+    attack: {fileID: 21300000, guid: 73feb2b9b8784d7ab21bdf09a099ab24, type: 3}
+    hurt: {fileID: 21300000, guid: 432c47fcbc2a424eb0b44ac6bd55320e, type: 3}
+  - character: Boss
+    attack: {fileID: 21300000, guid: 51cc900382e94191a4f8a4fdd5adce04, type: 3}
+    hurt: {fileID: 21300000, guid: 0f46032f0f9b4d798668b8115cb82b85, type: 3}
+  - character: Crusader
+    attack: {fileID: 21300000, guid: 7a738866dd5940cc825f107906b9c1f2, type: 3}
+    hurt: {fileID: 21300000, guid: a221f5bc4e5143ed851a548bb67df5dc, type: 3}
+  - character: Mantis
+    attack: {fileID: 21300000, guid: 1d441ae2a9fd4d17a06f383674baf1e2, type: 3}
+    hurt: {fileID: 21300000, guid: 28f444ee01e8414895ed96aca82ac1e9, type: 3}
+  - character: Slime
+    attack: {fileID: 21300000, guid: eb1866e9f3ae42eeaa0039ba85b0683d, type: 3}
+    hurt: {fileID: 21300000, guid: 4330c76ba07e4af3bb2948935129a749, type: 3}
+  - character: WhiteTiger
+    attack: {fileID: 21300000, guid: cfac86fd700b42339722c97d1915ec1d, type: 3}
+    hurt: {fileID: 21300000, guid: aaae55af482349e88c6923910a9c6d43, type: 3}
+  battleBackdrop: {fileID: 21300000, guid: 522b82c42bd945f4b119fc39776f98b9, type: 3}
+  statusCanvas: {fileID: 1469063782}
+  armorBadge: {fileID: 21300000, guid: 05b858daf7684347f048a84b53f80320, type: 3}
+  powerBadge: {fileID: 21300000, guid: 4322761c7783aa56f96d774ed59b37a3, type: 3}
+  stunBadge: {fileID: 21300000, guid: 17d185281259d49543471ddf74a402d8, type: 3}
+  statusOffset: -0.1
 --- !u!4 &646581015
 Transform:
   m_ObjectHideFlags: 0

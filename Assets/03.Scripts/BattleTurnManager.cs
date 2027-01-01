@@ -17,7 +17,53 @@ public class BattleTurnManager : MonoBehaviour
     [Range(0f, 1.5f)] public float lungeDistance = 0.72f;
     [Range(0f, 0.2f)] public float cameraKick = 0.07f;
     [Range(0f, 1f)] public float impactVolume = 0.48f;
+    [SerializeField] private BattleImpact.Pose[] battlePoses;
+    [SerializeField] private Sprite battleBackdrop;
     private BattleImpact impact;
+
+    [Header("캐릭터 상태 표시")]
+    [SerializeField] private RectTransform statusCanvas;
+    [SerializeField] private Sprite armorBadge, powerBadge, stunBadge;
+    [Tooltip("플레이어 왼쪽 상태 표시의 세로 위치")]
+    [SerializeField, Range(-0.5f, 0.5f)] private float statusOffset = -0.10f;
+    private BattleStatusRow playerRow, enemyRow;
+    private Camera statusCamera;
+    private EnemyHealth statusEnemy;
+    private EnemyCardUI statusPreview;
+
+    private void Start()
+    {
+        if (!statusCanvas || !armorBadge || !powerBadge || !stunBadge) return;
+        playerRow = new BattleStatusRow(statusCanvas, "Player status", armorBadge, powerBadge, stunBadge);
+        enemyRow = new BattleStatusRow(statusCanvas, "Enemy status", armorBadge, powerBadge, stunBadge);
+    }
+
+    private void LateUpdate()
+    {
+        if (playerRow == null) return;
+        if (!player || player.IsDead || impact.IsAttacking ||
+            (BattleResultManager.Instance && BattleResultManager.Instance.IsBattleEnded))
+        {
+            HideStatus();
+            return;
+        }
+        if (!statusCamera) statusCamera = Camera.main;
+        if (!statusEnemy || !statusEnemy.isActiveAndEnabled) statusEnemy = FindFirstObjectByType<EnemyHealth>();
+        if (!statusEnemy || statusEnemy.CurrentHP <= 0) { HideStatus(); return; }
+        if (!statusPreview) statusPreview = FindFirstObjectByType<EnemyCardUI>();
+        playerRow.DrawPlayer(player.transform, statusCamera, statusOffset,
+            playerState.block, playerState.attackBonus, playerState.stunTurns);
+        enemyRow.DrawEnemy(statusPreview, statusCamera,
+            enemyState.block, enemyState.attackBonus, enemyState.stunTurns);
+    }
+
+    private void HideStatus()
+    {
+        playerRow?.Hide();
+        enemyRow?.Hide();
+    }
+
+    private void OnDisable() => HideStatus();
 
     // 내 행동을 입력할 수 있는 차례인지 나타낸다.
     // 기절 중에도 턴 넘기기 버튼은 사용할 수 있어야 한다.
@@ -50,6 +96,7 @@ public class BattleTurnManager : MonoBehaviour
     {
         Instance = this;
         impact = gameObject.AddComponent<BattleImpact>();
+        impact.SetArt(battlePoses, battleBackdrop);
     }
 
     // 플레이어 카드의 남은 쿨타임을 조회한다.
@@ -398,6 +445,8 @@ public class BattleTurnManager : MonoBehaviour
     // 전투가 끝날 때 관리자 참조를 정리한다.
     private void OnDestroy()
     {
+        playerRow?.Dispose();
+        enemyRow?.Dispose();
         if (Instance == this)
             Instance = null;
     }

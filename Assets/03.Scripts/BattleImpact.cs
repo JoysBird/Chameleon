@@ -4,6 +4,34 @@ using UnityEngine;
 // 전투 관리자가 자동 생성한다. 공격 자세와 화면 흔들림은 전투 시간에만 적용한다.
 public sealed class BattleImpact : MonoBehaviour
 {
+    // 씬에서 스프라이트를 직접 연결해 에셋 폴더를 옮겨도 참조를 유지한다.
+    [System.Serializable]
+    public class Pose
+    {
+        public string character;
+        public Sprite attack;
+        public Sprite hurt;
+    }
+
+    private Pose[] poses;
+    private Sprite backgroundArt;
+
+    public void SetArt(Pose[] art, Sprite background)
+    {
+        poses = art;
+        backgroundArt = background;
+    }
+
+    private Pose FindPose(string key)
+    {
+        if (poses != null)
+            foreach (var pose in poses)
+                if (pose != null && pose.character == key) return pose;
+
+        Debug.LogWarning($"전투 일러스트 연결을 확인해 주세요. {key}", this);
+        return null;
+    }
+
     private Transform attacker, cameraRoot;
     private Vector3 origin, forward, kick;
     private SpriteRenderer body;
@@ -90,6 +118,7 @@ public sealed class BattleImpact : MonoBehaviour
     private float baseSize, closeSize;
     private Vector3 pan, focus;
     private int oldOrder;
+    public bool IsAttacking => attacker != null;
     private bool showing;
     private Vector3 contact;
 
@@ -121,7 +150,7 @@ public sealed class BattleImpact : MonoBehaviour
     private void PrepareCut(Transform actor, Transform target, float gap)
     {
         string key = actor.name.Replace("(Clone)", "").Trim();
-        strike = Resources.Load<Sprite>("AttackCuts/" + key);
+        strike = FindPose(key)?.attack;
         if (!strike) return;
         striker = FindBody(actor);
         defender = FindBody(target);
@@ -163,7 +192,7 @@ public sealed class BattleImpact : MonoBehaviour
             (shot.extents.x + 0.3f) / Mathf.Max(0.1f, lens.aspect));
         if (!backdrop)
         {
-            var art = Resources.Load<Sprite>("AttackCuts/Backdrop");
+            var art = backgroundArt;
             if (!art) return;
             backdrop = new GameObject("Attack backdrop").AddComponent<SpriteRenderer>();
             backdrop.sprite = art;
@@ -226,7 +255,7 @@ public sealed class BattleImpact : MonoBehaviour
         if (showing && landed && defender)
         {
             string victim = target.name.Replace("(Clone)", "").Trim();
-            hurtPose = Resources.Load<Sprite>("HurtCuts/" + victim);
+            hurtPose = FindPose(victim)?.hurt;
             if (hurtPose)
             {
                 defender.sprite = hurtPose;

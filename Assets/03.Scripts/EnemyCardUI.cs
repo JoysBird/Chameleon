@@ -28,6 +28,25 @@ public class EnemyCardUI : MonoBehaviour
     private GameObject currentCard;
     private RectTransform previewRoot;
 
+    // 기절로 카드가 잠시 사라져도 마지막 카드의 오른쪽 위치를 유지한다.
+    private float previewHalfWidth;
+
+    internal Vector3 AlignStatusEdge(Camera camera, float rightLimit)
+    {
+        var center = cardParent.TransformPoint(cardParent.rect.center);
+        float halfWidth = previewHalfWidth > 0 ? previewHalfWidth : cardParent.rect.width * 0.5f;
+        var edge = camera.WorldToScreenPoint(center + cardParent.TransformVector(Vector3.right * halfWidth));
+        var adjusted = edge;
+        adjusted.x = Mathf.Min(edge.x, rightLimit);
+        if (previewRoot)
+        {
+            var shift = camera.ScreenToWorldPoint(adjusted) - camera.ScreenToWorldPoint(edge);
+            previewRoot.anchoredPosition = cardParent.InverseTransformVector(shift);
+        }
+        return adjusted;
+    }
+
+
     // 적이 다음에 사용할 카드를 오른쪽에 표시한다.
     public void ShowCard(CardData card)
     {
@@ -86,6 +105,7 @@ public class EnemyCardUI : MonoBehaviour
         rect.anchoredPosition3D = Vector3.zero;
         rect.localRotation = Quaternion.identity;
         rect.localScale = Vector3.one * cardScale;
+        previewHalfWidth = rect.rect.width * cardScale * 0.5f;
 
         currentCard.SetActive(true);
         previewRoot.gameObject.SetActive(true);
