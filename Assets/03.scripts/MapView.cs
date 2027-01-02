@@ -23,6 +23,8 @@ public class MapView : MonoBehaviour
     [SerializeField] private Texture2D trailTexture;
     [SerializeField, Range(12f, 48f)] private float trailWidth = 36f;
     [SerializeField, Range(0f, 1f)] private float trailBend = 1f;
+    [Tooltip("구간마다 큰 굽이가 생길 확률입니다. 0.15는 15%입니다.")]
+    [SerializeField, Range(0f, 1f)] private float trailCurveChance = 0.15f;
     [SerializeField] private Color lineColor = Color.white;
 
     // 각 노드에서 열 씬과 HP 방의 회복량을 설정한다.
@@ -173,9 +175,15 @@ public class MapView : MonoBehaviour
                     typeof(RectTransform), typeof(CanvasRenderer), typeof(MapTrail));
                 obj.transform.SetParent(mapRoot, false);
                 var trail = obj.GetComponent<MapTrail>();
+
+                // 방을 불러오는 순서와 무관하게 같은 구간에 큰 굽이를 유지한다.
+                // 그림과 폭을 고르는 기존 난수는 그대로 두고 평소 굴곡만 8%로 줄인다.
+                int curveSeed = unchecked(seed ^ (edge * (int)0x9E3779B9u));
+                bool winding = new System.Random(curveSeed).NextDouble() < trailCurveChance;
+                float bend = winding ? trailBend : trailBend * 0.08f;
                 trail.Build(GetRoomPosition(room), GetRoomPosition(nextRoom), trailTexture,
                     unchecked(seed + edge * 104729), mapRoot.rect.height / MapGenerator.RowCount,
-                    trailBend, trailWidth);
+                    bend, trailWidth);
                 paths.Add((room, nextRoom, trail));
             }
         }
