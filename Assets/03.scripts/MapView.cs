@@ -18,10 +18,12 @@ public class MapView : MonoBehaviour
     [SerializeField, Min(1f)] private float mapWidth = 3200f;
     [SerializeField, Min(1f)] private float nodeSize = 150f;
 
-    // 방과 방 사이에 표시할 연결선의 색상과 두께를 설정한다.
-    [Header("연결선")]
+    // 투명 여백을 포함한 길의 전체 폭과 굽이를 설정한다.
+    [Header("오솔길")]
+    [SerializeField] private Texture2D trailTexture;
+    [SerializeField, Range(12f, 48f)] private float trailWidth = 36f;
+    [SerializeField, Range(0f, 1f)] private float trailBend = 1f;
     [SerializeField] private Color lineColor = Color.white;
-    [SerializeField, Min(1f)] private float lineWidth = 3f;
 
     // 각 노드에서 열 씬과 HP 방의 회복량을 설정한다.
     [Header("노드 동작")]
@@ -37,8 +39,8 @@ public class MapView : MonoBehaviour
 
     // 현재 방과 실제로 지나온 순서를 따로 관리한다.
     private static readonly List<MapRoom> route = new List<MapRoom>();
-    private readonly List<(MapRoom from, MapRoom to, Image image)> paths =
-        new List<(MapRoom, MapRoom, Image)>();
+    private readonly List<(MapRoom from, MapRoom to, MapTrail trail)> paths =
+        new List<(MapRoom, MapRoom, MapTrail)>();
     private readonly Dictionary<MapRoom, GameObject> checks = new Dictionary<MapRoom, GameObject>();
 
     [Header("현재 위치 표시")]
@@ -158,14 +160,23 @@ public class MapView : MonoBehaviour
         mapRoot.ForceUpdateRectTransforms();
     }
 
-    // 연결선을 먼저 만든 뒤 그 위에 버튼을 올린다.
+    // 오솔길을 먼저 만든 뒤 그 위에 버튼을 올린다.
     private void DrawMap()
     {
+        int seed = GetTrailSeed();
         foreach (MapRoom room in runRooms)
         {
             foreach (MapRoom nextRoom in room.NextRooms)
             {
-                paths.Add((room, nextRoom, DrawLine(GetRoomPosition(room), GetRoomPosition(nextRoom))));
+                int edge = (room.Column * MapGenerator.RowCount + room.Row) * MapGenerator.RowCount + nextRoom.Row;
+                var obj = new GameObject($"Trail_{room.Column}_{room.Row}_{nextRoom.Row}",
+                    typeof(RectTransform), typeof(CanvasRenderer), typeof(MapTrail));
+                obj.transform.SetParent(mapRoot, false);
+                var trail = obj.GetComponent<MapTrail>();
+                trail.Build(GetRoomPosition(room), GetRoomPosition(nextRoom), trailTexture,
+                    unchecked(seed + edge * 104729), mapRoot.rect.height / MapGenerator.RowCount,
+                    trailBend, trailWidth);
+                paths.Add((room, nextRoom, trail));
             }
         }
 
@@ -189,35 +200,21 @@ public class MapView : MonoBehaviour
         return new Vector2(x, y);
     }
 
-    // 두 방의 중간에 가느다란 Image를 놓고 통로 방향으로 회전시킨다.
-    private Image DrawLine(Vector2 from, Vector2 to)
+    // 저장되는 방 종류와 갈림길에서 시드를 얻는다. 복귀와 이어하기에서도 같은 길을 그린다.
+    // NextRooms는 불러올 때 순서가 달라질 수 있으므로 연결된 행을 비트로 모은다.
+    private static int GetTrailSeed()
     {
-        GameObject lineObject = new GameObject(
-            "Line",
-            typeof(RectTransform),
-            typeof(Image)
-        );
-
-        RectTransform rect = lineObject.GetComponent<RectTransform>();
-        rect.SetParent(mapRoot, false);
-
-        Vector2 center = new Vector2(0.5f, 0.5f);
-        Vector2 direction = to - from;
-
-        rect.anchorMin = center;
-        rect.anchorMax = center;
-        rect.pivot = center;
-        rect.anchoredPosition = (from + to) * 0.5f;
-        rect.sizeDelta = new Vector2(direction.magnitude, lineWidth);
-
-        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-        rect.localRotation = Quaternion.Euler(0f, 0f, angle);
-
-        // 연결선이 마우스 클릭이나 드래그를 가로채지 않도록 한다.
-        Image lineImage = lineObject.GetComponent<Image>();
-        lineImage.color = lineColor;
-        lineImage.raycastTarget = false;
-        return lineImage;
+        unchecked
+        {
+            int seed = 17;
+            foreach (var room in runRooms)
+            {
+                int exits = 0;
+                foreach (var next in room.NextRooms) exits |= 1 << next.Row;
+                seed = (seed * 31 + (int)room.Type) * 31 + exits;
+            }
+            return seed;
+        }
     }
 
     // 해당 방의 프리팹을 생성하고 클릭하면 그 방을 선택하도록 연결한다.
@@ -380,6 +377,8 @@ public class MapView : MonoBehaviour
     {
         Vector2 from = marker.anchoredPosition;
         Vector2 to = GetMarkerHome(room, out bool above);
+        // 그려진 오솔길을 그대로 따라간다. 미니어처 대신 사용하는 위치 화살표는 기존 여백을 유지한다.
+        MapTrail trail = paths.Find(p => p.from == currentRoom && p.to == room).trail;
         Vector2 target = GetRoomPosition(room);
         float width = mapScroll.viewport.rect.width;
         float range = mapRoot.rect.width - width;
@@ -401,7 +400,8 @@ public class MapView : MonoBehaviour
             float hop = Mathf.Sin(Mathf.PI * (stride - Mathf.Floor(stride)));
             float sway = Mathf.Sin(Mathf.PI * stride);
             float progress = Mathf.SmoothStep(0f, 1f, t);
-            marker.anchoredPosition = Vector2.Lerp(from, to, progress) + Vector2.up * (nodeSize * hopHeight * hop);
+            Vector2 ground = playerMarker && trail ? trail.PointAt(progress) : Vector2.Lerp(from, to, progress);
+            marker.anchoredPosition = ground + Vector2.up * (nodeSize * hopHeight * hop);
             marker.localRotation = Quaternion.Slerp(startRotation, endRotation, progress)
                 * Quaternion.Euler(0f, 0f, stepTilt * sway);
             float squash = Mathf.Sin(2f * Mathf.PI * stride) * 0.05f;
@@ -649,10 +649,9 @@ public class MapView : MonoBehaviour
             int i = route.IndexOf(path.from);
             bool walked = i >= 0 && i + 1 < route.Count && route[i + 1] == path.to;
             bool next = path.from == currentRoom;
-            path.image.color = walked ? routeColor : next ? lineColor :
-                new Color(lineColor.r, lineColor.g, lineColor.b, lineColor.a * 0.23f);
-            var rect = path.image.rectTransform;
-            rect.sizeDelta = new Vector2(rect.sizeDelta.x, lineWidth * (walked ? 2.5f : next ? 1.6f : 1f));
+            Color tint = walked ? routeColor : lineColor;
+            if (!walked && !next) tint.a *= 0.52f;
+            path.trail.SetStyle(tint, trailWidth * (walked ? 1.2f : next ? 1.1f : 0.88f));
         }
     }
 

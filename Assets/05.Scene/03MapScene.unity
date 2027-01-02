@@ -236,7 +236,9 @@ MonoBehaviour:
   mapWidth: 3200
   nodeSize: 150
   lineColor: {r: 1, g: 1, b: 1, a: 1}
-  lineWidth: 3
+  trailTexture: {fileID: 2800000, guid: 07a8adbdf4344f8ea68287a81afe79c1, type: 3}
+  trailWidth: 36
+  trailBend: 1
   battleSceneName: 04BattleScene
   eventSceneName: 06EventScene
   bossSceneName: 04BattleScene
